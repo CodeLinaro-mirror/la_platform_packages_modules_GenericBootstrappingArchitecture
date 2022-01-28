@@ -33,7 +33,7 @@ public class GbaDbHelper extends SQLiteOpenHelper {
                     + GbaColumnEntry.B_TID +" TEXT, "
                     + GbaColumnEntry.KS_NAF +" Byte, "
                     + GbaColumnEntry.KEY_LIFE_TIMER +" TEXT, "
-                    + GbaColumnEntry.NAF_ID +" Byte, "
+                    + GbaColumnEntry.NAF_ID +" TEXT, "
                     + GbaColumnEntry.GBA_MODE +" TEXT"
                     + ")";
 
@@ -61,7 +61,7 @@ public class GbaDbHelper extends SQLiteOpenHelper {
     }
 
     public boolean insertData(int subscriptionId, String bTid, byte[] ks_naf,
-            String keyLifeTimer, byte[] nafId, String gbaMode) {
+            String keyLifeTimer, String nafId, String gbaMode) {
         SQLiteDatabase db = getWritableDatabase();
         Log.d(TAG, "Insert data to DB");
         ContentValues values = new ContentValues();
@@ -77,7 +77,7 @@ public class GbaDbHelper extends SQLiteOpenHelper {
         return isDataInserted;
     }
 
-    public IGbaParams getExistingData(int subscriptionId, byte[] nafId, String gbaMode) {
+    public IGbaParams getExistingData(int subscriptionId, String nafId, String gbaMode) {
         SQLiteDatabase db = getReadableDatabase();
         Log.d(TAG, "getExistingData() from the DB");
         IGbaParams gbaParams = null;
@@ -88,12 +88,10 @@ public class GbaDbHelper extends SQLiteOpenHelper {
         Cursor cursor = db.rawQuery(selectQuery, null);
         if ((cursor.getCount() > 0) && cursor.moveToFirst()) {
             String bTid = cursor.getString(cursor.getColumnIndexOrThrow(GbaColumnEntry.B_TID));
-            byte[] ksNaf =
-                   cursor.getBlob(cursor.getColumnIndexOrThrow(GbaColumnEntry.KS_NAF));
+            byte[] ksNaf = cursor.getBlob(cursor.getColumnIndexOrThrow(GbaColumnEntry.KS_NAF));
             String keyLifeTimer =
                     cursor.getString(cursor.getColumnIndexOrThrow(GbaColumnEntry.KEY_LIFE_TIMER));
-            boolean isKeyValid =
-                    isGbaLifeTimeKeyValid(subscriptionId, nafId, keyLifeTimer);
+            boolean isKeyValid = isGbaLifeTimeKeyValid(subscriptionId, keyLifeTimer);
             if (isKeyValid) {
                 Log.d(TAG, "Existing key is valid");
                 gbaParams = new GbaParamsImpl(200, bTid, ksNaf, keyLifeTimer);
@@ -107,27 +105,26 @@ public class GbaDbHelper extends SQLiteOpenHelper {
         return gbaParams;
     }
 
-    public boolean deleteData(int subscriptionId, byte[] nafId, String gbaMode) {
-        SQLiteDatabase db = getWritableDatabase();
-        String selection = "SELECT * FROM " + GbaColumnEntry.TABLE_NAME + " WHERE " +
-                GbaColumnEntry.SUBSCRIPTION_ID + "='" + subscriptionId + "' AND " +
-                GbaColumnEntry.NAF_ID + "='" + nafId + "' AND " +
-                GbaColumnEntry.GBA_MODE + "='" + gbaMode + "'";
-        boolean isDataDeleted = db.delete(GbaColumnEntry.TABLE_NAME, selection, null) == 1;
+    public boolean deleteData(int subscriptionId, String nafId, String gbaMode) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        int deletedRows = db.delete(GbaColumnEntry.TABLE_NAME,
+                GbaColumnEntry.SUBSCRIPTION_ID + "=? AND " + GbaColumnEntry.NAF_ID + "=? AND " +
+                GbaColumnEntry.GBA_MODE + "=?",
+                new String[]{String.valueOf(subscriptionId), nafId, gbaMode});
         db.close();
-        return isDataDeleted;
+        return deletedRows > 0;
     }
 
     public boolean deleteAllRowsWithSubId(int subscriptionId) {
-      SQLiteDatabase db = getWritableDatabase();
-        String selection = "SELECT * FROM " + GbaColumnEntry.TABLE_NAME + " WHERE " +
-                GbaColumnEntry.SUBSCRIPTION_ID + "=" + subscriptionId;
-        boolean isDataDeleted = db.delete(GbaColumnEntry.TABLE_NAME, selection, null) > 0;
+      SQLiteDatabase db = this.getWritableDatabase();
+        int deletedRows = db.delete(GbaColumnEntry.TABLE_NAME,
+                GbaColumnEntry.SUBSCRIPTION_ID + "=?",
+                new String[]{String.valueOf(subscriptionId)});
         db.close();
-        return isDataDeleted;
+        return deletedRows > 0;
     }
 
-    private boolean isGbaLifeTimeKeyValid(int subscriptionId, byte[] nafId, String keyLifeTimer) {
+    private boolean isGbaLifeTimeKeyValid(int subscriptionId, String keyLifeTimer) {
         Log.d(TAG, "Check whether the existing key is valid or not");
         final SimpleDateFormat sdf =
                 new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ENGLISH);

@@ -111,17 +111,17 @@ public class GbaAuthManagerImpl {
         String nafUri = nafUrl.toString();
         String nafFqdn = nafUri.substring(nafUri.indexOf("@") + 1);
         NafId nafId = new NafId(nafFqdn, securityProtocol);
-        byte[] nafIdByte = nafId.getNafIdBin();
+        String strNafId = Arrays.toString(nafId.getNafIdBin());
         String gbaMode = "";
         if (nafUri.contains("@") && nafUri.indexOf("@") > 0) {
             gbaMode = nafUri.substring(0, nafUri.indexOf("@"));
         }
-        Log.d(TAG, "Print SubscriptionId: " + subscriptionId + " nafIdByte: " + nafIdByte +
+        Log.d(TAG, "Print SubscriptionId: " + subscriptionId + " strNafId: " + strNafId +
                 " gbaMode: " + gbaMode);
 
         if (forceBootstrapping == false) {
             Log.d(TAG, "Fetch data from DB if available");
-            gbaParams = gbaDbHelper.getExistingData(subscriptionId, nafIdByte, gbaMode);
+            gbaParams = gbaDbHelper.getExistingData(subscriptionId, strNafId, gbaMode);
 
             if (gbaParams != null) {
                 return gbaParams;
@@ -143,7 +143,7 @@ public class GbaAuthManagerImpl {
         }
         if (gbaParams != null && gbaParams.getResponseCode() == 200) {
             gbaDbHelper.insertData(subscriptionId, gbaParams.getBTid(), gbaParams.getKsNaf(),
-                    gbaParams.getKeyLifeTime(), nafId.getNafIdBin(), gbaMode);
+                    gbaParams.getKeyLifeTime(), strNafId, gbaMode);
         }
         return gbaParams;
     }
