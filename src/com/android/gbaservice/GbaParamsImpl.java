@@ -18,9 +18,11 @@ public class GbaParamsImpl implements IGbaParams {
     public GbaParamsImpl(GbaResult gbaResult) {
         NafSessKey nafSessKey = gbaResult.getNafSessKey();
         this.mResponseCode = gbaResult.getResponseCode();
-        this.mBTid = nafSessKey.getBtid();
-        this.mKsNaf = nafSessKey.getKey();
-        this.mGbaKeyLifeTime = nafSessKey.getKeylifetime();
+        if (nafSessKey != null) {
+            this.mBTid = nafSessKey.getBtid();
+            this.mKsNaf = nafSessKey.getKey();
+            this.mGbaKeyLifeTime = nafSessKey.getKeylifetime();
+        }
     }
 
     public GbaParamsImpl(int responseCode, String bTid, byte[] ksNaf, String gbaKeyLifeTimer) {

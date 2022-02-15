@@ -114,7 +114,7 @@ public class GbaAuthManagerImpl {
         String strNafId = Arrays.toString(nafId.getNafIdBin());
         String gbaMode = "";
         if (nafUri.contains("@") && nafUri.indexOf("@") > 0) {
-            gbaMode = nafUri.substring(0, nafUri.indexOf("@"));
+            gbaMode = nafUri.substring(nafUri.indexOf("3"), nafUri.indexOf("@"));
         }
         Log.d(TAG, "Print SubscriptionId: " + subscriptionId + " strNafId: " + strNafId +
                 " gbaMode: " + gbaMode);

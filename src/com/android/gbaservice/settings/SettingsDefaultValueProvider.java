@@ -72,7 +72,7 @@ class SettingsDefaultValueProvider {
 
     public String generateBsfFullDnsName(Context context, int appType, int subId) {
         String urlAddr = null;
-        String uriString = "bsf.ims.";
+        String uriString = "bsf.";
 
         TelephonyManager tm = (TelephonyManager)
                 context.getSystemService(TelephonyManager.class).createForSubscriptionId(subId);
