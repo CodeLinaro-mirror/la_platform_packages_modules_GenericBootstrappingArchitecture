@@ -32,10 +32,8 @@ public class CarrierConfigProvider {
      * If not specified default value will be assigned {@link #80}
      */
     public static int getBsfPort(Context context, int slotId) {
-        //RJIL values have been hardcoded
-        //To-do implementation will done after variables are added to CarrierConfigManager
-        return getKeyValue(context, slotId, 7080
-                           /*CarrierConfigManager.KEY_XCAP_BSF_SERVER_PORT_INT*/);
+        return getKeyValue(context, slotId,
+                CarrierConfigManager.Bsf.KEY_BSF_SERVER_PORT_INT);
     }
 
     /**
@@ -43,10 +41,8 @@ public class CarrierConfigProvider {
      * If not specified default value will be assigned as per the standard
      */
     public static String getBsfFqdn(Context context, int slotId) {
-        //RJIL values have been hardcoded
-        //To-do implementation will done after variables are added to CarrierConfigManager
-        return getKeyValueString(context, slotId, ""
-                /*CarrierConfigManager.KEY_XCAP_BSF_SERVER_FQDN_STRING*/);
+        return getKeyValueString(context, slotId,
+                CarrierConfigManager.Bsf.KEY_BSF_SERVER_FQDN_STRING);
     }
 
     /**
@@ -54,10 +50,13 @@ public class CarrierConfigProvider {
      * One of {@link #TCP}, or {@link #TLS}
      */
     public static String bsfTransportType(Context context, int slotId) {
-        //RJIL values have been hardcoded
-        //To-do implementation will done after variables are added to CarrierConfigManager
-        return getKeyValueString(context, slotId,  "HTTP"
-                /*CarrierConfigManager.KEY_XCAP_BSF_TRANSPORT*/);
+        int transportType =  getKeyValue(context, slotId,
+        CarrierConfigManager.Bsf.KEY_BSF_TRANSPORT_TYPE_INT);
+        if (transportType == CarrierConfigManager.Ims.PREFERRED_TRANSPORT_TCP) {
+            return "http";
+        } else {
+            return "https";
+        }
     }
 
     /**
@@ -65,36 +64,30 @@ public class CarrierConfigProvider {
      * One of {@link #GBA_ME}, {@link #GBA_U}, or {@link #GBA_DIGEST}
      */
     public static int getGBAMode(Context context, int slotId) {
-        //RJIL values have been hardcoded
-        //To-do implementation will done after variables are added to CarrierConfigManager
-        return getKeyValue(context, slotId, 1 /*CarrierConfigManager.KEY_GBA_MODE_INT*/);
+        return getKeyValue(context, slotId, CarrierConfigManager.KEY_GBA_MODE_INT);
     }
 
-    private static int getKeyValue(Context context, int slotId, int key) {
+    private static int getKeyValue(Context context, int slotId, String key) {
         CarrierConfigManager carrierConfig = context.getSystemService(CarrierConfigManager.class);
         if (carrierConfig != null) {
-            //To-do implementation will done after variables are added to CarrierConfigManager
             PersistableBundle bundle = carrierConfig.getConfigForSubId(slotId);
             if (bundle != null) {
-                //return bundle.getInt(key);
+                return bundle.getInt(key);
             }
         }
-        //Return static default defined in CarrierConfigManager.
-        //return CarrierConfigManager.getDefaultConfig().getInt("", key);
-        return key;
+        //Return default defined in CarrierConfigManager.
+        return CarrierConfigManager.getDefaultConfig().getInt(key);
     }
 
     private static String getKeyValueString(Context context, int slotId, String key) {
         CarrierConfigManager carrierConfig = context.getSystemService(CarrierConfigManager.class);
         if (carrierConfig != null) {
-            //To-do implementation will done after variables are added to CarrierConfigManager
             PersistableBundle bundle = carrierConfig.getConfigForSubId(slotId);
             if (bundle != null) {
-                //return bundle.getString(key);
+                return bundle.getString(key);
             }
         }
-        //Return static default defined in CarrierConfigManager.
-        //return CarrierConfigManager.getDefaultConfig().getString(key);
-        return key;
+        //Return default defined in CarrierConfigManager.
+        return CarrierConfigManager.getDefaultConfig().getString(key);
     }
 }

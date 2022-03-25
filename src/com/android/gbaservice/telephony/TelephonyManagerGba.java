@@ -42,11 +42,11 @@ public class TelephonyManagerGba {
     }
 
     public final String getImpi(boolean isIsimOn) {
-        String impi = getImpiInternal();
+        String impi = mTelephonyManager.getIsimImpi();
 
         GbaLog.d(TAG, "getImpi :: slotId=" + mSlotId + ", impi=" + impi);
 
-        if (!TextUtils.isEmpty(impi) && isIsimOn ) {
+        if (!TextUtils.isEmpty(impi)) {
             return impi;
         }
 
@@ -71,7 +71,7 @@ public class TelephonyManagerGba {
     }
 
     public String[] getImpu() {
-        final String[] impu = getImpuInternal();
+        final String[] impu = mTelephonyManager.getIsimImpu();
 
         if(impu != null) {
             for(String s : impu) {
@@ -147,24 +147,20 @@ public class TelephonyManagerGba {
         return GbaGlobal.getIsimInterface(mSlotId);
     }
 
-    private String getImpiInternal() {
-        IGbaIsim isim = getIsimInterface();
-        return (isim != null) ? isim.getImpi() : null;
-    }
-
-    private String[] getImpuInternal() {
-        IGbaIsim isim = getIsimInterface();
-        return (isim != null) ? isim.getImpu() : null;
-    }
-
     private boolean hasIsimInternal() {
         IGbaIsim isim = getIsimInterface();
         return (isim == null) ? false : isim.isIsimPresent();
     }
 
     private boolean isGbaSupportedInternal() {
-        IGbaIsim isim = getIsimInterface();
-        return (isim == null) ? false : isim.isGbaSupported();
+        if (mTelephonyManager != null) {
+            String ist = mTelephonyManager.getIsimIst();
+            if (ist != null && ist.length() > 1 && (0x02 & (byte)ist.charAt(1)) != 0) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private String getSimOperator() {

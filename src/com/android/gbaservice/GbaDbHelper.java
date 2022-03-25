@@ -7,6 +7,7 @@ import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 import android.util.Log;
 
+import com.android.internal.annotations.VisibleForTesting;
 import com.android.gbaservice.GbaParamsImpl;
 import com.android.gbaservice.IGbaParams;
 import com.android.gbaservice.GbaDbReaderContract.GbaColumnEntry;
@@ -55,9 +56,9 @@ public class GbaDbHelper extends SQLiteOpenHelper {
         onCreate(sqLiteDatabase);
     }
 
-    public static boolean isDatabaseExist(Context context) {
-        File dbFile = context.getDatabasePath(DATABASE_NAME);
-        return dbFile.exists();
+    @VisibleForTesting
+    SQLiteDatabase getWritableDatabaseForTest() {
+        return super.getWritableDatabase();
     }
 
     public boolean insertData(int subscriptionId, String bTid, byte[] ks_naf,

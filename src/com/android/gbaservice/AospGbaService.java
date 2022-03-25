@@ -124,8 +124,8 @@ public class AospGbaService extends GbaService {
             }
         }
         //Used to remove the request from Queue after authentication is done.
-        mData.poll();
-        if (!mData.isEmpty()) {
+        if (mData != null && mData.isEmpty() == false) {
+            mData.poll();
             handleMultipleGbaRequests();
         }
     }

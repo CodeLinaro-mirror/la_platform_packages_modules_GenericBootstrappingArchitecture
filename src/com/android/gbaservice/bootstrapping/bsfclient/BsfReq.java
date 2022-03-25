@@ -93,8 +93,7 @@ abstract class BsfReq {
     protected void buildUserAgent(DataApp2Stack datasource) {
 
         String userAgentHeaderNewValue = mUserAgentParams.getUserAgentName()
-                + USER_AGENT_HEADER_SEPARATOR + mUserAgentParams.getUserAgentVersion()
-                + USER_AGENT_HEADER_SEPARATOR + mGbaType.getValue();
+                + USER_AGENT_HEADER_SEPARATOR + mUserAgentParams.getUserAgentVersion();
 
         if (isTmpiIndicatorNeeded()) {
             userAgentHeaderNewValue += USER_AGENT_HEADER_SEPARATOR + TMPI_INDICATOR;

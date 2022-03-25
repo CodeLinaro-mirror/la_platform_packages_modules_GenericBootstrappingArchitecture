@@ -42,4 +42,28 @@ android_app {
     certificate: "platform",
 }
 
-
+android_test {
+    name: "GenericBootstrappingArchitectureTests",
+    manifest: "tests/AndroidManifest.xml",
+    srcs: [
+        "src/**/*.java",
+        "tests/**/*.java",
+    ],
+    libs: [
+        "android.test.runner",
+        "telephony-common",
+        "android.test.mock",
+        "android.test.base",
+    ],
+    static_libs: [
+        "androidx.test.rules",
+        "androidx.test.core",
+        "frameworks-base-testutils",
+        "mockito-target",
+        "platform-test-annotations",
+    ],
+    platform_apis: true,
+    certificate: "platform",
+    instrumentation_for: "GbaService",
+    test_suites: ["device-tests"],
+}

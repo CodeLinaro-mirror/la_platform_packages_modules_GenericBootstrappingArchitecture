@@ -2,11 +2,12 @@ package com.android.gbaservice.settings;
 
 import android.content.Context;
 import android.telephony.SubscriptionManager;
-
-import java.io.IOException;
+import android.telephony.TelephonyManager;
 
 import com.android.gbaservice.util.LogTag;
 import com.android.gbaservice.util.GbaLog;
+
+import java.io.IOException;
 
 public class BsfInputSettingsParser {
     private static final String TAG = LogTag.getTag(BsfInputSettingsParser.class);
@@ -28,19 +29,15 @@ public class BsfInputSettingsParser {
         if (bsfFullDnsName == null || bsfFullDnsName.isEmpty()) {
             bsfFullDnsName = nullPsfiller.generateBsfFullDnsName(context, appType, subId);
         }
+
         String requestUri = nullPsfiller.getDefaultReqUri();
+
         int iPort = CarrierConfigProvider.getBsfPort(context, slotId);
+
         String strPdnType = "mobile_xcap";
+
         String schema = CarrierConfigProvider.bsfTransportType(context, slotId);
-        if (schema == null || schema.isEmpty()) {
-            if (iPort == 443) {
-                GbaLog.i(TAG, " schema null  it's  tls : so <https>");
-                schema = "https";
-            } else {
-                GbaLog.i(TAG, " it's  not tls : so <http>");
-                schema = "http";
-            }
-        }
+
         String userAgent = nullPsfiller.getDefaultUserAgentName();
 
         /**
