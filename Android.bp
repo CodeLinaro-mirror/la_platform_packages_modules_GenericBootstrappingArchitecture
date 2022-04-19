@@ -42,6 +42,14 @@ android_app {
     certificate: "platform",
 }
 
+prebuilt_etc {
+    name: "privapp_permissions_com.android.gbaservice",
+    system_ext_specific: true,
+    sub_dir: "permissions",
+    src: "privapp-permissions_com.android.gbaservice.xml",
+    filename: "com.android.gbaservice.xml",
+}
+
 android_test {
     name: "GenericBootstrappingArchitectureTests",
     manifest: "tests/AndroidManifest.xml",
