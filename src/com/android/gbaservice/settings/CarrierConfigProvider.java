@@ -31,8 +31,8 @@ public class CarrierConfigProvider {
      * Used to obtain the BSF PORT required for Authentication.
      * If not specified default value will be assigned {@link #80}
      */
-    public static int getBsfPort(Context context, int slotId) {
-        return getKeyValue(context, slotId,
+    public static int getBsfPort(Context context, int subId) {
+        return getKeyValue(context, subId,
                 CarrierConfigManager.Bsf.KEY_BSF_SERVER_PORT_INT);
     }
 
@@ -40,8 +40,8 @@ public class CarrierConfigProvider {
      * Used to get BSF FQDN URI required for requesting credentials.
      * If not specified default value will be assigned as per the standard
      */
-    public static String getBsfFqdn(Context context, int slotId) {
-        return getKeyValueString(context, slotId,
+    public static String getBsfFqdn(Context context, int subId) {
+        return getKeyValueString(context, subId,
                 CarrierConfigManager.Bsf.KEY_BSF_SERVER_FQDN_STRING);
     }
 
@@ -49,8 +49,8 @@ public class CarrierConfigProvider {
      * Specifies the protocol required for Authentication
      * One of {@link #TCP}, or {@link #TLS}
      */
-    public static String bsfTransportType(Context context, int slotId) {
-        int transportType =  getKeyValue(context, slotId,
+    public static String bsfTransportType(Context context, int subId) {
+        int transportType =  getKeyValue(context, subId,
         CarrierConfigManager.Bsf.KEY_BSF_TRANSPORT_TYPE_INT);
         if (transportType == CarrierConfigManager.Ims.PREFERRED_TRANSPORT_TCP) {
             return "http";
@@ -63,14 +63,14 @@ public class CarrierConfigProvider {
      * Specified which GBA_MODE is supported by the operator
      * One of {@link #GBA_ME}, {@link #GBA_U}, or {@link #GBA_DIGEST}
      */
-    public static int getGBAMode(Context context, int slotId) {
-        return getKeyValue(context, slotId, CarrierConfigManager.KEY_GBA_MODE_INT);
+    public static int getGBAMode(Context context, int subId) {
+        return getKeyValue(context, subId, CarrierConfigManager.KEY_GBA_MODE_INT);
     }
 
-    private static int getKeyValue(Context context, int slotId, String key) {
+    private static int getKeyValue(Context context, int subId, String key) {
         CarrierConfigManager carrierConfig = context.getSystemService(CarrierConfigManager.class);
         if (carrierConfig != null) {
-            PersistableBundle bundle = carrierConfig.getConfigForSubId(slotId);
+            PersistableBundle bundle = carrierConfig.getConfigForSubId(subId);
             if (bundle != null) {
                 return bundle.getInt(key);
             }
@@ -79,10 +79,10 @@ public class CarrierConfigProvider {
         return CarrierConfigManager.getDefaultConfig().getInt(key);
     }
 
-    private static String getKeyValueString(Context context, int slotId, String key) {
+    private static String getKeyValueString(Context context, int subId, String key) {
         CarrierConfigManager carrierConfig = context.getSystemService(CarrierConfigManager.class);
         if (carrierConfig != null) {
-            PersistableBundle bundle = carrierConfig.getConfigForSubId(slotId);
+            PersistableBundle bundle = carrierConfig.getConfigForSubId(subId);
             if (bundle != null) {
                 return bundle.getString(key);
             }

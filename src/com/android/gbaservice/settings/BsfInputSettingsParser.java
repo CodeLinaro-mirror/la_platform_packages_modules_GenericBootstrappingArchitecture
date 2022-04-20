@@ -4,14 +4,7 @@ import android.content.Context;
 import android.telephony.SubscriptionManager;
 import android.telephony.TelephonyManager;
 
-import com.android.gbaservice.util.LogTag;
-import com.android.gbaservice.util.GbaLog;
-
-import java.io.IOException;
-
 public class BsfInputSettingsParser {
-    private static final String TAG = LogTag.getTag(BsfInputSettingsParser.class);
-
     // GBA type which used for loading default settings provider in case null values
     private String mGbaType;
 
@@ -23,20 +16,19 @@ public class BsfInputSettingsParser {
     public SettingsProviderImpl parseAndFillGbaParams(Context context, int subId, int appType) {
         SettingsDefaultValueProvider nullPsfiller =
                 new SettingsDefaultValueProvider(this.mGbaType);
-        int slotId = SubscriptionManager.getSlotIndex(subId);
 
-        String bsfFullDnsName = CarrierConfigProvider.getBsfFqdn(context, slotId);
+        String bsfFullDnsName = CarrierConfigProvider.getBsfFqdn(context, subId);
         if (bsfFullDnsName == null || bsfFullDnsName.isEmpty()) {
             bsfFullDnsName = nullPsfiller.generateBsfFullDnsName(context, appType, subId);
         }
 
         String requestUri = nullPsfiller.getDefaultReqUri();
 
-        int iPort = CarrierConfigProvider.getBsfPort(context, slotId);
+        int iPort = CarrierConfigProvider.getBsfPort(context, subId);
 
         String strPdnType = "mobile_xcap";
 
-        String schema = CarrierConfigProvider.bsfTransportType(context, slotId);
+        String schema = CarrierConfigProvider.bsfTransportType(context, subId);
 
         String userAgent = nullPsfiller.getDefaultUserAgentName();
 
