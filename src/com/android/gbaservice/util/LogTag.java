@@ -11,25 +11,6 @@ public class LogTag {
     /**
      * It obtains logging TAG.
      *
-     * @param thisInst - a reference to an object
-     * @return new TAG
-     */
-    public static String getTag(final Object thisInst) {
-        String tag = LOGS_SERVICE_PREFIX;
-
-        if (thisInst != null) {
-            final Class<? extends Object> thisInstClass = thisInst.getClass();
-            final String fullClassName = thisInstClass.getName();
-            final String className = getClassName(fullClassName);
-            tag += className;
-        }
-
-        return tag;
-    }
-
-    /**
-     * It obtains logging TAG.
-     *
      * @param classRef - a reference to a class
      * @return new TAG
      */
