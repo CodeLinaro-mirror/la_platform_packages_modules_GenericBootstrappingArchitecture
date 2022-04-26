@@ -41,7 +41,7 @@ public class BsfInputSettingsParser {
          * isIsimOn and portNumInHost are hardcoded for now.
          */
         SettingsProviderImpl spi = getSettingsProviderImpl(bsfFullDnsName, requestUri, iPort,
-                strPdnType, 0, null, null, schema, userAgent, true, false);
+                strPdnType, 0, null, null, schema, userAgent, true, false, appType);
 
         return spi;
     }
@@ -49,7 +49,7 @@ public class BsfInputSettingsParser {
     private SettingsProviderImpl getSettingsProviderImpl(String bsfFullDnsName,
             String requestUri, int iport, String pdnType, int ratPolicy,
             String host, String realm, String schema, String userAgent, boolean isIsimOn,
-            boolean portNumInHost) {
+            boolean portNumInHost, int appType) {
         IBsfParams bsfCoreDetails = new BsfParamsImpl();
         bsfCoreDetails.setBsfFullDnsName(bsfFullDnsName);
         bsfCoreDetails.setRequestUri(requestUri);
@@ -62,6 +62,7 @@ public class BsfInputSettingsParser {
         bsfCoreDetails.setRatPolicy(ratPolicy);
         bsfCoreDetails.setIsimOn(isIsimOn);
         bsfCoreDetails.setIsPortNumInHost(portNumInHost);
+        bsfCoreDetails.setAppType(appType);
 
         IUaParams userAgentDetails = new UaParamsImpl(userAgent,"Release 1");
 

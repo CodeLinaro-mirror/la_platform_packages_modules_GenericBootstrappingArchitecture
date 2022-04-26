@@ -15,6 +15,7 @@ public interface IBsfParams {
     int getPort();
     String getBsfFullDnsName();
     boolean getIsPortNumInHost();
+    int getAppType();
 
     void setIsimOn(boolean isIsimOn);
     void setSchema(String schema);
@@ -27,4 +28,5 @@ public interface IBsfParams {
     void setPort(int port);
     void setBsfFullDnsName(String bsfFullDnsName);
     void setIsPortNumInHost(boolean isPortNumInHost);
+    void setAppType(int appType);
 }

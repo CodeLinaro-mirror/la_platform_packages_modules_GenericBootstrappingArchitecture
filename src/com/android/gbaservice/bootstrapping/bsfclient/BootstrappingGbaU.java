@@ -31,7 +31,6 @@ import com.android.gbaservice.telephony.TelephonyManagerGbaU;
 
 import com.android.gbaservice.http.GbaHttp;
 
-import com.android.gbaservice.util.FastHex;
 import com.android.gbaservice.util.LogTag;
 
 import java.util.Arrays;
@@ -53,6 +52,7 @@ public class BootstrappingGbaU extends BootstrappingImpl {
         }
         mSettingsProvider =(SettingsProviderImpl) settingsProvider;
 
+        telephonyManagerGba.setAppType(mSettingsProvider.getBsfSettings().getAppType());
         mImei = telephonyManagerGba.getImei();
         mImpi = telephonyManagerGba.getImpi(mSettingsProvider.getBsfSettings().isIsimOn());
         if(mImpi == null) {   // TODO: Remove this code before release - when no SIM don't call GBA
@@ -112,11 +112,12 @@ public class BootstrappingGbaU extends BootstrappingImpl {
 
     @Override
     protected void printUiccStatus() {
-        GbaLog.i(TAG, "printUiccStatus()#started");
+        // TODO: Will be modified after verifying the GBA_U change.
+        /*GbaLog.i(TAG, "printUiccStatus()#started");
 
-        final byte[] uiccRand = mTelephonyManageGbaU.getRand();
+        final String uiccRand = mTelephonyManageGbaU.getRand();
         if(uiccRand != null) {
-            GbaLog.d(TAG, "printUiccStatus()#   uiccRand=" + FastHex.toStrLo(uiccRand));
+            GbaLog.d(TAG, "printUiccStatus()#   uiccRand=" + uiccRand);
         }
         final String uiccBtid = mTelephonyManageGbaU.getBtid();
         if(uiccBtid != null) {
@@ -127,14 +128,15 @@ public class BootstrappingGbaU extends BootstrappingImpl {
             GbaLog.d(TAG, "printUiccStatus()#   uiccKeyLifeTime=" + uiccKeyLifeTime);
         }
 
-        GbaLog.i(TAG, "printUiccStatus()#finished");
+        GbaLog.i(TAG, "printUiccStatus()#finished");*/
     }
 
     @Override
     protected void storeNafKeyParameters(byte[] rand, String btid, String keyLifetime) {
         GbaLog.i(TAG, "storeNafKeyParameters()#started   rand=" + Arrays.toString(rand)
                 + "   btid=" + btid + "   keyLifetime=" + keyLifetime);
-        mTelephonyManageGbaU.setGbaBootstrappingParameters(rand, btid, keyLifetime);
+        // TODO: Will be modified after verifying the GBA_U change.
+        //mTelephonyManageGbaU.setGbaBootstrappingParameters(rand, btid, keyLifetime);
         GbaLog.i(TAG, "storeNafKeyParameters()#finished");
     }
 

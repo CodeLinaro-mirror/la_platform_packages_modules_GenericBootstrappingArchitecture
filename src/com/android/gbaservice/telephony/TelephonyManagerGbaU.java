@@ -8,50 +8,57 @@ import com.android.gbaservice.IGbaIsim;
 import com.android.gbaservice.bootstrapping.wrappers.Auts;
 import com.android.gbaservice.util.LogTag;
 import com.android.gbaservice.util.GbaLog;
+import com.android.gbaservice.util.FastHex;
 
-import java.util.concurrent.atomic.AtomicReference;
+import java.util.Base64;
 
 public class TelephonyManagerGbaU extends TelephonyManagerGba {
-
     private static final String TAG = LogTag.getTag(TelephonyManagerGbaU.class);
+
+    public static final String KEY_GBA_AUTS = "auts";
+
+    public static final String KEY_GBA_RES = "res";
 
     public TelephonyManagerGbaU(final Context context, int slotID) {
         super(context, slotID);
     }
 
-    public byte[] getRand() {
-        final byte[] rand = getRandInternal();
-        if(rand != null) {
-            for(byte b : rand) {
-                GbaLog.d(TAG, "rand=" + b);
-            }
-        }
-        return rand;
+    public String getRand() {
+        // TODO: Will be modified after verifying the GBA_U change.
+        /*final String rand = mTelephonyManager.getGbaBootstrappingParameters(getAppType()).get(0);
+        GbaLog.d(TAG, "rand=" + rand);
+        return rand;*/
+        return "";
     }
 
     public String getBtid() {
-        final String btid = getBTidInternal();
+        // TODO: Will be modified after verifying the GBA_U change.
+        /*final String btid = mTelephonyManager.getGbaBootstrappingParameters(getAppType()).get(1);
         GbaLog.d(TAG, "btid=" + btid);
-        return btid;
+        return btid;*/
+        return "";
     }
 
     public String getKeyLifeTime() {
-        final String keyLifeTime = getKeyLifetimeInternal();
+        // TODO: Will be modified after verifying the GBA_U change.
+        /*final String keyLifeTime =
+                mTelephonyManager.getGbaBootstrappingParameters(getAppType()).get(2);
         GbaLog.d(TAG, "keyLifeTime=" + keyLifeTime);
-        return keyLifeTime;
+        return keyLifeTime;*/
+        return "";
     }
 
     public void setGbaBootstrappingParameters(final byte[] rand, final String btid,
             final String keyLifetime) {
-        setGbaBootstrappingParametersInternal(rand, btid, keyLifetime);
-        for(byte b : rand) {
-            GbaLog.d(TAG, "rand=" + b);
-        }
+        String randStr = Base64.getEncoder().encodeToString(rand);
+        boolean isSetGbaParameters = mTelephonyManager.setGbaBootstrappingParameters(getAppType(),
+                randStr, btid, keyLifetime);
+        GbaLog.d(TAG, "setGbaBootstrappingParameters: " + isSetGbaParameters);
+        GbaLog.d(TAG, "rand=" + randStr);
         GbaLog.d(TAG, "btid=" + btid);
         GbaLog.d(TAG, "keyLifetime=" + keyLifetime);
     }
 
-    //ToDo- to be modified
     public IAutsAndResProvider calculateGbaBootstrappingResponse(final byte[] rand,
         final byte[] autn) {
         GbaLog.i(TAG, "GbaBootstrap - starts");
@@ -59,13 +66,11 @@ public class TelephonyManagerGbaU extends TelephonyManagerGba {
         Bundle response = getGbaBootstrappingResponse(rand, autn);
         IAutsAndResProvider gbaBootstrappingResponse = null;
 
-    //ToDo - replace bootstrap response
         if (response != null) {
-            final byte[] auts = response.getByteArray(IGbaIsim.KEY_GBA_AUTS);
-            final byte[] res = response.getByteArray(IGbaIsim.KEY_GBA_RES);
-
+            final byte[] auts = response.getByteArray(KEY_GBA_AUTS);
+            final byte[] res = response.getByteArray(KEY_GBA_RES);
             gbaBootstrappingResponse = new GbaBootstrappingRespImpl(auts, res);
-        } else {    // For testing
+        } else {
             GbaLog.i(TAG, "Response is null");
             final byte[] DUMMY_AUTS = new byte[] {
                     101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112
@@ -85,7 +90,6 @@ public class TelephonyManagerGbaU extends TelephonyManagerGba {
     }
 
     public byte[] calculateNafExternalKey(final byte[] nafId) {
-
         GbaLog.i(TAG, "nafId " + nafId.toString());
         final byte[] keyKsNaf = getNafExternalKey(nafId);
 
@@ -97,37 +101,75 @@ public class TelephonyManagerGbaU extends TelephonyManagerGba {
         return keyKsNaf;
     }
 
-    private byte[] getRandInternal() {
-        IGbaIsim isim = getIsimInterface();
-        return (isim != null) ? isim.getRand() : null;
-    }
-
-    private String getBTidInternal() {
-        IGbaIsim isim = getIsimInterface();
-        return (isim != null) ? isim.getBTid() : null;
-    }
-
-    private String getKeyLifetimeInternal() {
-        IGbaIsim isim = getIsimInterface();
-        return (isim != null) ? isim.getKeyLifetime() : null;
-    }
-
-    private void setGbaBootstrappingParametersInternal(
-            byte[] rand, String btid, String keyLifetime) {
-        IGbaIsim isim = getIsimInterface();
-
-        if (isim != null) {
-            isim.setGbaBootstrappingParameters(rand, btid, keyLifetime);
-        }
-    }
-
     private Bundle getGbaBootstrappingResponse(byte[] rand, byte[] autn) {
-        IGbaIsim isim = getIsimInterface();
-        return (isim != null) ? isim.getGbaBootstrappingResponse(rand, autn) : null;
+        GbaLog.d(TAG, "perform getIccAuthentication for Auth type: AUTHTYPE_GBA_BOOTSTRAP");
+        byte[] nonce = concatHex(parseHex(makeHex(rand)), parseHex(makeHex(autn)));
+        String base64Nonce = android.util.Base64.encodeToString(
+                nonce, android.util.Base64.NO_WRAP);
+        String tmpResponse = mTelephonyManager.getIccAuthentication(getAppType(),
+                TelephonyManager.AUTHTYPE_GBA_BOOTSTRAP, base64Nonce);
+
+        if (tmpResponse == null) {
+            GbaLog.e(TAG, "Failed to get GBA_BOOTSTRAP response");
+            return null;
+        }
+
+       byte[] gbaBootStrapResponse =
+               android.util.Base64.decode(tmpResponse, android.util.Base64.DEFAULT);
+        if (gbaBootStrapResponse == null) {
+            GbaLog.e(TAG, "Base64 decode failed");
+            return null;
+        }
+
+        Bundle response = new Bundle();
+
+        if (gbaBootStrapResponse[0] == AKA_RESPONSE_SUCCESS) {
+            int index = 1;
+            int resLen = gbaBootStrapResponse[index];
+            byte[] res = subBytes(gbaBootStrapResponse, index + 1, resLen);
+           response.putByteArray(KEY_GBA_RES, res);
+
+        } else if (gbaBootStrapResponse[0] == AKA_RESPONSE_SYNC_FAIL) {
+            GbaLog.d(TAG, "calculateAkaResponse # Synchronization required");
+            int tmpLen = gbaBootStrapResponse[1];
+            byte[] auts = subBytes(gbaBootStrapResponse, 2, tmpLen);
+            response.putByteArray(KEY_GBA_AUTS, auts);
+        } else {
+            GbaLog.e(TAG, "calculateAkaResponse # failed");
+        }
+
+        return response;
     }
 
     private byte[] getNafExternalKey(byte[] nafId) {
-        IGbaIsim isim = getIsimInterface();
-        return (isim != null) ? isim.getNafExternalKey(nafId) : null;
+        GbaLog.d(TAG, "perform getIccAuthentication for Auth type: AUTHTYPE_GBA_NAF_KEY_EXTERNAL");
+        byte[] nonce = parseHex(makeHex(nafId));
+        String base64Nonce =
+                android.util.Base64.encodeToString(nonce, android.util.Base64.NO_WRAP);
+        String tmpResponse = mTelephonyManager.getIccAuthentication(getAppType(),
+                TelephonyManager.AUTHTYPE_GBA_NAF_KEY_EXTERNAL, base64Nonce);
+
+        if (tmpResponse == null) {
+            GbaLog.e(TAG, "Failed to get GBA_NAF_KEY_EXTERNAL response");
+            return null;
+        }
+
+        byte[] nafKey = android.util.Base64.decode(tmpResponse, android.util.Base64.DEFAULT);
+        if (nafKey == null) {
+            GbaLog.e(TAG, "Base64 decode failed");
+            return null;
+        }
+
+        byte[] nafKeyExternal = null;
+        if (nafKey[0] == AKA_RESPONSE_SUCCESS) {
+            int index = 1;
+            int nafLen = nafKey[index];
+            nafKeyExternal = subBytes(nafKey, index + 1, nafLen);
+        } else {
+            GbaLog.d(TAG, "getNafExternalKey # failed");
+        }
+        GbaLog.d(TAG, "getNafExternalKey KsNafExternal : " + nafKeyExternal);
+
+        return nafKeyExternal;
     }
 }

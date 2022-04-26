@@ -89,6 +89,7 @@ public class BootstrappingGbaMe extends BootstrappingImpl {
         }
         mSettingsProvider = (SettingsProviderImpl)_settingsProvider;
 
+        _telephonyManagerGba.setAppType(mSettingsProvider.getBsfSettings().getAppType());
         mImei = _telephonyManagerGba.getImei();
         mImpi = _telephonyManagerGba.getImpi(mSettingsProvider.getBsfSettings().isIsimOn());
         // TODO: Remove this code before release - when no SIM don't call GBA

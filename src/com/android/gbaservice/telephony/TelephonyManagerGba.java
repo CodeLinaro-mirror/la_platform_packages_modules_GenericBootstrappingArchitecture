@@ -1,7 +1,6 @@
 package com.android.gbaservice.telephony;
 
 import android.content.Context;
-import android.os.SystemProperties;
 import android.telephony.SubscriptionManager;
 import android.telephony.TelephonyManager;
 import android.text.TextUtils;
@@ -20,6 +19,9 @@ public class TelephonyManagerGba {
     protected Context mContext = null;
     private int mSlotId = -1;
     public static final int INVALID_SUB_ID = SubscriptionManager.INVALID_SUBSCRIPTION_ID;
+    public static final byte AKA_RESPONSE_SUCCESS   = (byte)0xDB;
+    public static final byte AKA_RESPONSE_SYNC_FAIL = (byte)0xDC;
+    private int mAppType = -1;
 
     public TelephonyManagerGba(final Context context, int slotID) {
         super();
@@ -36,17 +38,17 @@ public class TelephonyManagerGba {
         GbaLog.d(TAG, "getImei =" + mSlotId);
         int dataSlotId = getSlotId();
         GbaLog.d(TAG, "defDataSlotId = getDefaultSlotId for Data =" + dataSlotId);
-        final String imei = mTelephonyManager.getImei(dataSlotId);
+        String imei = mTelephonyManager.getImei(dataSlotId);
         GbaLog.d(TAG, "imei=" + imei);
         return imei;
     }
 
-    public final String getImpi(boolean isIsimOn) {
+    public String getImpi(boolean isIsimOn) {
         String impi = mTelephonyManager.getIsimImpi();
 
         GbaLog.d(TAG, "getImpi :: slotId=" + mSlotId + ", impi=" + impi);
 
-        if (!TextUtils.isEmpty(impi)) {
+        if (!TextUtils.isEmpty(impi) && isIsimOn) {
             return impi;
         }
 
@@ -173,5 +175,93 @@ public class TelephonyManagerGba {
         }
 
         return "";
+    }
+
+    public void setAppType(int appType) {
+        mAppType = appType;
+    }
+
+    public int getAppType() {
+        GbaLog.d(TAG, "APP_TYPE: " + mAppType);
+        return mAppType;
+    }
+
+    public String makeHex(byte[] bytes) {
+        if (bytes == null) {
+            return null;
+        }
+
+        StringBuilder sb = new StringBuilder();
+        for (byte b : bytes) {
+            sb.append(String.format("%02x", b));
+        }
+        return sb.toString();
+    }
+
+    public int parseHex(char ch) {
+        if ('0' <= ch && ch <= '9') {
+            return ch - '0';
+        } else if ('a' <= ch && ch <= 'f') {
+            return ch - 'a' + 10;
+        } else if ('A' <= ch && ch <= 'F') {
+            return ch - 'A' + 10;
+        } else {
+            throw new NumberFormatException("" + ch + " is not a valid hex digit");
+        }
+    }
+
+    public byte[] parseHex(String hex) {
+        if (hex == null) {
+            return new byte[0];
+        }
+
+        if (hex.length() % 2 != 0) {
+            throw new NumberFormatException(hex + " is not a valid hex string");
+        }
+
+        byte[] result = new byte[(hex.length()) / 2 + 1];
+        result[0] = (byte)((hex.length()) / 2);
+        for (int i = 0, j = 1; i < hex.length(); i += 2, j++) {
+            int val = parseHex(hex.charAt(i)) * 16 + parseHex(hex.charAt(i + 1));
+            byte b = (byte)(val & 0xFF);
+            result[j] = b;
+        }
+
+        return result;
+    }
+
+    public byte[] concatHex(byte[] array1, byte[] array2) {
+        int len = array1.length + array2.length;
+        byte[] result = new byte[len];
+        int index = 0;
+        if (array1.length != 0) {
+            for (byte b : array1) {
+                result[index] = b;
+                index++;
+            }
+        }
+
+        if (array2.length != 0) {
+            for (byte b : array2) {
+                result[index] = b;
+                index++;
+            }
+        }
+
+        return result;
+    }
+
+    public byte[] subBytes(byte[] bytes, int beginIndex, int size) {
+        if ((bytes == null) || (size < 0) || (bytes.length < beginIndex + size)) {
+            GbaLog.e(TAG, "wrong parameter");
+            return new byte[0];
+        }
+
+        byte[] ret = new byte[size];
+        for (int i = 0; i < size; i++) {
+            ret[i] = bytes[beginIndex + i];
+        }
+
+        return ret;
     }
 }
