@@ -117,7 +117,7 @@ public class GbaAuthManagerImpl {
             gbaMode = nafUri.substring(nafUri.indexOf("3"), nafUri.indexOf("@"));
         }
         Log.d(TAG, "Print SubscriptionId: " + subscriptionId + " strNafId: " + strNafId +
-                " gbaMode: " + gbaMode);
+                " gbaMode: " + gbaMode + " APPTYPE :" + appType);
 
         if (forceBootstrapping == false) {
             Log.d(TAG, "Fetch data from DB if available");

@@ -12,13 +12,15 @@ public class BsfParamsImpl implements IBsfParams {
     private String mSchema;
     private boolean mIsPortNumInHost;
     private boolean mIsIsim;
+    private int mAppType;
 
     public BsfParamsImpl() {
     }
 
     public BsfParamsImpl(final String requesrtUri, final String host, final String pdnName,
             final int ratPolicy, final String username, final String realm, final int port,
-            final String bsfFullDnsName, final String schema, final boolean isPortNumInhost) {
+            final String bsfFullDnsName, final String schema, final boolean isPortNumInhost,
+            int appType) {
         super();
         this.mRequestUri = requesrtUri;
         this.mHost = host;
@@ -30,6 +32,7 @@ public class BsfParamsImpl implements IBsfParams {
         this.mBsfFullDnsName = bsfFullDnsName;
         this.mSchema = schema;
         this.mIsPortNumInHost = isPortNumInhost;
+        this.mAppType = appType;
     }
 
     public boolean isIsimOn() {
@@ -118,6 +121,14 @@ public class BsfParamsImpl implements IBsfParams {
 
     public void setIsPortNumInHost(boolean isPortNumInHost) {
         mIsPortNumInHost = isPortNumInHost;
+    }
+
+    public int getAppType() {
+        return mAppType;
+    }
+
+    public void setAppType(int appType) {
+        mAppType = appType;
     }
 
     @Override

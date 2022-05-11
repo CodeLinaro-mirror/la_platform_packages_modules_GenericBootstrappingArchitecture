@@ -10,8 +10,6 @@ import com.android.internal.util.HexDump;
 
 public class TelephonyManagerGbaMe extends TelephonyManagerGba {
     public static final String TAG = LogTag.getTag(TelephonyManagerGbaMe.class);
-    private static final byte AKA_RESPONSE_SUCCESS   = (byte)0xDB;
-    private static final byte AKA_RESPONSE_SYNC_FAIL = (byte)0xDC;
 
     public TelephonyManagerGbaMe(final Context context, int slotID) {
         super(context, slotID);
@@ -21,7 +19,7 @@ public class TelephonyManagerGbaMe extends TelephonyManagerGba {
         byte[] nonce = concatHex(parseHex(makeHex(rand)), parseHex(makeHex(autn)));
         String base64Nonce = android.util.Base64.encodeToString(
                 nonce, android.util.Base64.NO_WRAP);
-        String tmpResponse = mTelephonyManager.getIccAuthentication(TelephonyManager.APPTYPE_USIM,
+        String tmpResponse = mTelephonyManager.getIccAuthentication(getAppType(),
                 TelephonyManager.AUTHTYPE_EAP_AKA, base64Nonce);
 
         if (tmpResponse == null) {
@@ -62,84 +60,5 @@ public class TelephonyManagerGbaMe extends TelephonyManagerGba {
         }
 
         return akaResponse;
-    }
-
-    private String makeHex(byte[] bytes) {
-        if (bytes == null) {
-            return null;
-        }
-
-        StringBuilder sb = new StringBuilder();
-        for (byte b : bytes) {
-            sb.append(String.format("%02x", b));
-        }
-        return sb.toString();
-    }
-
-    private int parseHex(char ch) {
-        if ('0' <= ch && ch <= '9') {
-            return ch - '0';
-        } else if ('a' <= ch && ch <= 'f') {
-            return ch - 'a' + 10;
-        } else if ('A' <= ch && ch <= 'F') {
-            return ch - 'A' + 10;
-        } else {
-            throw new NumberFormatException("" + ch + " is not a valid hex digit");
-        }
-    }
-
-    private byte[] parseHex(String hex) {
-        if (hex == null) {
-            return new byte[0];
-        }
-
-        if (hex.length() % 2 != 0) {
-            throw new NumberFormatException(hex + " is not a valid hex string");
-        }
-
-        byte[] result = new byte[(hex.length()) / 2 + 1];
-        result[0] = (byte)((hex.length()) / 2);
-        for (int i = 0, j = 1; i < hex.length(); i += 2, j++) {
-            int val = parseHex(hex.charAt(i)) * 16 + parseHex(hex.charAt(i + 1));
-            byte b = (byte)(val & 0xFF);
-            result[j] = b;
-        }
-
-        return result;
-    }
-
-    private byte[] concatHex(byte[] array1, byte[] array2) {
-        int len = array1.length + array2.length;
-        byte[] result = new byte[len];
-        int index = 0;
-        if (array1.length != 0) {
-            for (byte b : array1) {
-                result[index] = b;
-                index++;
-            }
-        }
-
-        if (array2.length != 0) {
-            for (byte b : array2) {
-                result[index] = b;
-                index++;
-            }
-        }
-
-        return result;
-    }
-
-    private byte[] subBytes(byte[] bytes, int beginIndex, int size) {
-        if ((bytes == null) || (size < 0) || (bytes.length < beginIndex + size)) {
-            GbaLog.e(TAG, "wrong parameter");
-            return new byte[0];
-        }
-
-        byte[] ret = new byte[size];
-        for (int i = 0; i < size; i++) {
-            ret[i] = bytes[beginIndex + i];
-        }
-
-        return ret;
     }
 }
