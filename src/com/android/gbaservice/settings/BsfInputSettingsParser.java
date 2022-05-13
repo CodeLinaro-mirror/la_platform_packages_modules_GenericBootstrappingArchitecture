@@ -1,8 +1,6 @@
 package com.android.gbaservice.settings;
 
 import android.content.Context;
-import android.telephony.SubscriptionManager;
-import android.telephony.TelephonyManager;
 
 public class BsfInputSettingsParser {
     // GBA type which used for loading default settings provider in case null values

@@ -4,11 +4,9 @@ import android.content.Context;
 import android.os.Bundle;
 import android.telephony.TelephonyManager;
 
-import com.android.gbaservice.IGbaIsim;
 import com.android.gbaservice.bootstrapping.wrappers.Auts;
-import com.android.gbaservice.util.LogTag;
 import com.android.gbaservice.util.GbaLog;
-import com.android.gbaservice.util.FastHex;
+import com.android.gbaservice.util.LogTag;
 
 import java.util.Base64;
 
@@ -19,8 +17,8 @@ public class TelephonyManagerGbaU extends TelephonyManagerGba {
 
     public static final String KEY_GBA_RES = "res";
 
-    public TelephonyManagerGbaU(final Context context, int slotID) {
-        super(context, slotID);
+    public TelephonyManagerGbaU(final Context context, int subId) {
+        super(context, subId);
     }
 
     public String getRand() {
@@ -51,9 +49,11 @@ public class TelephonyManagerGbaU extends TelephonyManagerGba {
     public void setGbaBootstrappingParameters(final byte[] rand, final String btid,
             final String keyLifetime) {
         String randStr = Base64.getEncoder().encodeToString(rand);
-        boolean isSetGbaParameters = mTelephonyManager.setGbaBootstrappingParameters(getAppType(),
-                randStr, btid, keyLifetime);
-        GbaLog.d(TAG, "setGbaBootstrappingParameters: " + isSetGbaParameters);
+        // TODO: Will be modified after UICC change is merged.
+        /* boolean isSetGbaParameters =
+        mTelephonyManager.setGbaBootstrappingParameters(getAppType(),
+               randStr, btid, keyLifetime);
+        GbaLog.d(TAG, "setGbaBootstrappingParameters: " + isSetGbaParameters);*/
         GbaLog.d(TAG, "rand=" + randStr);
         GbaLog.d(TAG, "btid=" + btid);
         GbaLog.d(TAG, "keyLifetime=" + keyLifetime);

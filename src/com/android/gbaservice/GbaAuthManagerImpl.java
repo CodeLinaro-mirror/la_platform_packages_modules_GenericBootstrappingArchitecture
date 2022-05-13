@@ -1,28 +1,17 @@
 package com.android.gbaservice;
 
 import android.content.Context;
-import android.telephony.TelephonyManager;
-import android.telephony.SubscriptionManager;
 import android.net.Uri;
+import android.telephony.SubscriptionManager;
+import android.telephony.TelephonyManager;
 import android.util.Log;
 
-import com.android.gbaservice.GbaResult;
-import com.android.gbaservice.GbaDbHelper;
-import com.android.gbaservice.NafId;
-import com.android.gbaservice.NafSessKey;
-import com.android.gbaservice.telephony.TelephonyManagerGba;
+import com.android.gbaservice.settings.BsfInputSettingsParser;
+import com.android.gbaservice.settings.SettingsProviderImpl;
 import com.android.gbaservice.telephony.TelephonyManagerGbaMe;
 import com.android.gbaservice.telephony.TelephonyManagerGbaU;
 import com.android.gbaservice.util.LogTag;
-import com.android.gbaservice.GbaUUaSessionParamsImpl;
-import com.android.gbaservice.GbaParamsImpl;
-import com.android.gbaservice.settings.ISettingsProvider;
-import com.android.gbaservice.settings.SettingsProviderImpl;
-import com.android.gbaservice.settings.BsfInputSettingsParser;
 
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.IOException;
 import java.util.Arrays;
 
 public class GbaAuthManagerImpl {
@@ -36,11 +25,10 @@ public class GbaAuthManagerImpl {
     private IGbaParams performGbaUAuthentication(String nafFqdn, byte[] nafSecurProtocolId,
             int subId, int appType) {
         IGbaParams paramsImpl = null;
-        int slotId = SubscriptionManager.getSlotIndex(subId);
 
         Log.d(TAG, "performGbaUAuthentication() method started");
-        final TelephonyManagerGbaU telephonySupportGbaU
-                = new TelephonyManagerGbaU(androidContext, slotId);
+        final TelephonyManagerGbaU telephonySupportGbaU =
+                new TelephonyManagerGbaU(androidContext, subId);
 
         BsfInputSettingsParser parsBsfObj = new BsfInputSettingsParser("gba-u");
         SettingsProviderImpl settingsProvider =
@@ -72,11 +60,10 @@ public class GbaAuthManagerImpl {
     private IGbaParams performGbaMeAuthentication(String nafFqdn, byte[] nafSecurProtocolId,
             int subId, int appType) {
         IGbaParams paramsImpl = null;
-        int slotId = SubscriptionManager.getSlotIndex(subId);
 
         Log.i(TAG, "performGbaMeAuthentication()in workspace GBA");
-        final TelephonyManagerGbaMe telephonyManagerGbaMe
-                = new TelephonyManagerGbaMe(androidContext, slotId);
+        final TelephonyManagerGbaMe telephonyManagerGbaMe =
+                new TelephonyManagerGbaMe(androidContext, subId);
 
         BsfInputSettingsParser parsBsfObj = new BsfInputSettingsParser("gba-me");
         SettingsProviderImpl settingsProvider =

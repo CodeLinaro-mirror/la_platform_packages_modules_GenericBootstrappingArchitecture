@@ -4,14 +4,11 @@ import android.content.Context;
 import android.telephony.SubscriptionManager;
 import android.telephony.TelephonyManager;
 import android.text.TextUtils;
-import android.sysprop.TelephonyProperties;
 
 import com.android.gbaservice.GbaGlobal;
 import com.android.gbaservice.IGbaIsim;
 import com.android.gbaservice.util.GbaLog;
 import com.android.gbaservice.util.LogTag;
-
-import java.util.List;
 
 public class TelephonyManagerGba {
     private static final String TAG = LogTag.getTag(TelephonyManagerGba.class);
@@ -23,22 +20,20 @@ public class TelephonyManagerGba {
     public static final byte AKA_RESPONSE_SYNC_FAIL = (byte)0xDC;
     private int mAppType = -1;
 
-    public TelephonyManagerGba(final Context context, int slotID) {
+    public TelephonyManagerGba(final Context context, int subId) {
         super();
 
         this.mContext = context;
-        this.mSlotId = slotID;
+        this.mSlotId = SubscriptionManager.getSlotIndex(subId);
         GbaLog.d(TAG, "TelephonyManagerGba =" + mSlotId);
 
-        this.mTelephonyManager = mContext.getSystemService(TelephonyManager.class).
-                createForSubscriptionId(getSubId());
+        this.mTelephonyManager =
+                mContext.getSystemService(TelephonyManager.class).createForSubscriptionId(subId);
     }
 
     public String getImei() {
         GbaLog.d(TAG, "getImei =" + mSlotId);
-        int dataSlotId = getSlotId();
-        GbaLog.d(TAG, "defDataSlotId = getDefaultSlotId for Data =" + dataSlotId);
-        String imei = mTelephonyManager.getImei(dataSlotId);
+        String imei = mTelephonyManager.getImei(mSlotId);
         GbaLog.d(TAG, "imei=" + imei);
         return imei;
     }
@@ -52,7 +47,7 @@ public class TelephonyManagerGba {
             return impi;
         }
 
-        String mccmnc = getSimOperator();
+        String mccmnc = mTelephonyManager.getSimOperator();
         String imsi = mTelephonyManager.getSubscriberId();
         GbaLog.d(TAG, "iccOperatorNumeric=" + mccmnc);
 
@@ -87,24 +82,11 @@ public class TelephonyManagerGba {
         return impu;
     }
 
-    public String getNetworkCountryIso() {
-        final String networkCountryIso = mTelephonyManager.getNetworkCountryIso();
-        GbaLog.d(TAG, "networkCountryIso = telephonyManager.getNetworkCountryIso() " +
-                networkCountryIso);
-        return networkCountryIso;
-    }
-
     public String getNetworkOperator() {
         final String networkOperator = mTelephonyManager.getNetworkOperator();
         GbaLog.d(TAG, "networkOperator = telephonyManager.getNetworkOperator() " +
                 networkOperator);
         return networkOperator;
-    }
-
-    public boolean hasIccCard() {
-        final boolean res = mTelephonyManager.hasIccCard();
-        GbaLog.d(TAG, "res = telephonyManager.hasIccCard() " + res);
-        return res;
     }
 
     public boolean hasIsim() {
@@ -115,23 +97,17 @@ public class TelephonyManagerGba {
     }
 
     public boolean isGbaSupported() {
-        final boolean isGbaSupported = isGbaSupportedInternal();
-        GbaLog.d(TAG, "isGbaSupported = telephonyManager.isGbaSupported() " + isGbaSupported);
-        return isGbaSupported;
-    }
-
-    public int getSlotId() {
-        if (GbaGlobal.isMultiImsEnabled()) {
-            int subId = getSubId();
-            GbaLog.d(TAG, " default subId" + subId);
-            return SubscriptionManager.getSlotIndex(subId);
-        } else {
-            int subId = SubscriptionManager.getDefaultDataSubscriptionId();
-            GbaLog.d(TAG, " default subId" + subId);
-            return SubscriptionManager.getSlotIndex(subId);
+        if (mTelephonyManager != null) {
+            String ist = mTelephonyManager.getIsimIst();
+            if (ist != null && ist.length() > 1 && (0x02 & (byte) ist.charAt(1)) != 0) {
+                GbaLog.d(TAG, "isGbaSupported = telephonyManager.isGbaSupported(): TRUE");
+                return true;
+            }
         }
-    }
 
+        GbaLog.d(TAG, "isGbaSupported = telephonyManager.isGbaSupported(): FALSE");
+        return false;
+    }
 
     public int getSubId() {
         SubscriptionManager sm = mContext.getSystemService(SubscriptionManager.class);
@@ -152,29 +128,6 @@ public class TelephonyManagerGba {
     private boolean hasIsimInternal() {
         IGbaIsim isim = getIsimInterface();
         return (isim == null) ? false : isim.isIsimPresent();
-    }
-
-    private boolean isGbaSupportedInternal() {
-        if (mTelephonyManager != null) {
-            String ist = mTelephonyManager.getIsimIst();
-            if (ist != null && ist.length() > 1 && (0x02 & (byte)ist.charAt(1)) != 0) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private String getSimOperator() {
-        List<String> simOpList = TelephonyProperties.icc_operator_numeric();
-
-        if (simOpList == null) {
-            return "";
-        } else if (mSlotId >= 0 && mSlotId < simOpList.size()) {
-            return simOpList.get(mSlotId);
-        }
-
-        return "";
     }
 
     public void setAppType(int appType) {

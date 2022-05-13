@@ -3,16 +3,14 @@ package com.android.gbaservice.telephony;
 import android.content.Context;
 import android.telephony.TelephonyManager;
 
-import com.android.gbaservice.util.LogTag;
 import com.android.gbaservice.util.GbaLog;
-import com.android.internal.telephony.PhoneConstants;
-import com.android.internal.util.HexDump;
+import com.android.gbaservice.util.LogTag;
 
 public class TelephonyManagerGbaMe extends TelephonyManagerGba {
     public static final String TAG = LogTag.getTag(TelephonyManagerGbaMe.class);
 
-    public TelephonyManagerGbaMe(final Context context, int slotID) {
-        super(context, slotID);
+    public TelephonyManagerGbaMe(final Context context, int subId) {
+        super(context, subId);
     }
 
     public AkaResponse calculateAkaResponse(final byte[] rand, final byte[] autn) {
@@ -21,6 +19,8 @@ public class TelephonyManagerGbaMe extends TelephonyManagerGba {
                 nonce, android.util.Base64.NO_WRAP);
         String tmpResponse = mTelephonyManager.getIccAuthentication(getAppType(),
                 TelephonyManager.AUTHTYPE_EAP_AKA, base64Nonce);
+
+        GbaLog.e(TAG, "tmpResponse: " + tmpResponse);
 
         if (tmpResponse == null) {
             GbaLog.e(TAG, "Failed to get EAP-AKA response");
