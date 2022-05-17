@@ -3,8 +3,8 @@ package com.android.gbaservice.bootstrapping;
 import android.util.Base64;
 
 import com.android.gbaservice.bootstrapping.wrappers.Nonce;
-import com.android.gbaservice.util.LogTag;
 import com.android.gbaservice.util.GbaLog;
+import com.android.gbaservice.util.LogTag;
 
 public class DefaultNonceCoder implements INonceCoder {
     private static final String TAG = LogTag.getTag(DefaultNonceCoder.class);
@@ -93,42 +93,5 @@ public class DefaultNonceCoder implements INonceCoder {
         Nonce nonce = new Nonce(rand, autn, serverSpecificData, nonceStr);
         GbaLog.d(TAG, "decodeNonceString()#finished   nonce=" + nonce);
         return nonce;
-    }
-
-    public String encodeNonce(final Nonce nonce) {
-        if (nonce == null) {
-            throw new IllegalArgumentException("nonceStr must be not empty.");
-        }
-
-        GbaLog.d(TAG, "encodeNonce()#started   nonce=" + nonce);
-
-        final byte[] rand = nonce.getRand();
-        final byte[] autn = nonce.getAutn();
-        final byte[] serverSpecificData = nonce.getServerSpecificData();
-
-        if (rand == null || rand.length != RAND_LEN) {
-            throw new IllegalStateException("Something wrong with rand.");
-        }
-        if (autn == null || autn.length != RAND_LEN) {
-            throw new IllegalStateException("Something wrong with autn.");
-        }
-
-        final int serverSpecificDataLen = serverSpecificData == null ? 0
-                : serverSpecificData.length;
-
-        final int dataLen = rand.length + autn.length + serverSpecificDataLen;
-        final byte[] data = new byte[dataLen];
-
-        System.arraycopy(rand, 0, data, 0, RAND_LEN);
-        System.arraycopy(autn, 0, data, RAND_LEN, AUTN_LEN);
-
-        if (serverSpecificDataLen > 0) {
-            System.arraycopy(serverSpecificData, 0, data, RAND_LEN + AUTN_LEN,
-                    serverSpecificDataLen);
-        }
-
-        String nonceStr = Base64.encodeToString(data, BASE64_CODING_FLAGS);
-        GbaLog.d(TAG, "encodeNonce()#finished   nonceStr=" + nonceStr);
-        return nonceStr;
     }
 }

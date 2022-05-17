@@ -7,9 +7,4 @@ public interface INonceCoder {
      * Decodes nonce from string
      */
     Nonce decodeNonceString(final String nonceStr);
-
-    /*
-     * It encodes nonce to string
-     */
-    String encodeNonce(final Nonce nonce);
 }
