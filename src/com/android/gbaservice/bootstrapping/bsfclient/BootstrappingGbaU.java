@@ -4,33 +4,16 @@ import com.android.gbaservice.BsfId;
 import com.android.gbaservice.NafId;
 import com.android.gbaservice.NafKeyName;
 import com.android.gbaservice.NafSessKey;
-
+import com.android.gbaservice.bootstrapping.aka.CAkaDigestCalculator;
+import com.android.gbaservice.bootstrapping.wrappers.GbaType;
+import com.android.gbaservice.http.GbaHttp;
+import com.android.gbaservice.settings.IBsfParams;
 import com.android.gbaservice.settings.ISettingsProvider;
 import com.android.gbaservice.settings.SettingsProviderImpl;
-import com.android.gbaservice.settings.IBsfParams;
-
-import com.android.gbaservice.bootstrapping.AuthInfoHeader;
-import com.android.gbaservice.bootstrapping.TmpiProvider;
-import com.android.gbaservice.bootstrapping.aka.AkaDigestCalculationContext;
-import com.android.gbaservice.bootstrapping.aka.Algorithm;
-import com.android.gbaservice.bootstrapping.aka.CAkaDigestCalculator;
-import com.android.gbaservice.bootstrapping.aka.HttpMethod;
-import com.android.gbaservice.bootstrapping.aka.Qop;
-import com.android.gbaservice.bootstrapping.aka.Username;
-import com.android.gbaservice.bootstrapping.wrappers.Auts;
-import com.android.gbaservice.bootstrapping.wrappers.CNonce;
-import com.android.gbaservice.bootstrapping.wrappers.GbaType;
-import com.android.gbaservice.bootstrapping.wrappers.Nc;
-import com.android.gbaservice.bootstrapping.wrappers.Nonce;
-import com.android.gbaservice.bootstrapping.WwwAuthHeader;
-import com.android.gbaservice.util.GbaLog;
-
 import com.android.gbaservice.telephony.IAutsAndResProvider;
 import com.android.gbaservice.telephony.TelephonyManagerGba;
 import com.android.gbaservice.telephony.TelephonyManagerGbaU;
-
-import com.android.gbaservice.http.GbaHttp;
-
+import com.android.gbaservice.util.GbaLog;
 import com.android.gbaservice.util.LogTag;
 
 import java.util.Arrays;
@@ -50,12 +33,12 @@ public class BootstrappingGbaU extends BootstrappingImpl {
         if (telephonyManagerGba == null) {
             throw new IllegalArgumentException("telephonySupport must be not null.");
         }
-        mSettingsProvider =(SettingsProviderImpl) settingsProvider;
+        mSettingsProvider = (SettingsProviderImpl) settingsProvider;
 
         telephonyManagerGba.setAppType(mSettingsProvider.getBsfSettings().getAppType());
         mImei = telephonyManagerGba.getImei();
         mImpi = telephonyManagerGba.getImpi(mSettingsProvider.getBsfSettings().isIsimOn());
-        if(mImpi == null) {   // TODO: Remove this code before release - when no SIM don't call GBA
+        if (mImpi == null) {   // TODO: Remove this code before release - when no SIM don't call GBA
             mImpi = settingsProvider.getBsfSettings().getUsername();
             GbaLog.d(TAG, "Remove this code before release - when no SIM don't call GBA - impi = "
                     + mImpi);
@@ -70,9 +53,8 @@ public class BootstrappingGbaU extends BootstrappingImpl {
         mTelephonyManageGbaU = (TelephonyManagerGbaU) telephonyManagerGba;
 
         IBsfParams bsfSettings = mSettingsProvider.getBsfSettings();
-        mGbaHttpProvider = new GbaHttp(bsfSettings, bsfSettings.getPdnType(),
-                bsfSettings.getRatPolicy(), mSettingsProvider.getContext(),
-                telephonyManagerGba.getSubId());
+        mGbaHttpProvider = new GbaHttp(bsfSettings.getPdnType(), bsfSettings.getRatPolicy(),
+                mSettingsProvider.getContext(), telephonyManagerGba.getSubId());
         mGbaType = getGbaType();
     }
 

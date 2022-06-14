@@ -1,0 +1,107 @@
+/*
+ * Copyright (C) 2022 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.android.gbaservice.http;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.fail;
+import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.when;
+
+import android.content.Context;
+import android.net.ConnectivityManager;
+import android.net.Network;
+
+import androidx.test.core.app.ApplicationProvider;
+
+import com.android.gbaservice.util.data.DataApp2Stack;
+import com.android.gbaservice.util.data.DataStack2App;
+
+import org.junit.Before;
+import org.junit.Test;
+import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+
+public class HttpConnectionTest {
+    @Mock
+    HttpURLConnection mConnectHttp;
+    @Mock
+    Context mContext;
+    @Mock
+    ConnectivityManager mConnectivityManager;
+    HttpConnection mHttpConnection;
+
+    @Before
+    public void setUp() {
+        MockitoAnnotations.initMocks(this);
+        Network[] networkInfo = new Network[1];
+        mContext = spy(ApplicationProvider.getApplicationContext());
+        when(mContext.getSystemService(ConnectivityManager.class)).thenReturn(mConnectivityManager);
+        when(mConnectivityManager.getAllNetworks()).thenReturn(networkInfo);
+    }
+
+    @Test
+    public void testCreateAndSendTransactionForHttp() throws IOException {
+        mHttpConnection = new HttpConnection("mobile_xcap", 0, mContext, 1);
+        mHttpConnection.setHttpUrlConnection(mConnectHttp);
+        URL url = null;
+        try {
+            url = new URL("http://bsf.ims.mnc861.mcc405.pub.3gppnetwork.org:7080/");
+        } catch (Exception e) {
+            fail();
+        }
+        when(mConnectHttp.getResponseCode()).thenReturn(200);
+        when(mConnectHttp.getContentType()).thenReturn("application/vnd.3gpp.bsf+xml");
+        when(mConnectHttp.getHeaderField("Server")).thenReturn("3gpp-gba-tmpi");
+        DataApp2Stack request = new DataApp2Stack();
+        when(mConnectHttp.getURL()).thenReturn(url);
+        when(mConnectHttp.getInputStream()).thenReturn(InputStream.nullInputStream());
+        DataStack2App res = mHttpConnection.createAndSendTransaction(request);
+        assertNotNull(res);
+        assertEquals(200, res.getStatusCode());
+        assertEquals("3gpp-gba-tmpi", res.getServer());
+        assertEquals("application/vnd.3gpp.bsf+xml", res.getContentType());
+    }
+
+    @Test
+    public void testCreateAndSendTransactionForHttps() throws IOException {
+        mHttpConnection = new HttpConnection("mobile_xcap", 0, mContext, 1);
+        mHttpConnection.setHttpUrlConnection(mConnectHttp);
+        URL url = null;
+        try {
+            url = new URL("https://bsf.msg.pc.t-mobile.com:443/");
+        } catch (Exception e) {
+            fail();
+        }
+        when(mConnectHttp.getResponseCode()).thenReturn(200);
+        when(mConnectHttp.getContentType()).thenReturn("application/vnd.3gpp.bsf+xml");
+        when(mConnectHttp.getHeaderField("Server")).thenReturn("3gpp-gba-tmpi");
+        DataApp2Stack request = new DataApp2Stack();
+        when(mConnectHttp.getURL()).thenReturn(url);
+        when(mConnectHttp.getInputStream()).thenReturn(InputStream.nullInputStream());
+        DataStack2App res = mHttpConnection.createAndSendTransaction(request);
+        assertNotNull(res);
+        assertEquals(200, res.getStatusCode());
+        assertEquals("3gpp-gba-tmpi", res.getServer());
+        assertEquals("application/vnd.3gpp.bsf+xml", res.getContentType());
+    }
+}
