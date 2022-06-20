@@ -1,24 +1,29 @@
+/*
+ * Copyright (C) 2021 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 package com.android.gbaservice.kdf;
 
-import com.android.gbaservice.util.LogTag;
-import com.android.gbaservice.util.GbaLog;
-
-import java.io.UnsupportedEncodingException;
+import java.nio.charset.StandardCharsets;
 
 public class KdfParamUtf8Encoder {
-    private final static String TAG = LogTag.getTag(KdfParamUtf8Encoder.class);
-
-    private final static String sUTF8 = "UTF-8";
 
     public byte[] getUtf8Bytes(String str) {
 
         byte[] utf8Bytes = null;
-        try {
-            utf8Bytes = str.getBytes(sUTF8);
-        } catch (UnsupportedEncodingException e) {
-            GbaLog.e(TAG, e.getMessage(), e);
-            throw new IllegalStateException(e);
-        }
+        utf8Bytes = str.getBytes(StandardCharsets.UTF_8);
 
         return utf8Bytes;
     }

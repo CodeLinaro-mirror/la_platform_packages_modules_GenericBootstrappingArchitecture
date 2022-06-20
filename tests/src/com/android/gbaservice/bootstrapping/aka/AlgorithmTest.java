@@ -18,7 +18,6 @@ package com.android.gbaservice.bootstrapping.aka;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
@@ -28,7 +27,6 @@ public class AlgorithmTest {
     public void testParseServerAlgorithmForAka() {
         Algorithm algorithm = Algorithm.parseServerAlgorithm("AKAv1-MD5");
         assertNotNull(algorithm);
-        assertTrue(algorithm instanceof Algorithm);
         assertEquals("MD5", algorithm.getName());
     }
 
@@ -36,7 +34,6 @@ public class AlgorithmTest {
     public void testParseServerAlgorithmForMd5Sess() {
         Algorithm algorithm = Algorithm.parseServerAlgorithm("MD5-sess");
         assertNotNull(algorithm);
-        assertTrue(algorithm instanceof Algorithm);
         assertEquals("MD5-sess", algorithm.getName());
     }
 }

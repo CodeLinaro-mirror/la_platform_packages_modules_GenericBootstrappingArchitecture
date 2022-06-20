@@ -22,7 +22,6 @@ import android.net.Network;
 import com.android.gbaservice.util.GbaLog;
 import com.android.gbaservice.util.data.DataApp2Stack;
 import com.android.gbaservice.util.data.DataStack2App;
-import com.android.internal.annotations.VisibleForTesting;
 
 import java.io.IOException;
 import java.net.HttpURLConnection;
@@ -31,9 +30,9 @@ import java.net.URL;
 
 class HttpConnection extends HttpConnInternal {
     private static final String TAG = "GBA";
-
     protected HttpURLConnection mConnection = null;
     protected URL mConnectionUrl = null;
+    private String mURI;
 
     HttpConnection(String pdnType, int ratPolicy, Context context, int subId) {
         mPdnType = pdnType;
@@ -42,33 +41,31 @@ class HttpConnection extends HttpConnInternal {
         mSubId = subId;
     }
 
-    @VisibleForTesting
-    public void setHttpUrlConnection(HttpURLConnection connect) {
-        mConnection = connect;
-    }
-
-    public DataStack2App createAndSendTransaction(DataApp2Stack appData) throws IOException {
-        //To-do the update for HttpURLConnection
+    protected void getHttpURLConnection() throws IOException {
         try {
-            mConnectionUrl = new URL(appData.getmURI());
+            mConnectionUrl = new URL(mURI);
         } catch (MalformedURLException e) {
             // TODO Auto-generated catch block
             e.printStackTrace();
-            return null;
+            return;
         }
-
         Network nw = getPdnBasedNetwork();
         if (mConnection == null || mConnection.getResponseCode() == 401) {
             if (nw == null) {
-                GbaLog.e(TAG, "network null so can't open conncetion - "
-                        + "so opening on default one");
+                GbaLog.e(TAG, "network is null so opening connection on default one");
                 mConnection = (HttpURLConnection) mConnectionUrl.openConnection();
             } else {
-                GbaLog.e(TAG, "network is there so can open conncetion - on "
+                GbaLog.e(TAG, "network is there so can open connection - on "
                         + mPdnType + "pdn");
                 mConnection = (HttpURLConnection) nw.openConnection(mConnectionUrl);
             }
         }
+    }
+
+    public DataStack2App createAndSendTransaction(DataApp2Stack appData) throws IOException {
+        mURI = appData.getmURI();
+
+        getHttpURLConnection();
 
         GbaLog.d(TAG, "mConnection status " + mConnection);
         // Sets timer values
@@ -84,14 +81,12 @@ class HttpConnection extends HttpConnInternal {
 
         GbaLog.d(TAG, "mConnection connect  " + mConnection.getURL());
 
-        DataStack2App response = getResponsefromConnection(mConnection);
-        //WBT_FIX {
+        DataStack2App response = getResponseFromConnection(mConnection);
         if (response == null) {
             GbaLog.e(TAG, "Response from the Connection is Null, "
                     + "something wrong with the connection!!!");
             return null;
         }
-        //WBT_FIX }
         HttpLogData.displayIncomingMessage(mConnection, response.getParseXmlEntity());
         return response;
     }

@@ -18,7 +18,6 @@ package com.android.gbaservice.bootstrapping.aka;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -41,7 +40,6 @@ public class DefaultMd5CalculatorTest {
         String calculateMd5 = "CalculatingDiges";
         Md5Result calculate = mDefaultMd5Calculator.calculate(calculateMd5);
         assertNotNull(calculate);
-        assertTrue(calculate instanceof Md5Result);
         assertEquals(mCalculateMd5HexStr, calculate.getHexRepresentation());
     }
 
@@ -50,7 +48,6 @@ public class DefaultMd5CalculatorTest {
         byte[] calculateMd5 = "CalculatingDiges".getBytes();
         Md5Result calculate = mDefaultMd5Calculator.calculate(calculateMd5);
         assertNotNull(calculate);
-        assertTrue(calculate instanceof Md5Result);
         assertEquals(mCalculateMd5HexStr, calculate.getHexRepresentation());
     }
 }

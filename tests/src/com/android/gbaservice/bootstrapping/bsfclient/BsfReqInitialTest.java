@@ -39,17 +39,20 @@ import org.junit.Test;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
-import java.net.URISyntaxException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 import java.util.TimeZone;
 
 public class BsfReqInitialTest {
-    @Mock TelephonyManagerGbaMe mTelephonyManagerGbaMe;
-    @Mock TelephonyManager mTelephonyManager;
-    @Mock CarrierConfigManager mConfigManager;
-    @Mock Context mContext;
+    @Mock
+    TelephonyManagerGbaMe mTelephonyManagerGbaMe;
+    @Mock
+    TelephonyManager mTelephonyManager;
+    @Mock
+    CarrierConfigManager mConfigManager;
+    @Mock
+    Context mContext;
     SettingsProviderImpl mSettingsProvider;
     Username mUsername = new Username("405861091690343@ims.mnc861.mcc405.3gppnetwork.org");
     final String mImei = "357439510069023";
@@ -70,12 +73,12 @@ public class BsfReqInitialTest {
     }
 
     @Test
-    public void testBuildCustomForGbaMe() throws URISyntaxException {
+    public void testBuildCustomForGbaMe() {
         BsfInputSettingsParser parsBsfObj = new BsfInputSettingsParser("gba-me");
         mSettingsProvider = parsBsfObj.parseAndFillGbaParams(mContext, mSubId, mAppType);
         mSettingsProvider.setContext(mContext);
         BsfReqInitial bsfReqInitial = new BsfReqInitial(mSettingsProvider.getBsfSettings(),
-                        mUsername, mSettingsProvider.getUserAgentSettings(), GbaType.GBA_ME, mImei);
+                mUsername, mSettingsProvider.getUserAgentSettings(), GbaType.GBA_ME, mImei);
         SimpleDateFormat sdf = new SimpleDateFormat("EEE, dd MMM yyyy HH:mm:ss z", Locale.US);
         sdf.setTimeZone(TimeZone.getTimeZone("GMT"));
         String dateTimeString = sdf.format(new Date());
@@ -86,22 +89,22 @@ public class BsfReqInitialTest {
         assertEquals(dateTimeString, dataSource.getDate());
         assertEquals("*/*", dataSource.getAccept());
         assertEquals("Digest username=\"405861091690343@ims.mnc861.mcc405.3gppnetwork.org\", "
-                + "realm=\"\", nonce=\"\", uri=\"/\", response=\"\"",
+                        + "realm=\"\", nonce=\"\", uri=\"/\", response=\"\"",
                 dataSource.getAuthorization());
     }
 
     @Test
-    public void testBuildCustomForGbaU() throws URISyntaxException {
+    public void testBuildCustomForGbaU() {
         BsfInputSettingsParser parsBsfObj = new BsfInputSettingsParser("gba-u");
         mSettingsProvider = parsBsfObj.parseAndFillGbaParams(mContext, mSubId, mAppType);
         mSettingsProvider.setContext(mContext);
         BsfReqInitial bsfReqInitial = new BsfReqInitial(mSettingsProvider.getBsfSettings(),
-                        mUsername, mSettingsProvider.getUserAgentSettings(), GbaType.GBA_U, mImei);
+                mUsername, mSettingsProvider.getUserAgentSettings(), GbaType.GBA_U, mImei);
         DataApp2Stack dataSource = bsfReqInitial.build();
         assertEquals("GBA-service; 0.1; 3gpp-gba-uicc; Release 1; 3gpp-gba-tmpi",
                 dataSource.getUserAgent());
         assertEquals("Digest username=\"405861091690343@ims.mnc861.mcc405.3gppnetwork.org\", "
-                + "realm=\"\", nonce=\"\", uri=\"/\", response=\"\"",
+                        + "realm=\"\", nonce=\"\", uri=\"/\", response=\"\"",
                 dataSource.getAuthorization());
         assertEquals(mImei, dataSource.getXIMEI());
     }

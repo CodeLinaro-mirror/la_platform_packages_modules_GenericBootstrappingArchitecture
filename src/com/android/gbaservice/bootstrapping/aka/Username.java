@@ -1,14 +1,27 @@
-package com.android.gbaservice.bootstrapping.aka;
+/*
+ * Copyright (C) 2021 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
-import com.android.gbaservice.bootstrapping.wrappers.Tmpi;
+package com.android.gbaservice.bootstrapping.aka;
 
 public class Username {
     private boolean mbTmpiBased;
-
     private String mValue;
 
     /**
-     * @param impi - IMPI
+     * @param impi IMPI
      */
     public Username(final String impi) {
         super();
@@ -16,38 +29,13 @@ public class Username {
     }
 
     /**
-     * @param tmpi - TMPI
-     */
-    public Username(final Tmpi tmpi) {
-        super();
-        reInitTmpi(tmpi);
-    }
-
-    /**
      * re-initialization from IMPI
      *
-     * @param impi - IMPI
+     * @param impi IMPI
      */
     public void reInitImpi(final String impi) {
         mbTmpiBased = false;
         mValue = impi;
-    }
-
-    /**
-     * re-initialization from TMPI
-     *
-     * @param tmpi - TMPI
-     */
-    public void reInitTmpi(final Tmpi tmpi) {
-        mbTmpiBased = true;
-        mValue = tmpi.getTmpi();
-    }
-
-    /**
-     * @return true if it is TMPI
-     */
-    public boolean isTmpiBased() {
-        return mbTmpiBased;
     }
 
     /**

@@ -50,10 +50,14 @@ import org.mockito.MockitoAnnotations;
 
 public class BootstrappingGbaUTest {
     BootstrappingGbaU mBootstrappingGbaU;
-    @Mock TelephonyManagerGbaU mTelephonyManagerGbaU;
-    @Mock TelephonyManager mTelephonyManager;
-    @Mock CarrierConfigManager mConfigManager;
-    @Mock Context mContext;
+    @Mock
+    TelephonyManagerGbaU mTelephonyManagerGbaU;
+    @Mock
+    TelephonyManager mTelephonyManager;
+    @Mock
+    CarrierConfigManager mConfigManager;
+    @Mock
+    Context mContext;
     final byte[] mAutn = FastHex.toBytes("395CC49B6A7A0000764D8343346B5EA0");
     final byte[] mRand = FastHex.toBytes("3856F5822A901AD0C3758C13B4D6E718");
     SettingsProviderImpl mSettingsProvider;
@@ -77,9 +81,7 @@ public class BootstrappingGbaUTest {
     public void testBootstrappingUThrowsException() {
         assertThrows(
                 IllegalArgumentException.class,
-                () -> {
-                    new BootstrappingGbaU(null, mSettingsProvider);
-                });
+                () -> new BootstrappingGbaU(null, mSettingsProvider));
     }
 
     @Test
@@ -109,9 +111,7 @@ public class BootstrappingGbaUTest {
         NafId nafId = new NafId(mRand);
         assertThrows(
                 IllegalArgumentException.class,
-                () -> {
-                    mBootstrappingGbaU.calculateNafKey(nafId, mRand, null);
-                });
+                () -> mBootstrappingGbaU.calculateNafKey(nafId, mRand, null));
     }
 
     @Test

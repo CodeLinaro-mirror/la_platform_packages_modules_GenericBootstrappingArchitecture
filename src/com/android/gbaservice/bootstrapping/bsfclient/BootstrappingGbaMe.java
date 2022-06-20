@@ -1,3 +1,19 @@
+/*
+ * Copyright (C) 2021 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 package com.android.gbaservice.bootstrapping.bsfclient;
 
 import com.android.gbaservice.BsfId;
@@ -55,10 +71,7 @@ public class BootstrappingGbaMe extends BootstrappingImpl {
     };
 
     private boolean isRJILOperator(String mncmccCode) {
-        if (RJIL_MCC_MNC_TABLE.contains(mncmccCode)) {
-            return true;
-        }
-        return false;
+        return RJIL_MCC_MNC_TABLE.contains(mncmccCode);
     }
 
     public BootstrappingGbaMe(final ISettingsProvider _settingsProvider,
@@ -75,17 +88,11 @@ public class BootstrappingGbaMe extends BootstrappingImpl {
         _telephonyManagerGba.setAppType(mSettingsProvider.getBsfSettings().getAppType());
         mImei = _telephonyManagerGba.getImei();
         mImpi = _telephonyManagerGba.getImpi(mSettingsProvider.getBsfSettings().isIsimOn());
-        // TODO: Remove this code before release - when no SIM don't call GBA
-        if (mImpi == null) {
-            mImpi = _settingsProvider.getBsfSettings().getUsername();
-            GbaLog.d(TAG, "Remove this code before release - when no SIM don't call GBA - "
-                    + "impi = " + mImpi);
-        }
 
         // some parameters might have received from other app.
         // for remaining some we populated with SettingsDefaultValueProvider
-        // which are not dependant on mnc mcc (schema, uri, port)
-        // other null params we will update where as we received impi from telephony
+        // which are not dependent on mnc mcc (schema, uri, port)
+        // other null params we will update whereas we received impi from telephony
 
         String mccmncCode = _telephonyManagerGba.getNetworkOperator();
         GbaLog.d(TAG, "Getting Operator Info - " + "mccmncCode = " + mccmncCode);
@@ -93,13 +100,11 @@ public class BootstrappingGbaMe extends BootstrappingImpl {
         mIsRJILOperator = isRJILOperator(mccmncCode);
         GbaLog.d(TAG, "Getting Operator Info - " + "mIsRJILOperator = " + mIsRJILOperator);
 
-        updateSettingsProvBasedonImpi();
+        updateSettingsProvBasedOnImpi();
 
         mAkaDigestCalc = new CAkaDigestCalculator();
 
         telephonyManagerGbaMe = (TelephonyManagerGbaMe) _telephonyManagerGba;
-
-        //IBsfParams bsfSettings = settingsProvider.getBsfSettings();
 
         mGbaHttpProvider = new GbaHttp(mSettingsProvider.getBsfSettings().getPdnType(),
                 mSettingsProvider.getBsfSettings().getRatPolicy(), mSettingsProvider.getContext(),
@@ -107,10 +112,6 @@ public class BootstrappingGbaMe extends BootstrappingImpl {
         mGbaType = getGbaType();
 
         GbaLog.i(TAG, "BootstrappingGbaMe()");
-    }
-
-    public GbaType getGbaTypeIndicator() {
-        return GbaType.GBA_ME;
     }
 
 
@@ -159,11 +160,10 @@ public class BootstrappingGbaMe extends BootstrappingImpl {
 
     @Override
     protected IAutsAndResProvider calculateAuthAndRes(byte[] rand, byte[] autn) {
-        GbaLog.i(TAG, "calculateAuthAndRes()#started");
         akaResponse = telephonyManagerGbaMe.calculateAkaResponse(rand, autn);
 
         if (akaResponse == null) {
-            GbaLog.e(TAG, "Something wrong with keys deriviation from received nonce.");
+            GbaLog.e(TAG, "Something wrong with keys derivation from received nonce.");
         }
         GbaLog.d(TAG, "calculateAuthAndRes()#finished akaResponse=" + akaResponse);
         return akaResponse;
@@ -171,16 +171,13 @@ public class BootstrappingGbaMe extends BootstrappingImpl {
 
     @Override
     protected void recalculateTmpi(byte[] rand, BsfId bsfId) {
-        GbaLog.d(TAG, "recalculateTmpi()#started   bsfId=" + bsfId);
-
         if (akaResponse == null) {
             throw new IllegalStateException(
                     "Aka response is null. Please calculate if before using.");
         }
 
-        //ajay.bukan on 30/09/2015
-        if (akaResponse.getAutsOnly() == true) {
-            GbaLog.i(TAG, "recalculateTmpi()#return only AUTS No ik ck");
+        if (akaResponse.getAutsOnly()) {
+            GbaLog.d(TAG, "recalculateTmpi()#return only AUTS No ik ck");
             return;
         }
 
@@ -191,8 +188,6 @@ public class BootstrappingGbaMe extends BootstrappingImpl {
         final byte[] kdfTmpiOutput = kdf.calculateTmpi(ck, ik, rand, mImpi, bsfId);
 
         mTmpiProvider.calculateTmpi(kdfTmpiOutput);
-
-        GbaLog.i(TAG, "recalculateTmpi()#finished");
     }
 
     @Override

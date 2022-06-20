@@ -19,9 +19,7 @@ package com.android.gbaservice.settings;
 import android.net.Uri;
 
 public class GbaRequestData {
-
     // Fill the data from the GBA request we receive from Applications
-
     protected int mSubscriptionId = -1;
     protected int mToken = -1;
     protected int mAppType = -1;
@@ -63,30 +61,6 @@ public class GbaRequestData {
 
     public byte[] getSecurityProtocol() {
         return mSecurityProtocol;
-    }
-
-    public void setSubscriptionId(int subscriptionId) {
-        mSubscriptionId = subscriptionId;
-    }
-
-    public void setToken(int token) {
-        mToken = token;
-    }
-
-    public void setNafUrl( Uri nafUrl) {
-        mNafUrl = nafUrl;
-    }
-
-    public void setAppType(int appType) {
-        mAppType = appType;
-    }
-
-    public void setForceBootstrapping(boolean forceBootstrapping) {
-        mForceBootStrapping = forceBootstrapping;
-    }
-
-    public void setSecurityProtocol (byte[] securityProtocol) {
-        mSecurityProtocol = securityProtocol;
     }
 
 }

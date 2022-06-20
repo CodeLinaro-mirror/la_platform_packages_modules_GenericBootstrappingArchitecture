@@ -49,8 +49,6 @@ public class DefaultNcGeneratorTest {
         String invalidNc = "0123456879abcdefghi";
         assertThrows(
                 IllegalArgumentException.class,
-                () -> {
-                    mDefaultNcGenerator.getNextNc(invalidNc);
-                });
+                () -> mDefaultNcGenerator.getNextNc(invalidNc));
     }
 }

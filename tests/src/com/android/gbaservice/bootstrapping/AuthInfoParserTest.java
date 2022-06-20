@@ -19,7 +19,6 @@ package com.android.gbaservice.bootstrapping;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -39,7 +38,6 @@ public class AuthInfoParserTest {
     public void testAuthInfoParse() {
         AuthInfoHeader authInfoParser = mAuthInfoParser.parse(mAuthInfoLine);
         assertNotNull(authInfoParser);
-        assertTrue(authInfoParser instanceof AuthInfoHeader);
         assertEquals("RSPATH", authInfoParser.getRspauth());
         assertEquals("auth-int", authInfoParser.getQop());
         assertEquals("CNONCE", authInfoParser.getCnonce());

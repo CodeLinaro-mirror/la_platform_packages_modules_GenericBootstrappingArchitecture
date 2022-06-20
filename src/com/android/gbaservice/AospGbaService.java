@@ -20,30 +20,29 @@ import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.IBinder;
-import android.os.RemoteException;
-import android.telephony.gba.GbaService;
 import android.telephony.SubscriptionManager;
 import android.telephony.TelephonyManager;
-import android.util.Log;
+import android.telephony.gba.GbaService;
 
 import com.android.gbaservice.settings.GbaRequestData;
+import com.android.gbaservice.util.GbaLog;
 import com.android.gbaservice.util.LogTag;
 
+import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.*;
 
 public class AospGbaService extends GbaService {
     private final String TAG = LogTag.getTag(AospGbaService.class);
     private Queue<GbaRequestData> mData = null;
-    private ExecutorService mGbaRequestExecutor;
+    private final ExecutorService mGbaRequestExecutor;
     private GbaAuthManagerImpl mGbaAuthManagerImpl;
 
     public AospGbaService() {
         mGbaRequestExecutor = Executors.newSingleThreadExecutor();
         mData = new ConcurrentLinkedQueue<>();
-        Log.d(TAG, "GBA service created");
+        GbaLog.d(TAG, "GBA service created");
     }
 
     @Override
@@ -57,7 +56,7 @@ public class AospGbaService extends GbaService {
 
         //Adding data to the queue
         //Since one request is already started, successive requests will be added to the queue
-        Log.d(TAG, "Update Data queue with requests");
+        GbaLog.d(TAG, "Updating Data queue with requests");
         GbaRequestData requestData = new GbaRequestData(subscriptionId, token, appType, nafUrl,
                 securityProtocol, forceBootStrapping);
         mData.offer(requestData);
@@ -75,7 +74,7 @@ public class AospGbaService extends GbaService {
 
     @Override
     public void onDestroy() {
-        Log.d(TAG, "GBA service destroyed");
+        GbaLog.d(TAG, "GBA service destroyed");
         mData = null;
         mGbaRequestExecutor.shutdown();
         super.onDestroy();
@@ -85,10 +84,9 @@ public class AospGbaService extends GbaService {
      * Method to handle Multiple GBA requests
      */
     private void handleMultipleGbaRequests() {
-        Log.d(TAG, "Logic to handle Multiple requests");
+        GbaLog.d(TAG, "Handling Multiple requests");
         GbaRequestData reqData = mData.peek();
         if (reqData != null) {
-            Log.d(TAG, "Executor to perform GBA");
             mGbaRequestExecutor.execute(() -> performGba(reqData));
         }
     }
@@ -101,13 +99,12 @@ public class AospGbaService extends GbaService {
     private void performGba(GbaRequestData requestData) {
         int slotId = SubscriptionManager.getSlotIndex(requestData.getSubscriptionId());
         if (!SubscriptionManager.isValidSlotIndex(slotId)) {
-            Log.d(TAG, "Return GBA failure for Invalid SlotId");
+            GbaLog.d(TAG, "GBA failure: " + TelephonyManager.GBA_FAILURE_REASON_UNKNOWN);
             reportAuthenticationFailure(requestData.getToken(),
                     TelephonyManager.GBA_FAILURE_REASON_UNKNOWN);
         } else {
             int responseCode = 0;
-            IGbaParams gbaParams =
-                    mGbaAuthManagerImpl.performGbaAuthentication(
+            IGbaParams gbaParams = mGbaAuthManagerImpl.performGbaAuthentication(
                     requestData.getSubscriptionId(), requestData.getToken(),
                     requestData.getAppType(), requestData.getNafUrl(),
                     requestData.getSecurityProtocol(), requestData.getForceBootstrapping());
@@ -115,16 +112,16 @@ public class AospGbaService extends GbaService {
                 responseCode = gbaParams.getResponseCode();
             }
             if (responseCode == 200) {
-                Log.d(TAG, "GBA authentication is success");
+                GbaLog.d(TAG, "GBA authentication is success");
                 reportKeysAvailable(requestData.getToken(), gbaParams.getKsNaf(),
                         gbaParams.getBTid());
             } else {
-                Log.d(TAG, "GBA authentication is failed");
+                GbaLog.d(TAG, "GBA authentication is failed");
                 reportAuthenticationFailure(requestData.getToken(), responseCode);
             }
         }
         //Used to remove the request from Queue after authentication is done.
-        if (mData != null && mData.isEmpty() == false) {
+        if (mData != null && !mData.isEmpty()) {
             mData.poll();
             handleMultipleGbaRequests();
         }

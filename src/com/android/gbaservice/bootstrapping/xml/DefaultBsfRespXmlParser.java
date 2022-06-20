@@ -1,3 +1,19 @@
+/*
+ * Copyright (C) 2021 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 package com.android.gbaservice.bootstrapping.xml;
 
 import android.util.Log;
@@ -10,23 +26,17 @@ import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 
 import java.io.ByteArrayInputStream;
-import java.io.IOException;
 
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
 
 public class DefaultBsfRespXmlParser implements IBsfRespXmlParser {
-    private final static String TAG = LogTag.getTag(DefaultBsfRespXmlParser.class);
-
-    private final static String ALL_NAMESPACES = "*";
-
-    private final static String BOOTSTRAPPING_INFO_NODE = "BootstrappingInfo";
-
-    private final static String BTID_NODE = "btid";
-
-    private final static String LIFETIME_NODE = "lifetime";
-
+    private static final String TAG = LogTag.getTag(DefaultBsfRespXmlParser.class);
+    private static final String ALL_NAMESPACES = "*";
+    private static final String BOOTSTRAPPING_INFO_NODE = "BootstrappingInfo";
+    private static final String BTID_NODE = "btid";
+    private static final String LIFETIME_NODE = "lifetime";
     private DocumentBuilder mDocumentBuilder;
 
     public DefaultBsfRespXmlParser() {
@@ -95,10 +105,6 @@ public class DefaultBsfRespXmlParser implements IBsfRespXmlParser {
 
     /**
      * It parses key lifetime node
-     *
-     * @param result
-     * @param bootstrappingInfoElement
-     * @throws BsfResponseXmlParserException
      */
     private void parseKeylifetimeNode(final BsfRespXmlParserResult result,
             Element bootstrappingInfoElement) {
@@ -127,10 +133,6 @@ public class DefaultBsfRespXmlParser implements IBsfRespXmlParser {
 
     /**
      * It parses B-TID node
-     *
-     * @param result
-     * @param bootstrappingInfoElement
-     * @throws BsfResponseXmlParserException
      */
     private void parseBtidNode(final BsfRespXmlParserResult result,
             Element bootstrappingInfoElement) {

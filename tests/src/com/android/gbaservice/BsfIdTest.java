@@ -26,32 +26,25 @@ import org.junit.Test;
 public class BsfIdTest {
     String mBsfFullDnsName = "bsf.ims.mnc861.mcc405.pub.3gppnetwork.org";
     UaSecurityProtocolId mUaSecurityProtocolId =
-            UaSecurityProtocolId.createFrom5LastOctets(new byte[] {1, 0, 0, 0, 2});
+            UaSecurityProtocolId.createFrom5LastOctets(new byte[]{1, 0, 0, 0, 2});
 
     @Test
     public void testBsfIdWithParams() {
         BsfId bsfId = new BsfId(mBsfFullDnsName, mUaSecurityProtocolId);
         assertEquals(mBsfFullDnsName, bsfId.getBsfFullDnsName());
-        assertEquals("6273662e696d732e6d6e633836312e6d63633430352e7075622e336770706e6574776f726b2e6f72670100000002",
-                FastHex.toStrLo(bsfId.getBsfIdBin()));
+        assertEquals("6273662e696d732e6d6e633836312e6d63633430352e7075622e336770706e657"
+                + "4776f726b2e6f72670100000002", FastHex.toStrLo(bsfId.getBsfIdBin()));
     }
 
     @Test
     public void testBsfIdThrowsException() {
-        assertThrows(
-                IllegalArgumentException.class,
-                () -> {
-                    new BsfId(mBsfFullDnsName, null);
-                });
+        assertThrows(IllegalArgumentException.class,
+                () -> new BsfId(mBsfFullDnsName, null));
     }
 
     @Test
     public void testBsfIdThrowsExceptionForBsfIdBin() {
-        byte[] invalidLength = new byte[] {1, 0, 0, 0};
-        assertThrows(
-                IllegalArgumentException.class,
-                () -> {
-                    new BsfId(invalidLength);
-                });
+        byte[] invalidLength = new byte[]{1, 0, 0, 0};
+        assertThrows(IllegalArgumentException.class, () -> new BsfId(invalidLength));
     }
 }

@@ -43,7 +43,7 @@ import java.net.URL;
 
 public class HttpConnectionTest {
     @Mock
-    HttpURLConnection mConnectHttp;
+    HttpURLConnection mMockHttpConnection;
     @Mock
     Context mContext;
     @Mock
@@ -61,20 +61,20 @@ public class HttpConnectionTest {
 
     @Test
     public void testCreateAndSendTransactionForHttp() throws IOException {
-        mHttpConnection = new HttpConnection("mobile_xcap", 0, mContext, 1);
-        mHttpConnection.setHttpUrlConnection(mConnectHttp);
+        mHttpConnection = new MockHttpConnection("mobile_xcap", 0, mContext, 1);
+        mHttpConnection.getHttpURLConnection();
         URL url = null;
         try {
             url = new URL("http://bsf.ims.mnc861.mcc405.pub.3gppnetwork.org:7080/");
         } catch (Exception e) {
             fail();
         }
-        when(mConnectHttp.getResponseCode()).thenReturn(200);
-        when(mConnectHttp.getContentType()).thenReturn("application/vnd.3gpp.bsf+xml");
-        when(mConnectHttp.getHeaderField("Server")).thenReturn("3gpp-gba-tmpi");
+        when(mMockHttpConnection.getResponseCode()).thenReturn(200);
+        when(mMockHttpConnection.getContentType()).thenReturn("application/vnd.3gpp.bsf+xml");
+        when(mMockHttpConnection.getHeaderField("Server")).thenReturn("3gpp-gba-tmpi");
         DataApp2Stack request = new DataApp2Stack();
-        when(mConnectHttp.getURL()).thenReturn(url);
-        when(mConnectHttp.getInputStream()).thenReturn(InputStream.nullInputStream());
+        when(mMockHttpConnection.getURL()).thenReturn(url);
+        when(mMockHttpConnection.getInputStream()).thenReturn(InputStream.nullInputStream());
         DataStack2App res = mHttpConnection.createAndSendTransaction(request);
         assertNotNull(res);
         assertEquals(200, res.getStatusCode());
@@ -84,24 +84,36 @@ public class HttpConnectionTest {
 
     @Test
     public void testCreateAndSendTransactionForHttps() throws IOException {
-        mHttpConnection = new HttpConnection("mobile_xcap", 0, mContext, 1);
-        mHttpConnection.setHttpUrlConnection(mConnectHttp);
+        mHttpConnection = new MockHttpConnection("mobile_xcap", 0, mContext, 1);
+        mHttpConnection.getHttpURLConnection();
         URL url = null;
         try {
             url = new URL("https://bsf.msg.pc.t-mobile.com:443/");
         } catch (Exception e) {
             fail();
         }
-        when(mConnectHttp.getResponseCode()).thenReturn(200);
-        when(mConnectHttp.getContentType()).thenReturn("application/vnd.3gpp.bsf+xml");
-        when(mConnectHttp.getHeaderField("Server")).thenReturn("3gpp-gba-tmpi");
+        when(mMockHttpConnection.getResponseCode()).thenReturn(200);
+        when(mMockHttpConnection.getContentType()).thenReturn("application/vnd.3gpp.bsf+xml");
+        when(mMockHttpConnection.getHeaderField("Server")).thenReturn("3gpp-gba-tmpi");
         DataApp2Stack request = new DataApp2Stack();
-        when(mConnectHttp.getURL()).thenReturn(url);
-        when(mConnectHttp.getInputStream()).thenReturn(InputStream.nullInputStream());
+        when(mMockHttpConnection.getURL()).thenReturn(url);
+        when(mMockHttpConnection.getInputStream()).thenReturn(InputStream.nullInputStream());
         DataStack2App res = mHttpConnection.createAndSendTransaction(request);
         assertNotNull(res);
         assertEquals(200, res.getStatusCode());
         assertEquals("3gpp-gba-tmpi", res.getServer());
         assertEquals("application/vnd.3gpp.bsf+xml", res.getContentType());
+    }
+
+    private class MockHttpConnection extends HttpConnection {
+
+        MockHttpConnection(String pdnType, int ratPolicy, Context context, int subId) {
+            super(pdnType, ratPolicy, context, subId);
+        }
+
+        @Override
+        protected void getHttpURLConnection() {
+            mHttpConnection.mConnection = mMockHttpConnection;
+        }
     }
 }

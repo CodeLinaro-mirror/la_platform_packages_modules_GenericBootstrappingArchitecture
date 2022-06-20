@@ -1,3 +1,19 @@
+/*
+ * Copyright (C) 2021 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 package com.android.gbaservice;
 
 import com.android.gbaservice.util.FastHex;
@@ -7,24 +23,24 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class UaSecurityProtocolId {
-    public final static int LENGTH = 5;
-
+    public static final int LENGTH = 5;
     private final byte[] mFIVE_OCTECTS;
-
     private final String mFIVE_OCTECTS_HEX;
 
     public enum OrganizationOctet {
-            OO_DEFAULT_UNSPECIFIED(0x00), OO_3GPP(0x01), OO_3GPP2(0x02),
-            OO_OPEN_MOBILE_ALIANCE(0x03), OO_GSMA(0x04),
+            OO_DEFAULT_UNSPECIFIED(0x00),
+            OO_3GPP(0x01), OO_3GPP2(0x02),
+            OO_OPEN_MOBILE_ALIANCE(0x03),
+            OO_GSMA(0x04),
             /*
              * new organisations can be specified here
              */
             OO_PRIVATE_RANGE(0xff);
 
-        private static Map<Byte, OrganizationOctet> map = new HashMap<Byte, OrganizationOctet>();
+        private static final Map<Byte, OrganizationOctet> MAP = new HashMap<>();
         static {
             for (OrganizationOctet item : OrganizationOctet.values()) {
-                map.put(item.getValue(), item);
+                MAP.put(item.getValue(), item);
             }
         }
 
@@ -33,7 +49,7 @@ public class UaSecurityProtocolId {
         /**
          * @param value - value of octet
          */
-        private OrganizationOctet(final int value) {
+        OrganizationOctet(final int value) {
             this.value = (byte) value;
         }
 
@@ -57,20 +73,20 @@ public class UaSecurityProtocolId {
          * @return object representation
          */
         public static OrganizationOctet getByValue(final byte value) {
-            return map.get(value);
+            return MAP.get(value);
         }
 
     }
 
     public enum UaSecurityProtocol {
-        UASP_3GPP_33221(OrganizationOctet.OO_3GPP, 0x00, 0x00, 0x00, 0x00), UASP_3GPP_33246(
-                OrganizationOctet.OO_3GPP, 0x00, 0x00, 0x00, 0x01), UASP_3GPP_24109(
-                OrganizationOctet.OO_3GPP, 0x00, 0x00, 0x00, 0x02), UASP_3GPP_26237_HTTP(
-                OrganizationOctet.OO_3GPP, 0x00, 0x00, 0x00, 0x03), UASP_3GPP_26237_SIP(
-                OrganizationOctet.OO_3GPP, 0x00, 0x00, 0x00, 0x04), UASP_3GPP_33224(
-                OrganizationOctet.OO_3GPP, 0x00, 0x00, 0x00, 0x05), UASP_3GPP_33328(
-                OrganizationOctet.OO_3GPP, 0x00, 0x00, 0x00, 0x06), UASP_3GPP_TMPI_GEN(
-                OrganizationOctet.OO_3GPP, 0x00, 0x00, 0x01, 0x00),
+        UASP_3GPP_33221(OrganizationOctet.OO_3GPP, 0x00, 0x00, 0x00, 0x00),
+        UASP_3GPP_33246(OrganizationOctet.OO_3GPP, 0x00, 0x00, 0x00, 0x01),
+        UASP_3GPP_24109(OrganizationOctet.OO_3GPP, 0x00, 0x00, 0x00, 0x02),
+        UASP_3GPP_26237_HTTP(OrganizationOctet.OO_3GPP, 0x00, 0x00, 0x00, 0x03),
+        UASP_3GPP_26237_SIP(OrganizationOctet.OO_3GPP, 0x00, 0x00, 0x00, 0x04),
+        UASP_3GPP_33224(OrganizationOctet.OO_3GPP, 0x00, 0x00, 0x00, 0x05),
+        UASP_3GPP_33328(OrganizationOctet.OO_3GPP, 0x00, 0x00, 0x00, 0x06),
+        UASP_3GPP_TMPI_GEN(OrganizationOctet.OO_3GPP, 0x00, 0x00, 0x01, 0x00),
         /*
          * new identifiers can be specified here (0x01, 0x00, 0x01, yy, zz)
          * where "yy, zz" is the protection mechanism CipherSuite code
@@ -94,7 +110,7 @@ public class UaSecurityProtocolId {
          * @param b4 - fourth octet
          * @param b5 - fifth octet
          */
-        private UaSecurityProtocol(final OrganizationOctet organizationOctet, final int b2,
+        UaSecurityProtocol(final OrganizationOctet organizationOctet, final int b2,
                 final int b3, final int b4, final int b5) {
             this.organizationOctet = organizationOctet;
             this.b2 = (byte) b2;
@@ -152,10 +168,10 @@ public class UaSecurityProtocolId {
         }
 
         /**
-         * It searches Ua security protocol Id by five octets
+         * It searches Ua security protocolId by five octets
          *
          * @param fiveOctets - all five octets
-         * @return an instance of Ua security protocol Id
+         * @return an instance of Ua security protocolId
          */
         public static UaSecurityProtocol getByOctets(final byte[] fiveOctets) {
             for (UaSecurityProtocol item : UaSecurityProtocol.values()) {
@@ -202,7 +218,7 @@ public class UaSecurityProtocolId {
     }
 
     /**
-     * @return an instance of Ua security protocol Id
+     * @return an instance of Ua security protocolId
      */
     public UaSecurityProtocol getUaSecurityProtocolEnumValue() {
         final UaSecurityProtocol result = UaSecurityProtocol.getByOctets(mFIVE_OCTECTS);
@@ -213,7 +229,7 @@ public class UaSecurityProtocolId {
      * It extracts Ua security protocol id from NAF_ID or BSF_ID
      *
      * @param binNafOrBsfId - NAF_ID or BSF_ID
-     * @return an instance of Ua security protocol Id
+     * @return an instance of Ua security protocolId
      */
     public static UaSecurityProtocolId createFrom5LastOctets(final byte[] binNafOrBsfId) {
         final byte[] fiveOctets = new byte[LENGTH];
@@ -244,10 +260,7 @@ public class UaSecurityProtocolId {
             return false;
         }
         UaSecurityProtocolId other = (UaSecurityProtocolId) obj;
-        if (!Arrays.equals(mFIVE_OCTECTS, other.mFIVE_OCTECTS)) {
-            return false;
-        }
-        return true;
+        return Arrays.equals(mFIVE_OCTECTS, other.mFIVE_OCTECTS);
     }
 
     @Override

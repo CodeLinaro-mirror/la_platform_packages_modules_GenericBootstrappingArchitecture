@@ -1,49 +1,33 @@
+/*
+ * Copyright (C) 2021 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 package com.android.gbaservice.bootstrapping;
 
 public class WwwAuthHeader {
-    public static final String QOP_AUTH = "auth";
-
     public static final String QOP_AUTH_INT = "auth-int";
-
-    public final static String HEADER_NAME = "WWW-Authenticate";
-
     private String type;
-
     private String realm;
-
     private String nonce;
-
     private String algorithm;
-
     private String qop;
-
     private String opaque;
-
     private boolean stale;
 
     public WwwAuthHeader() {
         super();
-    }
-
-    /**
-     * @param type AKA parameter
-     * @param realm AKA parameter
-     * @param nonce AKA parameter
-     * @param algorithm AKA parameter
-     * @param qop AKA parameter
-     * @param opaque AKA parameter
-     * @param stale AKA parameter
-     */
-    public WwwAuthHeader(String type, String realm, String nonce, String algorithm,
-            String qop, String opaque, boolean stale) {
-        super();
-        this.type = type;
-        this.realm = realm;
-        this.nonce = nonce;
-        this.algorithm = algorithm;
-        this.qop = qop;
-        this.opaque = opaque;
-        this.stale = stale;
     }
 
     /**
@@ -124,7 +108,7 @@ public class WwwAuthHeader {
     }
 
     /**
-     * @param stale
+     *
      */
     public void setStale(boolean stale) {
         this.stale = stale;
@@ -138,17 +122,10 @@ public class WwwAuthHeader {
     }
 
     /**
-     * @param type
+     *
      */
     public void setType(String type) {
         this.type = type;
-    }
-
-    /**
-     * @return isStale
-     */
-    public boolean isStale() {
-        return stale;
     }
 
     @Override

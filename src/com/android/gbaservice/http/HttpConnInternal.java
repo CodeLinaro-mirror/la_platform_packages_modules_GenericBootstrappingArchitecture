@@ -37,9 +37,7 @@ abstract class HttpConnInternal implements IHttpConnection {
     private static final String MOBILE_INTERNET = "mobile_internet";
     private static final String MOBILE_RCS = "mobile_rcs";
     private static final String MOBILE_WIFI = "wifi";
-
     private static final int RAT_POLICY_DEFAULT = 0;
-    private static final int RAT_POLICY_CELLULAR_ONLY = 1;
 
     protected Context mContext;
     protected String mPdnType;
@@ -58,16 +56,15 @@ abstract class HttpConnInternal implements IHttpConnection {
             return null;
         }
 
-        int netCapaType = convertFromIMSToNetworkCapabilities(mPdnType);
+        int netCapabilityType = convertFromIMSToNetworkCapabilities(mPdnType);
 
-        if (netCapaType < 0) {
-            // R-OS: If PDN type is Wi-Fi, use the default data connection.
+        if (netCapabilityType < 0) {
             return null;
         }
 
         Network[] nws = cm.getAllNetworks();
         if (nws == null) {
-            GbaLog.e("GBA", "networks are null");
+            GbaLog.e("GBA", "No network available");
             return null;
         }
 
@@ -75,10 +72,8 @@ abstract class HttpConnInternal implements IHttpConnection {
             NetworkCapabilities networkCapability = cm.getNetworkCapabilities(nw);
 
             if (networkCapability != null) {
-                GbaLog.d("GBA", "networkCapability is not null");
-                if (networkCapability.hasCapability(netCapaType)) {
-                    if (netCapaType == NetworkCapabilities.NET_CAPABILITY_INTERNET
-                            && mRatPolicy == RAT_POLICY_CELLULAR_ONLY) {
+                if (networkCapability.hasCapability(netCapabilityType)) {
+                    if (netCapabilityType == NetworkCapabilities.NET_CAPABILITY_INTERNET) {
                         if (networkCapability.hasTransport(
                                 NetworkCapabilities.TRANSPORT_CELLULAR)) {
                             network = nw;
@@ -90,8 +85,7 @@ abstract class HttpConnInternal implements IHttpConnection {
                     }
 
                     NetworkSpecifier ns = networkCapability.getNetworkSpecifier();
-                    if (ns != null && ns instanceof TelephonyNetworkSpecifier) {
-                        GbaLog.d("GBA", "networkSpecifier is not null");
+                    if (ns instanceof TelephonyNetworkSpecifier) {
                         TelephonyNetworkSpecifier tns = new TelephonyNetworkSpecifier.Builder()
                                 .setSubscriptionId(mSubId).build();
                         if (tns.equals(ns)) {
@@ -105,7 +99,7 @@ abstract class HttpConnInternal implements IHttpConnection {
         return network;
     }
 
-    public DataStack2App getResponsefromConnection(HttpURLConnection httpUrlConn)
+    public DataStack2App getResponseFromConnection(HttpURLConnection httpUrlConn)
             throws IOException {
         if (httpUrlConn == null) {
             return null;
@@ -119,36 +113,30 @@ abstract class HttpConnInternal implements IHttpConnection {
 
         GbaLog.i("GBA", "mConnection.getResponseCode() " + responseCode);
         GbaLog.i("GBA", "mConnection.getHeaderField server " + serverHeader);
-        GbaLog.i("GBA", "mConnection.getCintentType " + contentType);
+        GbaLog.i("GBA", "mConnection.getContentType " + contentType);
 
         response.setStatusCode(responseCode);
         response.setServer(serverHeader);
         response.setContentType(contentType);
 
-        String authnticateHeader = httpUrlConn.getHeaderField("WWW-Authenticate");
-        if (authnticateHeader != null) { // 401 Case
-            response.setWWWAuthenticate(authnticateHeader);
+        String authenticateHeader = httpUrlConn.getHeaderField("WWW-Authenticate");
+        if (authenticateHeader != null) { // 401 Case
+            response.setWWWAuthenticate(authenticateHeader);
             response.setWWWAuthInfo(null);
         } else {
-            GbaLog.i("GBA", " this is 2nd GET so no authenticate ");
-            authnticateHeader = httpUrlConn.getHeaderField("Authentication-Info");
-            response.setWWWAuthInfo(authnticateHeader);
+            GbaLog.i("GBA", " This is 2nd GET so no need to authenticate ");
+            authenticateHeader = httpUrlConn.getHeaderField("Authentication-Info");
+            response.setWWWAuthInfo(authenticateHeader);
             response.setWWWAuthenticate(null);
         }
 
         if (responseCode == 200) {
-            GbaLog.i("GBA", " 2nd GET should hav xml so open data stream ");
-
             mInputStream = httpUrlConn.getInputStream();
-            GbaLog.i("GBA", " 2nd opened stream" + mInputStream);
+            GbaLog.i("GBA", " 2nd GET InputStream" + mInputStream);
             int avail = mInputStream.available();
-            GbaLog.i("GBA", " 2nd opened stream available bytes " + avail);
 
             byte[] buff = new byte[2000];
             int bytesRead = 0;
-
-            //mInputStream.read(buff,bytesRead,2000);
-            //GbaLog.i("GBA", " stream xml " + buff.toString());
 
             ByteArrayOutputStream bao = new ByteArrayOutputStream();
             while ((bytesRead = mInputStream.read(buff)) != -1) {
@@ -159,7 +147,7 @@ abstract class HttpConnInternal implements IHttpConnection {
             bao.close();
 
             response.setParseXmlEntity(xmlBody);
-            GbaLog.d("GBA", "getResponsefromConnection  xml string is 3 :"
+            GbaLog.d("GBA", "getResponseFromConnection  xml string is :"
                     + response.getParseXmlEntity());
         }
         return response;
@@ -187,7 +175,6 @@ abstract class HttpConnInternal implements IHttpConnection {
             case MOBILE_RCS:
                 return NetworkCapabilities.NET_CAPABILITY_RCS;
             case MOBILE_WIFI:
-                // R-OS: TRANSPORT_EPDG removed
                 return -1;
             case MOBILE_INTERNET:
             default:

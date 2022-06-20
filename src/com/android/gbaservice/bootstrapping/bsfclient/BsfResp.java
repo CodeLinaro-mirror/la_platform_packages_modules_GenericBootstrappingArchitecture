@@ -1,3 +1,19 @@
+/*
+ * Copyright (C) 2021 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 package com.android.gbaservice.bootstrapping.bsfclient;
 
 import com.android.gbaservice.bootstrapping.AuthInfoHeader;
@@ -6,34 +22,24 @@ import com.android.gbaservice.bootstrapping.IAuthInfoHeaderParser;
 import com.android.gbaservice.bootstrapping.IWwwAuthHeaderParser;
 import com.android.gbaservice.bootstrapping.WwwAuthHeader;
 import com.android.gbaservice.bootstrapping.WwwAuthParser;
-
 import com.android.gbaservice.util.data.DataStack2App;
 
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.StringTokenizer;
 
 class BsfResp {
-
-    private final static String BSF_XML_CONTENT_TYPE = "application/vnd.3gpp.bsf+xml";
-
+    private static final String BSF_XML_CONTENT_TYPE = "application/vnd.3gpp.bsf+xml";
     public static final String TMPI_INDICATOR = "3gpp-gba-tmpi";
-
     private int mStatusCode;
-
-    private boolean mbIsTmpiSupported;
-
+    private boolean mIsTmpiSupported;
     private String mServerHeader;
-
     private WwwAuthHeader mWwwAuthenticateHeader;
-
     private AuthInfoHeader mAuthenticationInfoH;
-
     private String mXmlContent;
 
     protected BsfResp() {
         super();
-        this.mbIsTmpiSupported = false;
+        this.mIsTmpiSupported = false;
     }
 
     protected void parse(DataStack2App httpResponse) throws IOException {
@@ -61,14 +67,14 @@ class BsfResp {
             String token = tk.nextToken();
 
             if (token.contains(TMPI_INDICATOR)) {
-                this.mbIsTmpiSupported = true;
+                this.mIsTmpiSupported = true;
                 break;
             }
         }
     }
 
     public boolean isTmpiSupportedByBsf() {
-        return mbIsTmpiSupported;
+        return mIsTmpiSupported;
     }
 
     public String getServerHeader() {
@@ -79,12 +85,12 @@ class BsfResp {
         return mStatusCode;
     }
 
-    protected void parseWwwAuthenticate(DataStack2App httpResponse) throws IOException {
-        if (httpResponse.getWWWAuthenticate()!= null) {
-             final String wwwAuthenticateHeaderValue = httpResponse.getWWWAuthenticate();
+    protected void parseWwwAuthenticate(DataStack2App httpResponse) {
+        if (httpResponse.getWWWAuthenticate() != null) {
+            final String wwwAuthenticateHeaderValue = httpResponse.getWWWAuthenticate();
 
-             IWwwAuthHeaderParser wwwAuthenticateHeaderParser = new WwwAuthParser();
-             mWwwAuthenticateHeader = wwwAuthenticateHeaderParser.parse(
+            IWwwAuthHeaderParser wwwAuthenticateHeaderParser = new WwwAuthParser();
+            mWwwAuthenticateHeader = wwwAuthenticateHeaderParser.parse(
                     wwwAuthenticateHeaderValue);
         }
 
@@ -97,14 +103,12 @@ class BsfResp {
     private boolean isBsfXmlContentTypePresent(DataStack2App httpResponse) {
         if (httpResponse.getContentType() != null) {
             String contentTypeHeaderValue = httpResponse.getContentType();
-            if (contentTypeHeaderValue.equalsIgnoreCase(BSF_XML_CONTENT_TYPE)) {
-                return true;
-            }
+            return contentTypeHeaderValue.equalsIgnoreCase(BSF_XML_CONTENT_TYPE);
         }
         return false;
     }
 
-    private void parseXmlContent(DataStack2App httpResponse) throws IOException {
+    private void parseXmlContent(DataStack2App httpResponse) {
         this.mXmlContent = httpResponse.getParseXmlEntity();
     }
 

@@ -1,38 +1,28 @@
-package com.android.gbaservice;
+/*
+ * Copyright (C) 2021 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
-import com.android.gbaservice.time.IUtcTimeStringRepresentation;
-import com.android.gbaservice.time.UtcTime;
+package com.android.gbaservice;
 
 import java.util.Arrays;
 
 public class NafSessKey {
     private String mBtId;
-
     private byte[] mNafKeyInByte;
-
     private String mKeyLifeTime;
-
     private NafKeyName mNafKeyName;
-
-    private final IUtcTimeStringRepresentation mKEY_CREATION_TIME_UTC;
-
-    public NafSessKey() {
-        super();
-        this.mKEY_CREATION_TIME_UTC = UtcTime.getCurrent();
-    }
-
-    /**
-     * @param btid - transaction identifier
-     * @param key - key
-     * @param keylifetime - key life time
-     */
-    public NafSessKey(final String btid, final byte[] key, final String keylifetime) {
-        super();
-        this.mBtId = btid;
-        this.mNafKeyInByte = key;
-        this.mKeyLifeTime = keylifetime;
-        this.mKEY_CREATION_TIME_UTC = UtcTime.getCurrent();
-    }
 
     /**
      * @return transaction identifier
@@ -42,7 +32,7 @@ public class NafSessKey {
     }
 
     /**
-     * @param btid - transaction identifier
+     * @param btid transaction identifier
      */
     public void setBtid(final String btid) {
         this.mBtId = btid;
@@ -56,24 +46,24 @@ public class NafSessKey {
     }
 
     /**
-     * @param key - key
+     * @param key key
      */
     public void setKey(final byte[] key) {
         this.mNafKeyInByte = key;
     }
 
     /**
-     * @return key life time
+     * @return keyLifeTime
      */
-    public String getKeylifetime() {
+    public String getKeyLifeTime() {
         return mKeyLifeTime;
     }
 
     /**
-     * @param keylifetime - key life time
+     * @param keyLifeTime keyLifeTime
      */
-    public void setKeylifetime(final String keylifetime) {
-        this.mKeyLifeTime = keylifetime;
+    public void setKeyLifeTime(final String keyLifeTime) {
+        this.mKeyLifeTime = keyLifeTime;
     }
 
     /**
@@ -84,17 +74,10 @@ public class NafSessKey {
     }
 
     /**
-     * @param nafKeyName - NAF key name
+     * @param nafKeyName NAF key name
      */
     public void setNafKeyName(NafKeyName nafKeyName) {
         this.mNafKeyName = nafKeyName;
-    }
-
-    /**
-     * @return the keyCreationTimeUtc
-     */
-    public IUtcTimeStringRepresentation getKeyCreationTimeUtc() {
-        return mKEY_CREATION_TIME_UTC;
     }
 
     @Override
@@ -138,12 +121,9 @@ public class NafSessKey {
             return false;
         }
         if (mNafKeyName == null) {
-            if (other.mNafKeyName != null) {
-                return false;
-            }
-        } else if (!mNafKeyName.equals(other.mNafKeyName)) {
-            return false;
+            return other.mNafKeyName == null;
+        } else {
+            return mNafKeyName.equals(other.mNafKeyName);
         }
-        return true;
     }
 }

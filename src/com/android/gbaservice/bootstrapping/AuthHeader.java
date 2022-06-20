@@ -1,28 +1,38 @@
+/*
+ * Copyright (C) 2021 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 package com.android.gbaservice.bootstrapping;
 
 public class AuthHeader {
-    public final static String HEADER_NAME = "Authorization";
-
     // get challenge request fields
     private String mUserName;
-    private String mRealm;        // AKA parameter
-    private String mNonce;        // AKA parameter
-    private String mUri;            // AKA parameter
-    private String mResponse;    // AKA parameter
+    private String mRealm;
+    private String mNonce;
+    private String mUri;
+    private String mResponse;
 
     // B-TID request additional fields
-    private String mQop;            // AKA parameter
-    private String mNc;            // AKA parameter
-    private String mCnonce;        // AKA parameter
-    private String mOpaque;        // AKA parameter
-    private String mAlgorithm;    // AKA parameter
+    private String mQop;
+    private String mNc;
+    private String mCnonce;
+    private String mOpaque;
+    private String mAlgorithm;
 
     // synchronization failure indicator, for challenge request
     private String mAuts;
-
-    public AuthHeader() {
-        super();
-    }
 
     public AuthHeader(String username, String realm, String nonce, String uri,
             String response) {

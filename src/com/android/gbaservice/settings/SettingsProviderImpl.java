@@ -1,29 +1,36 @@
+/*
+ * Copyright (C) 2021 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 package com.android.gbaservice.settings;
 
 import android.content.Context;
 
-import com.android.gbaservice.util.LogTag;
 import com.android.gbaservice.util.GbaLog;
+import com.android.gbaservice.util.LogTag;
 
 
 public class SettingsProviderImpl implements ISettingsProvider {
     private static final String TAG = LogTag.getTag(SettingsProviderImpl.class);
-
     private Context mContext = null;
-    //private boolean mbIsIsimEnabled;
-    //private String mPdnType;
-
     private IBsfParams mBsfParamsHolder = null;
     private IUaParams mUaParamsHolder = null;
 
-    SettingsProviderImpl() {
-        mBsfParamsHolder = new BsfParamsImpl();
-        mUaParamsHolder = new UaParamsImpl();
-    }
-
     SettingsProviderImpl(IBsfParams bsfParams, IUaParams uaParams) {
         mBsfParamsHolder = bsfParams;
-        mUaParamsHolder =  uaParams;
+        mUaParamsHolder = uaParams;
     }
 
     public void setContext(Context context) {

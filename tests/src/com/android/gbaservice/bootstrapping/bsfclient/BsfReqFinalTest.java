@@ -47,13 +47,15 @@ import org.junit.Test;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
-import java.net.URISyntaxException;
-
 public class BsfReqFinalTest {
-    @Mock TelephonyManagerGbaMe mTelephonyManagerGbaMe;
-    @Mock TelephonyManager mTelephonyManager;
-    @Mock CarrierConfigManager mConfigManager;
-    @Mock Context mContext;
+    @Mock
+    TelephonyManagerGbaMe mTelephonyManagerGbaMe;
+    @Mock
+    TelephonyManager mTelephonyManager;
+    @Mock
+    CarrierConfigManager mConfigManager;
+    @Mock
+    Context mContext;
     SettingsProviderImpl mSettingsProvider;
     Username mUsername = new Username("405861091690343@ims.mnc861.mcc405.3gppnetwork.org");
     final byte[] mAutn = FastHex.toBytes("395CC49B6A7A0000764D8343346B5EA0");
@@ -84,7 +86,7 @@ public class BsfReqFinalTest {
     }
 
     @Test
-    public void testBuildCustom() throws URISyntaxException {
+    public void testBuildCustom() {
         BsfReqFinal bsfReqFinal = new BsfReqFinal(mSettingsProvider.getBsfSettings(), mUsername,
                 mSettingsProvider.getUserAgentSettings(), GbaType.GBA_ME,
                 "4a80fbafa5db7f60e6fa63557585b3d0", mNc, mCNonce, mQop, mAlgorithm, mRealm, mNonce,
@@ -95,10 +97,10 @@ public class BsfReqFinalTest {
                 dataSource.getUserAgent());
         assertEquals("*/*", dataSource.getAccept());
         assertEquals("Digest username=\"405861091690343@ims.mnc861.mcc405.3gppnetwork.org\", "
-                + "realm=\"bsf.ims.mnc861.mcc405.pub.3gppnetwork.org\", nonce=\"\", "
-                + "uri=\"/\", qop=auth-int, nc=00000001, cnonce=\"CNONCE\", "
-                + "response=\"4a80fbafa5db7f60e6fa63557585b3d0\", opaque=\"\", "
-                + "algorithm=MD5, auts=\"OVzEm2p6AAB2TYNDNGteoA==\"",
+                        + "realm=\"bsf.ims.mnc861.mcc405.pub.3gppnetwork.org\", nonce=\"\", "
+                        + "uri=\"/\", qop=auth-int, nc=00000001, cnonce=\"CNONCE\", "
+                        + "response=\"4a80fbafa5db7f60e6fa63557585b3d0\", opaque=\"\", "
+                        + "algorithm=MD5, auts=\"OVzEm2p6AAB2TYNDNGteoA==\"",
                 dataSource.getAuthorization());
     }
 

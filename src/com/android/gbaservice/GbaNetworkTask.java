@@ -1,74 +1,65 @@
-package com.android.gbaservice;
+/*
+ * Copyright (C) 2021 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
-import com.android.gbaservice.GbaResult;
-import com.android.gbaservice.NafSessKey;
-import com.android.gbaservice.NafId;
+package com.android.gbaservice;
 
 import com.android.gbaservice.bootstrapping.bsfclient.BootstrappingException;
 import com.android.gbaservice.bootstrapping.bsfclient.BootstrappingGbaMe;
 import com.android.gbaservice.bootstrapping.bsfclient.BootstrappingGbaU;
-import com.android.gbaservice.bootstrapping.bsfclient.BootstrappingImpl;
-
-import com.android.gbaservice.http.GbaHttp;
-
-import com.android.gbaservice.telephony.TelephonyManagerGba;
+import com.android.gbaservice.settings.ISettingsProvider;
 import com.android.gbaservice.telephony.TelephonyManagerGbaMe;
 import com.android.gbaservice.telephony.TelephonyManagerGbaU;
 
-import com.android.gbaservice.util.LogTag;
-import com.android.gbaservice.settings.ISettingsProvider;
-import com.android.gbaservice.util.GbaLog;
-
 import java.io.IOException;
-import java.net.URISyntaxException;
 import java.security.NoSuchAlgorithmException;
 import java.util.concurrent.atomic.AtomicReference;
 
 public class GbaNetworkTask {
-
-    //private static final  String TAG = LogTag.getTag(GbaNetworkTask.class);
-    private static final String TAG = "GBAService";
-
     protected final ISettingsProvider mSettingsProvider;
-
     protected final String mNafFQDN;
-
     protected final byte[] mNafSecurityProtocolId;
-
-    protected TelephonyManagerGbaU mTelePhonyManagerGbaU = null;
-
-    protected TelephonyManagerGbaMe mTelePhonyManagerGbaMe = null;
-
-    protected AtomicReference<GbaResult> mGbaResultHolder = new AtomicReference<GbaResult>(null);
+    protected TelephonyManagerGbaU mTelephoneManagerGbaU = null;
+    protected TelephonyManagerGbaMe mTelephoneManagerGbaMe = null;
+    protected AtomicReference<GbaResult> mGbaResultHolder = new AtomicReference<>(null);
 
     public GbaNetworkTask(TelephonyManagerGbaU telephonyManagerGbaU, String nafFqdn,
-            ISettingsProvider settingsProvider, byte[] nafSecurProtocolId ) {
-        this.mTelePhonyManagerGbaU = telephonyManagerGbaU;
+            ISettingsProvider settingsProvider, byte[] nafSecureProtocolId) {
+        this.mTelephoneManagerGbaU = telephonyManagerGbaU;
         this.mSettingsProvider = settingsProvider;
         this.mNafFQDN = nafFqdn;
-        this.mNafSecurityProtocolId = nafSecurProtocolId;
+        this.mNafSecurityProtocolId = nafSecureProtocolId;
     }
 
     public GbaNetworkTask(TelephonyManagerGbaMe telephonyManagerGbaMe, String nafFqdn,
-            ISettingsProvider settingsProvider, byte[] nafSecurProtocolId ) {
-        this.mTelePhonyManagerGbaMe = telephonyManagerGbaMe;
-        //this.tmpiProvider = tmpiProvider;
+            ISettingsProvider settingsProvider, byte[] nafSecureProtocolId) {
+        this.mTelephoneManagerGbaMe = telephonyManagerGbaMe;
         this.mSettingsProvider = settingsProvider;
         this.mNafFQDN = nafFqdn;
-        this.mNafSecurityProtocolId = nafSecurProtocolId;
+        this.mNafSecurityProtocolId = nafSecureProtocolId;
     }
 
-    private void gbaCreateThread(final GBAMode typeOfGba) {
+    private void gbaCreateThread(final GbaMode typeOfGba) {
         final Thread gbaThread = new Thread() {
             @Override
             public void run() {
                 try {
-                    GbaLog.i(TAG, "gbaCreateThread() typeOfGba = " + typeOfGba);
                     mGbaResultHolder.set(generateKey(typeOfGba));
                 } catch (Throwable e) {
                     // TODO Auto-generated catch block
                     e.printStackTrace();
-                } finally {
                 }
                 super.run();
             }
@@ -87,29 +78,26 @@ public class GbaNetworkTask {
         return mGbaResultHolder.get();
     }
 
-    public void performGba(GBAMode typeOfGba) {
+    public void performGba(GbaMode typeOfGba) {
         gbaCreateThread(typeOfGba);
     }
 
-    private GbaResult generateKey(GBAMode typeOfGba) throws
+    private GbaResult generateKey(GbaMode typeOfGba) throws
             IOException,
             NoSuchAlgorithmException,
-            URISyntaxException,
             BootstrappingException {
         GbaResult gbaResult = null;
 
-        if (typeOfGba.equals(GBAMode.getValGbaU())) {
-            GbaLog.i(TAG, "GbaNetworkTask TypeOfGba.GBA_U");
+        if (typeOfGba.equals(GbaMode.getValGbaU())) {
             final BootstrappingGbaU gbaBootstrap = new BootstrappingGbaU(
-                    mTelePhonyManagerGbaU, mSettingsProvider);
-            NafId nafId = new NafId(mNafFQDN,mNafSecurityProtocolId);
+                    mTelephoneManagerGbaU, mSettingsProvider);
+            NafId nafId = new NafId(mNafFQDN, mNafSecurityProtocolId);
 
             gbaResult = gbaBootstrap.bootstrap(nafId);
         } else {
-            GbaLog.i(TAG, "GbaNetworkTask TypeOfGba.GBA_Me");
             final BootstrappingGbaMe gbaBootstrap = new BootstrappingGbaMe(
-                    mSettingsProvider, mTelePhonyManagerGbaMe);
-            NafId nafId = new NafId(mNafFQDN,mNafSecurityProtocolId);
+                    mSettingsProvider, mTelephoneManagerGbaMe);
+            NafId nafId = new NafId(mNafFQDN, mNafSecurityProtocolId);
 
             gbaResult = gbaBootstrap.bootstrap(nafId);
         }

@@ -1,3 +1,19 @@
+/*
+ * Copyright (C) 2021 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 package com.android.gbaservice.bootstrapping.aka;
 
 import com.android.gbaservice.bootstrapping.wrappers.CNonce;
@@ -6,25 +22,15 @@ import com.android.gbaservice.bootstrapping.wrappers.Nonce;
 
 public class AkaDigestCalculationContext {
     final Qop mQOP;
-
     final Algorithm mALGORITHM;
-
     final Username mUSERNAME;
-
     final String mREALM;
-
     final String mPASSWORD;
-
     final Nonce mNONCE;
-
     final CNonce mCNONCE;
-
     final Nc mNC;
-
     final HttpMethod mMETHOD;
-
     final String mDIGEST_URI;
-
     final String mENTITY_BODY;
 
     /**
@@ -36,9 +42,9 @@ public class AkaDigestCalculationContext {
      * @param nonce AKA parameter
      * @param cnonce AKA parameter
      * @param nc AKA parameter
-     * @param method - HTTP request type
-     * @param digestUriValue - URI
-     * @param entityBody - HTTP body
+     * @param method HTTP request type
+     * @param digestUriValue URI
+     * @param entityBody HTTP body
      */
     public AkaDigestCalculationContext(Qop qop, Algorithm algorithm, Username username,
             String realm, String passw, Nonce nonce, CNonce cnonce, Nc nc, HttpMethod method,
@@ -140,14 +146,6 @@ public class AkaDigestCalculationContext {
                 + ", realm=" + mREALM + ", nonce=" + mNONCE + ", cnonce=" + mCNONCE + ", nc=" + mNC
                 + ", method=" + mMETHOD + ", digestUriValue=" + mDIGEST_URI + ", entityBody="
                 + mENTITY_BODY + "]";
-
-//        if ((Ll.CURRENT & Ll.KEYS) > 0)    // IMS
-//            result = "AkaDigestCalculationContext [qop=" + qop + ", algorithm=" + algorithm
-//                    + ", username=" + username + ", realm=" + realm + ", passw=" + passw
-//                    + ", nonce=" + nonce + ", cnonce=" + cnonce + ", nc=" + nc + ", method="
-//                    + method + ", digestUriValue=" + digestUriValue + ", entityBody=" + entityBody
-//                    + "]";
-
         return result;
     }
 }

@@ -18,7 +18,6 @@ package com.android.gbaservice.bootstrapping.aka;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
@@ -28,7 +27,6 @@ public class QopTest {
     public void testParseServerQopForAuth() {
         Qop qop = Qop.parseServerQop("auth");
         assertNotNull(qop);
-        assertTrue(qop instanceof Qop);
         assertEquals("auth", qop.getName());
     }
 
@@ -36,7 +34,6 @@ public class QopTest {
     public void testParseServerQopForAuthInt() {
         Qop qop = Qop.parseServerQop("auth-int");
         assertNotNull(qop);
-        assertTrue(qop instanceof Qop);
         assertEquals("auth-int", qop.getName());
     }
 
@@ -44,7 +41,6 @@ public class QopTest {
     public void testParseServerQopNotSpecified() {
         Qop qop = Qop.parseServerQop("");
         assertNotNull(qop);
-        assertTrue(qop instanceof Qop);
         assertEquals("", qop.getName());
     }
 
@@ -52,7 +48,6 @@ public class QopTest {
     public void testParseServerQopUnknown() {
         Qop qop = Qop.parseServerQop("unknownQop");
         assertNotNull(qop);
-        assertTrue(qop instanceof Qop);
         assertEquals("", qop.getName());
     }
 
@@ -60,7 +55,6 @@ public class QopTest {
     public void testParseServerQopWithMultipleInput() {
         Qop qop = Qop.parseServerQop("auth-int,auth");
         assertNotNull(qop);
-        assertTrue(qop instanceof Qop);
         assertEquals("auth-int", qop.getName());
     }
 }

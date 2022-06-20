@@ -17,6 +17,7 @@
 package com.android.gbaservice.telephony;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertThrows;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.spy;
@@ -37,11 +38,7 @@ import org.mockito.MockitoAnnotations;
 public class TelephonyManagerGbaTest {
     private TelephonyManagerGba mTelephonyManagerGba;
 
-    private String mDummyImei = "IMEI";
-
-    private String mDummyMccMnc = "405861";
-
-    private String mDummyImpi = "405861@ims.mnc861.mcc405.3gppnetwork.org";
+    private final String mDummyImpi = "405861@ims.mnc861.mcc405.3gppnetwork.org";
 
     final byte[] mDummyByte1 = FastHex.toBytes("Authentication");
 
@@ -49,9 +46,11 @@ public class TelephonyManagerGbaTest {
 
     final String mDummyHex = "9fefdfefcaefef";
 
-    @Mock private Context mContext;
+    @Mock
+    private Context mContext;
 
-    @Mock private TelephonyManager mTelephonyManager;
+    @Mock
+    private TelephonyManager mTelephonyManager;
 
     @Before
     public void setUp() {
@@ -64,9 +63,10 @@ public class TelephonyManagerGbaTest {
 
     @Test
     public void testGetImei() {
-        when(mTelephonyManager.getImei(anyInt())).thenReturn(mDummyImei);
+        String dummyImei = "IMEI";
+        when(mTelephonyManager.getImei(anyInt())).thenReturn(dummyImei);
         String imei = mTelephonyManagerGba.getImei();
-        assertEquals(mDummyImei, imei);
+        assertEquals(dummyImei, imei);
     }
 
     @Test
@@ -78,8 +78,9 @@ public class TelephonyManagerGbaTest {
 
     @Test
     public void testGetImpiWithMccMnc() {
-        when(mTelephonyManager.getSimOperator()).thenReturn(mDummyMccMnc);
-        when(mTelephonyManager.getSubscriberId()).thenReturn(mDummyMccMnc);
+        String dummyMccMnc = "405861";
+        when(mTelephonyManager.getSimOperator()).thenReturn(dummyMccMnc);
+        when(mTelephonyManager.getSubscriberId()).thenReturn(dummyMccMnc);
         String impi = mTelephonyManagerGba.getImpi(true);
         assertEquals(mDummyImpi, impi);
     }
@@ -87,7 +88,7 @@ public class TelephonyManagerGbaTest {
     @Test
     public void testGetImpiWithNullMccMnc() {
         String impi = mTelephonyManagerGba.getImpi(true);
-        assertEquals(null, impi);
+        assertNull(impi);
     }
 
     @Test
@@ -106,7 +107,7 @@ public class TelephonyManagerGbaTest {
     @Test
     public void testMakeHexNull() {
         String makeHex = mTelephonyManagerGba.makeHex(null);
-        assertEquals(null, makeHex);
+        assertNull(makeHex);
     }
 
     @Test
@@ -119,9 +120,7 @@ public class TelephonyManagerGbaTest {
     public void testParseHexCharException() {
         assertThrows(
                 NumberFormatException.class,
-                () -> {
-                    mTelephonyManagerGba.parseHex('G');
-                });
+                () -> mTelephonyManagerGba.parseHex('G'));
     }
 
     @Test
@@ -135,9 +134,7 @@ public class TelephonyManagerGbaTest {
         String oddLengthString = "9fefdfefcaefe";
         assertThrows(
                 NumberFormatException.class,
-                () -> {
-                    mTelephonyManagerGba.parseHex(oddLengthString);
-                });
+                () -> mTelephonyManagerGba.parseHex(oddLengthString));
     }
 
     @Test

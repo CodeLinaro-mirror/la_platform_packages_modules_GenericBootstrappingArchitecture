@@ -19,20 +19,20 @@ package com.android.gbaservice.http;
 import android.text.TextUtils;
 
 import com.android.gbaservice.util.GbaLog;
+import com.android.gbaservice.util.LogTag;
 
 import java.io.IOException;
 import java.net.HttpURLConnection;
 import java.net.URL;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 /**
- *  This file is used to print the log related to HTTP Transaction.
+ * This file is used to print the log related to HTTP Transaction.
  */
 public class HttpLogData {
-    private static final String TAG = "GBA"; //LogTag.getTag(HTTPLogData.class);
+    private static final String TAG = LogTag.getTag(HttpLogData.class);
     private static final String HTTP_REQUEST_PREFIX = "HTTP REQUEST : ";
     private static final String HTTP_RESPONSE_PREFIX = "HTTP RESPONSE : ";
     private static final String START_STOP_DELIMITER = "----------------------------------------";
@@ -42,20 +42,19 @@ public class HttpLogData {
 
     /**
      * Takes URL as a parameter and displays the content present in it for debugging purpose.
-     * @param con
      */
     public static void displayOutgoingMessage(HttpURLConnection con) {
-        URL strUrlcon = con.getURL();
+        URL strUrlConnection = con.getURL();
 
-        GbaLog.i(TAG, HTTP_REQUEST_PREFIX + START_STOP_DELIMITER);
-        GbaLog.i(TAG, HTTP_REQUEST_PREFIX + HTTP_HOST_SCHEME + strUrlcon.getProtocol());
-        GbaLog.i(TAG, HTTP_REQUEST_PREFIX + HTTP_HOST_NAME + strUrlcon.getHost());
-        GbaLog.i(TAG, HTTP_REQUEST_PREFIX + HTTP_HOST_PORT + strUrlcon.getPort());
-        GbaLog.i(TAG, HTTP_REQUEST_PREFIX + START_STOP_DELIMITER);
+        GbaLog.d(TAG, HTTP_REQUEST_PREFIX + START_STOP_DELIMITER);
+        GbaLog.d(TAG, HTTP_REQUEST_PREFIX + HTTP_HOST_SCHEME + strUrlConnection.getProtocol());
+        GbaLog.d(TAG, HTTP_REQUEST_PREFIX + HTTP_HOST_NAME + strUrlConnection.getHost());
+        GbaLog.d(TAG, HTTP_REQUEST_PREFIX + HTTP_HOST_PORT + strUrlConnection.getPort());
+        GbaLog.d(TAG, HTTP_REQUEST_PREFIX + START_STOP_DELIMITER);
 
         GbaLog.d(TAG, con.getRequestMethod() + " "
-                + (strUrlcon.toString().replace("http://" + strUrlcon.getHost()
-                + ":" + strUrlcon.getPort(), "")) + " HTTP/1.1");
+                + (strUrlConnection.toString().replace("http://" + strUrlConnection.getHost()
+                + ":" + strUrlConnection.getPort(), "")) + " HTTP/1.1");
 
         Map<String, List<String>> properties = con.getRequestProperties();
 
@@ -69,10 +68,7 @@ public class HttpLogData {
             return;
         }
 
-        Iterator<String> iterator = names.iterator();
-
-        while (iterator.hasNext()) {
-            String name = iterator.next();
+        for (String name : names) {
             List<String> values = properties.get(name);
 
             if (values == null) {
@@ -88,16 +84,14 @@ public class HttpLogData {
     /**
      * Takes in URL and response body as parameters and displays the result/outcome
      * of Http response for debugging purpose.
-     * @param con
-     * @param body
      */
     public static void displayIncomingMessage(HttpURLConnection con, String body) {
-        GbaLog.i(TAG, "==RECV==>>>\n\n");
-        GbaLog.i(TAG, HTTP_RESPONSE_PREFIX + START_STOP_DELIMITER);
+        GbaLog.d(TAG, "==RECEIVE==>>>\n\n");
+        GbaLog.d(TAG, HTTP_RESPONSE_PREFIX + START_STOP_DELIMITER);
         try {
-            GbaLog.i(TAG, "HTTP/1.1 " + con.getResponseCode() + " " + con.getResponseMessage());
+            GbaLog.d(TAG, "HTTP/1.1 " + con.getResponseCode() + " " + con.getResponseMessage());
         } catch (IOException e) {
-            GbaLog.i(TAG, "Connnection is null");
+            GbaLog.i(TAG, "Connection is null");
             e.printStackTrace();
             return;
         }
@@ -112,7 +106,7 @@ public class HttpLogData {
             GbaLog.d(TAG, name + ": " + value);
             ++pos;
         }
-        GbaLog.i(TAG, "\n");
+        GbaLog.d(TAG, "\n");
 
         if (!TextUtils.isEmpty(body)) {
             GbaLog.d(TAG, "payload : \n" + body + "\n\n");

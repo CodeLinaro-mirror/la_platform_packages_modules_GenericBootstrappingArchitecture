@@ -1,41 +1,57 @@
+/*
+ * Copyright (C) 2021 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 package com.android.gbaservice.bootstrapping.aka;
 
 import java.util.StringTokenizer;
 
 public class Qop {
-    private final static String QOP_AUTH_NAME = "auth";
-
-    private final static String QOP_AUTH_INT_NAME = "auth-int";
-
-    private final static String sQOP_DEFAULT = QOP_AUTH_INT_NAME;
+    private static final String QOP_AUTH_NAME = "auth";
+    private static final String QOP_AUTH_INT_NAME = "auth-int";
+    private static final String QOP_DEFAULT = QOP_AUTH_INT_NAME;
 
     private enum QopValues {
-        QOP_UNSPECIFIED(""), QOP_AUTH(QOP_AUTH_NAME), QOP_AUTH_INT(QOP_AUTH_INT_NAME),
+        QOP_UNSPECIFIED(""),
+        QOP_AUTH(QOP_AUTH_NAME),
+        QOP_AUTH_INT(QOP_AUTH_INT_NAME),
         QOP_UNKNOWN_NOT_EMPTY("");
 
-        private String name;
+        private final String mName;
 
-        private QopValues(String name) {
-            this.name = name;
+        QopValues(String name) {
+            this.mName = name;
         }
 
         public String getName() {
-            return name;
+            return mName;
         }
     }
 
-    private QopValues value;
+    private final QopValues mValue;
 
     private Qop(QopValues value) {
         super();
-        this.value = value;
+        this.mValue = value;
     }
 
     /**
      * @return true if it is auth
      */
     public boolean isAuth() {
-        boolean res = value == QopValues.QOP_AUTH;
+        boolean res = mValue == QopValues.QOP_AUTH;
         return res;
     }
 
@@ -43,7 +59,7 @@ public class Qop {
      * @return true if it is auth-int
      */
     public boolean isAuthInt() {
-        boolean res = value == QopValues.QOP_AUTH_INT;
+        boolean res = mValue == QopValues.QOP_AUTH_INT;
         return res;
     }
 
@@ -51,7 +67,7 @@ public class Qop {
      * @return true if it wasn't specified
      */
     public boolean isUnspecified() {
-        boolean res = value == QopValues.QOP_UNSPECIFIED;
+        boolean res = mValue == QopValues.QOP_UNSPECIFIED;
         return res;
     }
 
@@ -59,14 +75,14 @@ public class Qop {
      * @return name
      */
     public String getName() {
-        String res = value.getName();
+        String res = mValue.getName();
         return res;
     }
 
     /**
      * It parses qop from string
      *
-     * @param qopFromResponse - original string
+     * @param qopFromResponse original string
      * @return object representation
      */
     public static Qop parseServerQop(final String qopFromResponse) {
@@ -84,7 +100,7 @@ public class Qop {
             StringTokenizer tk = new StringTokenizer(qopFromResponse, ",");
             while (tk.hasMoreTokens()) {
                 final String token = tk.nextToken().trim();
-                if (token.equalsIgnoreCase(sQOP_DEFAULT)) {
+                if (token.equalsIgnoreCase(QOP_DEFAULT)) {
                     qopRes = new Qop(QopValues.QOP_AUTH_INT);
                     break;
                 }
@@ -98,6 +114,6 @@ public class Qop {
 
     @Override
     public String toString() {
-        return "Qop [value=" + value + "]";
+        return "Qop [value=" + mValue + "]";
     }
 }

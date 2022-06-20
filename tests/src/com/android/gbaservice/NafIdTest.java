@@ -25,7 +25,7 @@ import org.junit.Test;
 
 public class NafIdTest {
     String mNafFqdn = "xcap.ims.mnc861.mcc405.pub.3gppnetwork.org";
-    byte[] mSecurityProtocol = new byte[] {1, 0, 0, 0, 2};
+    byte[] mSecurityProtocol = new byte[]{1, 0, 0, 0, 2};
     UaSecurityProtocolId mUaSecurityProtocolId =
             UaSecurityProtocolId.createFrom5LastOctets(mSecurityProtocol);
 
@@ -33,8 +33,8 @@ public class NafIdTest {
     public void testNafIdWithParams() {
         NafId nafId = new NafId(mNafFqdn, mSecurityProtocol);
         assertEquals(mNafFqdn, nafId.getNafFqdn());
-        assertEquals("786361702e696d732e6d6e633836312e6d63633430352e7075622e336770706e6574776f726b2e6f72670100000002",
-                FastHex.toStrLo(nafId.getNafIdBin()));
+        assertEquals("786361702e696d732e6d6e633836312e6d63633430352e7075622e336770706e65747"
+                + "76f726b2e6f72670100000002", FastHex.toStrLo(nafId.getNafIdBin()));
         assertEquals(mUaSecurityProtocolId, nafId.getUaSecurityProtocolId());
     }
 
@@ -42,37 +42,29 @@ public class NafIdTest {
     public void testNafIdWithNafFqdnAsNull() {
         assertThrows(
                 IllegalArgumentException.class,
-                () -> {
-                    new NafId(null, mSecurityProtocol);
-                });
+                () -> new NafId(null, mSecurityProtocol));
     }
 
     @Test
     public void testNafIdWithSecurityProtocolAsNull() {
         assertThrows(
                 IllegalArgumentException.class,
-                () -> {
-                    new NafId(mNafFqdn, null);
-                });
+                () -> new NafId(mNafFqdn, null));
     }
 
     @Test
     public void testNafIdWithInvalidSecurityProtocol() {
-        byte[] invalidProtocol = new byte[] {1, 0, 0, 0};
+        byte[] invalidProtocol = new byte[]{1, 0, 0, 0};
         assertThrows(
                 IllegalArgumentException.class,
-                () -> {
-                    new NafId(mNafFqdn, invalidProtocol);
-                });
+                () -> new NafId(mNafFqdn, invalidProtocol));
     }
 
     @Test
     public void testNafIdThrowsExceptionForInvalidNafIdBin() {
-        byte[] invalidLength = new byte[] {1, 0, 0, 0};
+        byte[] invalidLength = new byte[]{1, 0, 0, 0};
         assertThrows(
                 IllegalArgumentException.class,
-                () -> {
-                    new NafId(invalidLength);
-                });
+                () -> new NafId(invalidLength));
     }
 }

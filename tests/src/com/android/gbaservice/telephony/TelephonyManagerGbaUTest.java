@@ -68,31 +68,6 @@ public class TelephonyManagerGbaUTest {
     }
 
     @Test
-    public void testCalculateGbaBootstrappingResponseIccAuthFail() {
-        String invalidIccAuthResponse = "3Ao4VvWCKpAa0MN1";
-        when(mTelephonyManager.getIccAuthentication(anyInt(), anyInt(), anyString()))
-                .thenReturn(invalidIccAuthResponse);
-        IAutsAndResProvider gbaBootstrappingResponse =
-                mTelephonyManagerGbaU.calculateGbaBootstrappingResponse(mRand, mAutn);
-        assertNotNull(gbaBootstrappingResponse);
-        assertEquals("3856f5822a901ad0c375", FastHex.toStrLo(gbaBootstrappingResponse.getAuts()));
-        assertNull(gbaBootstrappingResponse.getRes());
-    }
-
-    @Test
-    public void testCalculateGbaBootstrappingResponseNull() {
-        byte[] dummyAuts = new byte[] {101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112};
-        when(mTelephonyManager.getIccAuthentication(anyInt(), anyInt(), anyString()))
-                .thenReturn(null);
-        IAutsAndResProvider gbaBootstrappingResponse =
-                mTelephonyManagerGbaU.calculateGbaBootstrappingResponse(mRand, mAutn);
-        assertNotNull(gbaBootstrappingResponse);
-        assertEquals(
-                FastHex.toStrLo(dummyAuts), FastHex.toStrLo(gbaBootstrappingResponse.getAuts()));
-        assertNull(gbaBootstrappingResponse.getRes());
-    }
-
-    @Test
     public void testCalculateNafExternalKeyIccAuthSuccess() {
         when(mTelephonyManager.getIccAuthentication(anyInt(), anyInt(), anyString()))
                 .thenReturn("2wo4VvWCKpAa0MN1");

@@ -17,6 +17,7 @@
 package com.android.gbaservice.settings;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
@@ -34,15 +35,14 @@ import org.mockito.MockitoAnnotations;
 public class SettingsDefaultValueProviderTest {
     private SettingsDefaultValueProvider mSettingsDefaultValueProvider;
     String mDefaultUri = "/";
-    String mDefaultMsisdn = "0";
-    String mDefaultSchema = "http";
-    int mDefaultPort = 80;
     String mDefaultUaMe = "Bootstrapping_Client;3gpp-gba";
     String mDefaultUaU = "GBA-service; 0.1; 3gpp-gba-uicc";
     String mDefaultImpi = "001010123456789@ims.mnc001.mcc001.3gppnetwork.org";
 
-    @Mock private Context mContext;
-    @Mock private TelephonyManager mTelephonyManager;
+    @Mock
+    private Context mContext;
+    @Mock
+    private TelephonyManager mTelephonyManager;
 
     @Before
     public void setUp() {
@@ -94,6 +94,6 @@ public class SettingsDefaultValueProviderTest {
         String bsfFullDnsName =
                 mSettingsDefaultValueProvider.generateBsfFullDnsName(
                         mContext, TelephonyManager.APPTYPE_USIM, 1);
-        assertEquals(null, bsfFullDnsName);
+        assertNull(bsfFullDnsName);
     }
 }

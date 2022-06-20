@@ -1,68 +1,58 @@
+/*
+ * Copyright (C) 2021 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 package com.android.gbaservice.settings;
 
 import android.content.Context;
 import android.telephony.TelephonyManager;
 import android.text.TextUtils;
 
-import com.android.gbaservice.util.LogTag;
 import com.android.gbaservice.util.GbaLog;
+import com.android.gbaservice.util.LogTag;
 
 import java.util.Locale;
+import java.util.Objects;
 
 class SettingsDefaultValueProvider {
-
     String mGbaType = null;
     private static final String TAG = LogTag.getTag(SettingsDefaultValueProvider.class);
+    public static final String DEFAULT_UA_GBA_ME = "Bootstrapping_Client;3gpp-gba";
+    public static final String DEFAULT_UA_GBA_U = "GBA-service; 0.1; 3gpp-gba-uicc";
 
     SettingsDefaultValueProvider(String strGbaType) {
         mGbaType = strGbaType;
     }
-    interface IsettingsCommonConstants {
+
+    interface IsettingCommonConstants {
         String DEFAULT_REQUEST_URI = "/";
-        String DEFAULT_MSISDN = "0";
-        String DEFAULT_SCHEMA = "http";
-        String DEFAULT_UAVERSION = "Release 1";
-        int DEFAULT_PORT = 80;
 
-    }
-    class GbaMeDefaultValueProvider implements IsettingsCommonConstants {
-        public static final String DEFAULT_UANAME = "Bootstrapping_Client;3gpp-gba";
-    }
-
-    class GbaUDefaultValueProvider implements IsettingsCommonConstants {
-        public static final String DEFAULT_UANAME = "GBA-service; 0.1; 3gpp-gba-uicc";
     }
 
     public String getDefaultReqUri() {
         GbaLog.d(TAG, "requestUri is null or empty so using default uri : " +
-                IsettingsCommonConstants.DEFAULT_REQUEST_URI);
-        return  IsettingsCommonConstants.DEFAULT_REQUEST_URI;
-    }
-
-    public String getDefaultMsisdn() {
-        GbaLog.d(TAG, "Msisdn is null or empty so using default : " +
-                IsettingsCommonConstants.DEFAULT_MSISDN);
-        return  IsettingsCommonConstants.DEFAULT_MSISDN;
-    }
-
-    public String getDefaultSchema() {
-        GbaLog.d(TAG, "schema is null or empty so using default schema : " +
-                IsettingsCommonConstants.DEFAULT_SCHEMA);
-        return IsettingsCommonConstants.DEFAULT_SCHEMA;
-    }
-
-    public int getDefaultPort() {
-        GbaLog.d(TAG, "port is null or empty so using default port : " +
-                IsettingsCommonConstants.DEFAULT_PORT);
-        return IsettingsCommonConstants.DEFAULT_PORT;
+                IsettingCommonConstants.DEFAULT_REQUEST_URI);
+        return IsettingCommonConstants.DEFAULT_REQUEST_URI;
     }
 
     public String getDefaultUserAgentName() {
         String strUserAgent = null;
         if (mGbaType.equals("gba-me")) {
-            strUserAgent =  GbaMeDefaultValueProvider.DEFAULT_UANAME;
+            strUserAgent = DEFAULT_UA_GBA_ME;
         } else {
-            strUserAgent =  GbaUDefaultValueProvider.DEFAULT_UANAME;
+            strUserAgent = DEFAULT_UA_GBA_U;
         }
 
         GbaLog.d(TAG, "user agent  is null or empty so using default agent" + strUserAgent);
@@ -74,14 +64,16 @@ class SettingsDefaultValueProvider {
         String urlAddr = null;
         String uriString = "bsf.";
 
-        TelephonyManager tm = (TelephonyManager)
-                context.getSystemService(TelephonyManager.class).createForSubscriptionId(subId);
+        TelephonyManager tm =
+                Objects.requireNonNull(
+                        context.getSystemService(TelephonyManager.class)).createForSubscriptionId(
+                        subId);
         String impi = tm.getIsimImpi();
 
-        // Set XCAP ROOT URI based on 3GPP TS 23.003
+        // Set GBA ROOT URI based on 3GPP TS 23.003
         // For ISIM case
         if (appType == TelephonyManager.APPTYPE_ISIM && !TextUtils.isEmpty(impi)) {
-            String substringImpi = impi.substring(impi.lastIndexOf("@") + 1, impi.length());
+            String substringImpi = impi.substring(impi.lastIndexOf("@") + 1);
             GbaLog.d(TAG, "substring of IMPI : " + substringImpi);
             if (substringImpi.contains("3gppnetwork.org")) {
                 urlAddr = uriString
@@ -114,7 +106,7 @@ class SettingsDefaultValueProvider {
                 return null;
             }
         }
-        GbaLog.d(TAG, "urlAddr : " + urlAddr);
+        GbaLog.d(TAG, "urlAddress : " + urlAddr);
         return urlAddr;
     }
 }

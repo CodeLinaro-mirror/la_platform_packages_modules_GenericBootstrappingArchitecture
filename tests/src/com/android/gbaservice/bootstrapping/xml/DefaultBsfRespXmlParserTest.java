@@ -27,10 +27,9 @@ public class DefaultBsfRespXmlParserTest {
 
     @Test
     public void testParseXml() {
-        String validXml =
-                "<?xml version=\"1.0\" encoding=\"UTF-8\"?><BootstrappingInfo "
-                    + "xmlns=\"uri:3gpp-gba\"><btid>OFb1giqQGtDDdYwTtNbnGA==@bsf.nokia"
-                    + ".com</btid><lifetime>2022-01-28T04:23:14Z</lifetime></BootstrappingInfo>";
+        String validXml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?><BootstrappingInfo "
+                + "xmlns=\"uri:3gpp-gba\"><btid>OFb1giqQGtDDdYwTtNbnGA==@bsf.nokia"
+                + ".com</btid><lifetime>2022-01-28T04:23:14Z</lifetime></BootstrappingInfo>";
         String validBtid = "OFb1giqQGtDDdYwTtNbnGA==@bsf.nokia.com";
         String validLifeTime = "2022-01-28T04:23:14Z";
         BsfRespXmlParserResult response = mDefaultBsfRespXmlParser.parseXml(validXml);
@@ -40,9 +39,8 @@ public class DefaultBsfRespXmlParserTest {
 
     @Test
     public void testParseXmlWithoutBtidNode() {
-        String invalidXml =
-                "<?xml version=\"1.0\" encoding=\"UTF-8\"?><BootstrappingInfo "
-                        + "xmlns=\"uri:3gpp-gba\"></BootstrappingInfo>";
+        String invalidXml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?><BootstrappingInfo "
+                + "xmlns=\"uri:3gpp-gba\"></BootstrappingInfo>";
         BsfRespXmlParserResult response = mDefaultBsfRespXmlParser.parseXml(invalidXml);
         assertNull(response.getBtid());
         assertNull(response.getKeylifetime());

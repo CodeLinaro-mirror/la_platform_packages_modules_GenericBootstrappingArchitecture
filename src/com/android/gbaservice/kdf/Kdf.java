@@ -1,19 +1,32 @@
+/*
+ * Copyright (C) 2021 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 package com.android.gbaservice.kdf;
 
 import com.android.gbaservice.BsfId;
 import com.android.gbaservice.NafId;
 import com.android.gbaservice.util.FastHex;
-import com.android.gbaservice.util.LogTag;
 import com.android.gbaservice.util.GbaLog;
+import com.android.gbaservice.util.LogTag;
 
 import java.util.Arrays;
 
 public class Kdf {
-    private final static String TAG = LogTag.getTag(Kdf.class);
-
-    public final static String sSTR_GBA_ME = "gba-me";
-
-    public final static String sSTR_GBA_U = "gba-u";
+    private static final String TAG = LogTag.getTag(Kdf.class);
+    public static final String STR_GBA_ME = "gba-me";
 
     public byte[] calculateKsNaf(final byte[] ck, final byte[] ik, final byte[] rand,
             final String impi, final NafId nafId) {
@@ -26,8 +39,6 @@ public class Kdf {
                 ", ikHex=" + FastHex.toStrLo(ik));
         GbaLog.d(TAG, "calculateKsNaf# rand=" + Arrays.toString(rand) +
                 ", randHex=" + FastHex.toStrLo(rand));
-        GbaLog.d(TAG, "calculateKsNaf#   impi=" + impi);
-        GbaLog.d(TAG, "calculateKsNaf#   nafId=" + nafId);
 
         final byte[] nafIdBin = nafId.getNafIdBin();
 
@@ -35,7 +46,7 @@ public class Kdf {
 
         final KdfParamFc kdfParamFc = KdfParamFc.getDefaultFc();
 
-        final KdfParamPair pair0 = KdfParamPair.create(sSTR_GBA_ME);
+        final KdfParamPair pair0 = KdfParamPair.create(STR_GBA_ME);
         final KdfParamPair pair1 = KdfParamPair.create(rand);
         final KdfParamPair pair2 = KdfParamPair.create(impi);
         final KdfParamPair pair3 = KdfParamPair.create(nafIdBin);
@@ -55,23 +66,19 @@ public class Kdf {
 
     public byte[] calculateTmpi(final byte[] ck, final byte[] ik, final byte[] rand,
             final String impi, final BsfId bsfId) {
-        GbaLog.i(TAG, "calculateTmpi#started");
-
         final byte[] bsfIdBin = bsfId.getBsfIdBin();
 
         final KdfCalculator kdfCalculator = new KdfCalculator();
 
         final KdfParamFc kdfParamFc = KdfParamFc.getDefaultFc();
 
-        final KdfParamPair pair0 = KdfParamPair.create(sSTR_GBA_ME);
+        final KdfParamPair pair0 = KdfParamPair.create(STR_GBA_ME);
         final KdfParamPair pair1 = KdfParamPair.create(rand);
         final KdfParamPair pair2 = KdfParamPair.create(impi);
         final KdfParamPair pair3 = KdfParamPair.create(bsfIdBin);
 
         final byte[] res = kdfCalculator.calculateKdf(ck, ik, kdfParamFc, pair0, pair1, pair2,
                 pair3);
-
-        GbaLog.i(TAG, "calculateTmpi#finished");
         return res;
     }
 }

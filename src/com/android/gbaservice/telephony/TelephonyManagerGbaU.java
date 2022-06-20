@@ -1,20 +1,34 @@
+/*
+ * Copyright (C) 2021 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 package com.android.gbaservice.telephony;
 
 import android.content.Context;
 import android.os.Bundle;
 import android.telephony.TelephonyManager;
 
-import com.android.gbaservice.bootstrapping.wrappers.Auts;
 import com.android.gbaservice.util.GbaLog;
 import com.android.gbaservice.util.LogTag;
 
+import java.util.Arrays;
 import java.util.Base64;
 
 public class TelephonyManagerGbaU extends TelephonyManagerGba {
     private static final String TAG = LogTag.getTag(TelephonyManagerGbaU.class);
-
     public static final String KEY_GBA_AUTS = "auts";
-
     public static final String KEY_GBA_RES = "res";
 
     public TelephonyManagerGbaU(final Context context, int subId) {
@@ -60,7 +74,7 @@ public class TelephonyManagerGbaU extends TelephonyManagerGba {
     }
 
     public IAutsAndResProvider calculateGbaBootstrappingResponse(final byte[] rand,
-        final byte[] autn) {
+            final byte[] autn) {
         GbaLog.i(TAG, "GbaBootstrap - starts");
 
         Bundle response = getGbaBootstrappingResponse(rand, autn);
@@ -72,16 +86,6 @@ public class TelephonyManagerGbaU extends TelephonyManagerGba {
             gbaBootstrappingResponse = new GbaBootstrappingRespImpl(auts, res);
         } else {
             GbaLog.i(TAG, "Response is null");
-            final byte[] DUMMY_AUTS = new byte[] {
-                    101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112
-            };
-            final byte[] DUMMY_RES = null;
-
-            final Auts dummyAuts = new Auts(DUMMY_AUTS);
-
-            final byte[] auts = dummyAuts.getAutsBin();
-
-            gbaBootstrappingResponse = new GbaBootstrappingRespImpl(auts, DUMMY_RES);
         }
 
         GbaLog.i(TAG, "GbaBootstrap - ends");
@@ -90,14 +94,8 @@ public class TelephonyManagerGbaU extends TelephonyManagerGba {
     }
 
     public byte[] calculateNafExternalKey(final byte[] nafId) {
-        GbaLog.i(TAG, "nafId " + nafId.toString());
+        GbaLog.i(TAG, "nafId " + Arrays.toString(nafId));
         final byte[] keyKsNaf = getNafExternalKey(nafId);
-
-        if(keyKsNaf != null) {
-            for(byte b : keyKsNaf) {
-                GbaLog.d(TAG, "ksNaf=" + b);
-            }
-        }
         return keyKsNaf;
     }
 
@@ -114,8 +112,8 @@ public class TelephonyManagerGbaU extends TelephonyManagerGba {
             return null;
         }
 
-       byte[] gbaBootStrapResponse =
-               android.util.Base64.decode(tmpResponse, android.util.Base64.DEFAULT);
+        byte[] gbaBootStrapResponse =
+                android.util.Base64.decode(tmpResponse, android.util.Base64.DEFAULT);
         if (gbaBootStrapResponse == null) {
             GbaLog.e(TAG, "Base64 decode failed");
             return null;
@@ -127,13 +125,8 @@ public class TelephonyManagerGbaU extends TelephonyManagerGba {
             int index = 1;
             int resLen = gbaBootStrapResponse[index];
             byte[] res = subBytes(gbaBootStrapResponse, index + 1, resLen);
-           response.putByteArray(KEY_GBA_RES, res);
+            response.putByteArray(KEY_GBA_RES, res);
 
-        } else if (gbaBootStrapResponse[0] == AKA_RESPONSE_SYNC_FAIL) {
-            GbaLog.d(TAG, "calculateAkaResponse # Synchronization required");
-            int tmpLen = gbaBootStrapResponse[1];
-            byte[] auts = subBytes(gbaBootStrapResponse, 2, tmpLen);
-            response.putByteArray(KEY_GBA_AUTS, auts);
         } else {
             GbaLog.e(TAG, "calculateAkaResponse # failed");
         }
@@ -168,7 +161,7 @@ public class TelephonyManagerGbaU extends TelephonyManagerGba {
         } else {
             GbaLog.d(TAG, "getNafExternalKey # failed");
         }
-        GbaLog.d(TAG, "getNafExternalKey KsNafExternal : " + nafKeyExternal);
+        GbaLog.d(TAG, "getNafExternalKey KsNafExternal : " + Arrays.toString(nafKeyExternal));
 
         return nafKeyExternal;
     }

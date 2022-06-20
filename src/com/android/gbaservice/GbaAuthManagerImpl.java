@@ -1,8 +1,23 @@
+/*
+ * Copyright (C) 2021 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 package com.android.gbaservice;
 
 import android.content.Context;
 import android.net.Uri;
-import android.telephony.SubscriptionManager;
 import android.telephony.TelephonyManager;
 import android.util.Log;
 
@@ -10,6 +25,7 @@ import com.android.gbaservice.settings.BsfInputSettingsParser;
 import com.android.gbaservice.settings.SettingsProviderImpl;
 import com.android.gbaservice.telephony.TelephonyManagerGbaMe;
 import com.android.gbaservice.telephony.TelephonyManagerGbaU;
+import com.android.gbaservice.util.GbaLog;
 import com.android.gbaservice.util.LogTag;
 
 import java.util.Arrays;
@@ -22,11 +38,11 @@ public class GbaAuthManagerImpl {
         this.androidContext = androidContext;
     }
 
-    private IGbaParams performGbaUAuthentication(String nafFqdn, byte[] nafSecurProtocolId,
+    private IGbaParams performGbaUAuthentication(String nafFqdn, byte[] nafSecureProtocolId,
             int subId, int appType) {
         IGbaParams paramsImpl = null;
 
-        Log.d(TAG, "performGbaUAuthentication() method started");
+        GbaLog.d(TAG, "performGbaUAuthentication() --- started");
         final TelephonyManagerGbaU telephonySupportGbaU =
                 new TelephonyManagerGbaU(androidContext, subId);
 
@@ -35,33 +51,31 @@ public class GbaAuthManagerImpl {
                 parsBsfObj.parseAndFillGbaParams(androidContext, subId, appType);
 
         settingsProvider.setContext(this.androidContext);
-        Log.d(TAG, "performGbaUAuthentication: nafFqdn ="+nafFqdn);
 
         try {
             GbaNetworkTask gbaNetworkTaskU
                     = new GbaNetworkTask(telephonySupportGbaU, nafFqdn, settingsProvider,
-                    nafSecurProtocolId);
+                    nafSecureProtocolId);
 
-            gbaNetworkTaskU.performGba(GBAMode.getValGbaU());
+            gbaNetworkTaskU.performGba(GbaMode.getValGbaU());
             final GbaResult gbaResult = gbaNetworkTaskU.getGbaResult();
             if (gbaResult != null) {
                 paramsImpl = new GbaParamsImpl(gbaResult);
             }
-        }
-        catch (Throwable t) {
-            Log.e(TAG, "gbaBootstrap.perform() exception occurred.");
+        } catch (Throwable t) {
+            GbaLog.e(TAG, "gbaBootstrap.perform() exception occurred.");
             throw new AssertionError(t);
         }
 
-        Log.i(TAG, "performGbaUAuthentication()#finished");
+        GbaLog.i(TAG, "performGbaUAuthentication() --- finished");
         return paramsImpl;
     }
 
-    private IGbaParams performGbaMeAuthentication(String nafFqdn, byte[] nafSecurProtocolId,
+    private IGbaParams performGbaMeAuthentication(String nafFqdn, byte[] nafSecureProtocolId,
             int subId, int appType) {
         IGbaParams paramsImpl = null;
 
-        Log.i(TAG, "performGbaMeAuthentication()in workspace GBA");
+        GbaLog.i(TAG, "performGbaMeAuthentication() --- started");
         final TelephonyManagerGbaMe telephonyManagerGbaMe =
                 new TelephonyManagerGbaMe(androidContext, subId);
 
@@ -73,27 +87,25 @@ public class GbaAuthManagerImpl {
         try {
             GbaNetworkTask gbaNetworkTaskMe
                     = new GbaNetworkTask(telephonyManagerGbaMe, nafFqdn, settingsProvider,
-                    nafSecurProtocolId );
+                    nafSecureProtocolId);
 
-            gbaNetworkTaskMe.performGba(GBAMode.getValGbaME());
+            gbaNetworkTaskMe.performGba(GbaMode.getValGbaME());
             final GbaResult gbaResult = gbaNetworkTaskMe.getGbaResult();
             if (gbaResult != null) {
                 paramsImpl = new GbaParamsImpl(gbaResult);
             }
-        }
-        catch (Throwable t) {
-            Log.e(TAG, "gbaBootstrap.perform() exception occurred.");
+        } catch (Throwable t) {
+            GbaLog.e(TAG, "gbaBootstrap.perform() exception occurred.");
             throw new AssertionError(t);
         }
 
-        Log.i(TAG, "performGbaMeAuthentication()out");
+        GbaLog.i(TAG, "performGbaMeAuthentication() --- finished");
         return paramsImpl;
     }
 
     public IGbaParams performGbaAuthentication(int subscriptionId, int token, int appType,
             Uri nafUrl, byte[] securityProtocol, boolean forceBootstrapping) {
         IGbaParams gbaParams = null;
-        int slotId = SubscriptionManager.getSlotIndex(subscriptionId);
         GbaDbHelper gbaDbHelper = new GbaDbHelper(androidContext);
         String nafUri = nafUrl.toString();
         String nafFqdn = nafUri.substring(nafUri.indexOf("@") + 1);
@@ -103,10 +115,10 @@ public class GbaAuthManagerImpl {
         if (nafUri.contains("@") && nafUri.indexOf("@") > 0) {
             gbaMode = nafUri.substring(nafUri.indexOf("3"), nafUri.indexOf("@"));
         }
-        Log.d(TAG, "Print SubscriptionId: " + subscriptionId + " strNafId: " + strNafId +
-                " gbaMode: " + gbaMode + " APPTYPE :" + appType);
+        GbaLog.d(TAG, "SubscriptionId: " + subscriptionId + " strNafId: " + strNafId
+                + " gbaMode: " + gbaMode + " AppType :" + appType);
 
-        if (forceBootstrapping == false) {
+        if (!forceBootstrapping) {
             Log.d(TAG, "Fetch data from DB if available");
             gbaParams = gbaDbHelper.getExistingData(subscriptionId, strNafId, gbaMode);
 

@@ -1,7 +1,23 @@
+/*
+ * Copyright (C) 2021 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 package com.android.gbaservice.time;
 
-import com.android.gbaservice.util.LogTag;
 import com.android.gbaservice.util.GbaLog;
+import com.android.gbaservice.util.LogTag;
 
 import java.util.Calendar;
 import java.util.Date;
@@ -10,11 +26,8 @@ import java.util.TimeZone;
 
 public class UtcTime implements IUtcTimeStringRepresentation, Comparable<String> {
     private static final String TAG = LogTag.getTag(UtcTime.class);
-
     public static final String UTC_TIMEZONE_NAME = "UTC";
-
     private final Date date;
-
     private String dateUtc;
 
     /**
@@ -23,13 +36,6 @@ public class UtcTime implements IUtcTimeStringRepresentation, Comparable<String>
     public UtcTime(final Date date) {
         super();
         this.date = date;
-    }
-
-    /**
-     * @return date
-     */
-    public Date getDate() {
-        return date;
     }
 
     public String getUtcString() {
@@ -51,32 +57,15 @@ public class UtcTime implements IUtcTimeStringRepresentation, Comparable<String>
         return dateUtc;
     }
 
-    /**
-     * It adds some zeroes to the left
-     */
-    String fillLeftSideWithZerroes(int value, int estimatedLength) {
-        String res = "";
-        if (estimatedLength > 0) {
-            res = "" + value;
-            int delta = estimatedLength - res.length();
-            if (delta > 0) {
-                for (int i = 0; i < delta; i++) {
-                    res = "0" + res;
-                }
-            }
-        }
-        return res;
-    }
-
     /*
      * It compares UTC times
      * @see java.lang.Comparable#compareTo(java.lang.Object)
      */
     public int compareTo(final String another) {
-        GbaLog.i(TAG, "compareTo()#started");
+        GbaLog.d(TAG, "compareTo()#started");
 
         boolean utcTimeFormat = UtcTimeFormatUtil.isUtcTimeFormat(another);
-        if (utcTimeFormat == false) {
+        if (!utcTimeFormat) {
             throw new IllegalArgumentException("Wrong format of the parameter!");
         }
 
@@ -87,8 +76,8 @@ public class UtcTime implements IUtcTimeStringRepresentation, Comparable<String>
 
         final String upperCaseOfAnother = another.toUpperCase();
 
-       GbaLog.d(TAG, "compareTo()#   utcStringThis=" + utcString + "   another="
-               + upperCaseOfAnother);
+        GbaLog.d(TAG, "compareTo()#   utcStringThis=" + utcString + "   another="
+                + upperCaseOfAnother);
 
         final int res = utcString.compareTo(upperCaseOfAnother);
         GbaLog.d(TAG, "compareTo()#finished   res=" + res);
@@ -126,19 +115,21 @@ public class UtcTime implements IUtcTimeStringRepresentation, Comparable<String>
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj)
+        if (this == obj) {
             return true;
-        if (obj == null)
+        }
+        if (obj == null) {
             return false;
-        if (getClass() != obj.getClass())
+        }
+        if (getClass() != obj.getClass()) {
             return false;
+        }
         UtcTime other = (UtcTime) obj;
         if (date == null) {
-            if (other.date != null)
-                return false;
-        } else if (!date.equals(other.date))
-            return false;
-        return true;
+            return other.date == null;
+        } else {
+            return date.equals(other.date);
+        }
     }
 
     @Override

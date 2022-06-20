@@ -1,9 +1,24 @@
+/*
+ * Copyright (C) 2021 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 package com.android.gbaservice;
 
-import com.android.gbaservice.util.FastHex;
 import com.android.gbaservice.kdf.ByteArrayWriter;
-import com.android.gbaservice.kdf.IKdfParamUtf8Encoder;
-import com.android.gbaservice.kdf.KdfParamUtf8EncoderStandardImpl;
+import com.android.gbaservice.kdf.KdfParamUtf8Encoder;
+import com.android.gbaservice.util.FastHex;
 
 import java.util.Arrays;
 
@@ -14,8 +29,8 @@ public class BsfId {
     private final UaSecurityProtocolId uaSecurityProtocolId;
 
     /**
-     * @param bsfFullDnsName - full DNS name of BSF server
-     * @param uaSecurityProtocolId - Ua security protocol id
+     * @param bsfFullDnsName full DNS name of BSF server
+     * @param uaSecurityProtocolId Ua security protocol id
      */
     public BsfId(final String bsfFullDnsName, final UaSecurityProtocolId uaSecurityProtocolId) {
         if (bsfFullDnsName == null) {
@@ -37,7 +52,7 @@ public class BsfId {
     }
 
     /**
-     * @param bsfIdBin - BSF_ID as a byte array
+     * @param bsfIdBin BSF_ID as a byte array
      */
     public BsfId(final byte[] bsfIdBin) {
         super();
@@ -58,14 +73,14 @@ public class BsfId {
     }
 
     /**
-     * @param bsfFullDnsName - full DNS name of BSF server
-     * @param uaSecurityProtocolId - Ua security protocol id
+     * @param bsfFullDnsName full DNS name of BSF server
+     * @param uaSecurityProtocolId Ua security protocol id
      * @return BSF_ID as a byte array
      */
     private byte[] createBsfIdBin(final String bsfFullDnsName,
             final UaSecurityProtocolId uaSecurityProtocolId) {
 
-        final IKdfParamUtf8Encoder utf8Encoder = new KdfParamUtf8EncoderStandardImpl();
+        final KdfParamUtf8Encoder utf8Encoder = new KdfParamUtf8Encoder();
 
         final byte[] bsfFullDnsNameBytes = utf8Encoder.getUtf8Bytes(bsfFullDnsName);
 
@@ -92,35 +107,6 @@ public class BsfId {
      */
     public String getBsfFullDnsName() {
         return mBsfFullDnsName;
-    }
-
-    /**
-     * @return Ua security protocol id
-     */
-    public UaSecurityProtocolId getUaSecurityProtocolId() {
-        return uaSecurityProtocolId;
-    }
-
-    @Override
-    public int hashCode() {
-        final int prime = 31;
-        int result = 1;
-        result = prime * result + Arrays.hashCode(mBsfIdInByte);
-        return result;
-    }
-
-    @Override
-    public boolean equals(Object obj) {
-        if (this == obj)
-            return true;
-        if (obj == null)
-            return false;
-        if (getClass() != obj.getClass())
-            return false;
-        BsfId other = (BsfId) obj;
-        if (!Arrays.equals(mBsfIdInByte, other.mBsfIdInByte))
-            return false;
-        return true;
     }
 
     @Override

@@ -20,7 +20,6 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.spy;
@@ -45,9 +44,11 @@ public class TelephonyManagerGbaMeTest {
 
     final byte[] mRand = FastHex.toBytes("3856F5822A901AD0C3758C13B4D6E718");
 
-    @Mock private Context mContext;
+    @Mock
+    private Context mContext;
 
-    @Mock private TelephonyManager mTelephonyManager;
+    @Mock
+    private TelephonyManager mTelephonyManager;
 
     @Before
     public void setUp() {
@@ -69,20 +70,6 @@ public class TelephonyManagerGbaMeTest {
         assertEquals("c790ee3956766efbdac86a6e8ac8e6d8", FastHex.toStrLo(akaRespose.getIk()));
         assertNull(akaRespose.getAuts());
         assertFalse(akaRespose.getAutsOnly());
-    }
-
-    @Test
-    public void testCalculateAkaResponseIccAuthFailure() {
-        String akaFailureResponse = "3Ao4VvWCKpAa0MN1";
-        when(mTelephonyManager.getIccAuthentication(anyInt(), anyInt(), anyString()))
-                .thenReturn(akaFailureResponse);
-        AkaResponse akaRespose = mTelephonyManagerGbaMe.calculateAkaResponse(mRand, mAutn);
-        assertNotNull(akaRespose);
-        assertNull(akaRespose.getCk());
-        assertNull(akaRespose.getIk());
-        assertNull(akaRespose.getRes());
-        assertEquals("3856f5822a901ad0c375", FastHex.toStrLo(akaRespose.getAuts()));
-        assertTrue(akaRespose.getAutsOnly());
     }
 
     @Test

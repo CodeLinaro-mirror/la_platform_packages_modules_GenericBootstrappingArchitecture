@@ -19,7 +19,6 @@ package com.android.gbaservice.bootstrapping;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertThrows;
-import static org.junit.Assert.assertTrue;
 
 import com.android.gbaservice.bootstrapping.wrappers.Nonce;
 
@@ -40,7 +39,6 @@ public class DefaultNonceCoderTest {
         String nonceStr = "OFb1giqQGtDDdYwTtNbnGDlcxJtqegAAdk2DQzRrXqA=";
         Nonce nonce = mDefaultNonceCoder.decodeNonceString(nonceStr);
         assertNotNull(nonce);
-        assertTrue(nonce instanceof Nonce);
         assertEquals(
                 "3856F5822A901AD0C3758C13B4D6E718", Nonce.byteArrayToHexString(nonce.getRand()));
         assertEquals(
@@ -54,8 +52,6 @@ public class DefaultNonceCoderTest {
         String invalidStr = "StringToThrowException";
         assertThrows(
                 IllegalStateException.class,
-                () -> {
-                    mDefaultNonceCoder.decodeNonceString(invalidStr);
-                });
+                () -> mDefaultNonceCoder.decodeNonceString(invalidStr));
     }
 }

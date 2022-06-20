@@ -17,8 +17,8 @@
 package com.android.gbaservice.settings;
 
 import android.content.Context;
-import android.telephony.CarrierConfigManager;
 import android.os.PersistableBundle;
+import android.telephony.CarrierConfigManager;
 
 /**
  * This class provides APIs in order to access
@@ -50,8 +50,8 @@ public class CarrierConfigProvider {
      * One of {@link #TCP}, or {@link #TLS}
      */
     public static String bsfTransportType(Context context, int subId) {
-        int transportType =  getKeyValue(context, subId,
-        CarrierConfigManager.Bsf.KEY_BSF_TRANSPORT_TYPE_INT);
+        int transportType = getKeyValue(context, subId,
+                CarrierConfigManager.Bsf.KEY_BSF_TRANSPORT_TYPE_INT);
         if (transportType == CarrierConfigManager.Ims.PREFERRED_TRANSPORT_TCP) {
             return "http";
         } else {

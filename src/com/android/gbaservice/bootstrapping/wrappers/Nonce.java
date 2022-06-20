@@ -1,21 +1,34 @@
+/*
+ * Copyright (C) 2021 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 package com.android.gbaservice.bootstrapping.wrappers;
 
 import java.util.Arrays;
 
 public class Nonce {
     private final byte[] mRAND;
-
     private final byte[] mAUTN;
-
     private final byte[] mSERVER_SPECIFIC_DATA;
-
     private final String mNONCE_STRING_VAL;
 
     /**
-     * @param rand - RAND from nonce
-     * @param autn - AUTN from nonce
-     * @param serverSpecificData - specific data from nonce
-     * @param valueStr - original nonce as string
+     * @param rand RAND from nonce
+     * @param autn AUTN from nonce
+     * @param serverSpecificData specific data from nonce
+     * @param valueStr original nonce as string
      */
     public Nonce(final byte[] rand, final byte[] autn, final byte[] serverSpecificData,
             final String valueStr) {
@@ -93,26 +106,22 @@ public class Nonce {
             return false;
         }
         if (mNONCE_STRING_VAL == null) {
-            if (other.mNONCE_STRING_VAL != null) {
-                return false;
-            }
-        } else if (!mNONCE_STRING_VAL.equals(other.mNONCE_STRING_VAL)) {
-            return false;
+            return other.mNONCE_STRING_VAL == null;
+        } else {
+            return mNONCE_STRING_VAL.equals(other.mNONCE_STRING_VAL);
         }
-        return true;
     }
 
     /**
-     * @param b
-     * @return
+     *
      */
     public static String byteArrayToHexString(byte[] b) {
         if (b == null) {
             return "";
         }
-        StringBuffer sb = new StringBuffer(b.length * 2);
-        for (int i = 0; i < b.length; i++) {
-            int v = b[i] & 0xff;
+        StringBuilder sb = new StringBuilder(b.length * 2);
+        for (byte value : b) {
+            int v = value & 0xff;
             if (v < 16) {
                 sb.append('0');
             }

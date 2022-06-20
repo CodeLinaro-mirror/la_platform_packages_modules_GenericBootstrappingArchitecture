@@ -1,3 +1,19 @@
+/*
+ * Copyright (C) 2021 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 package com.android.gbaservice.bootstrapping.bsfclient;
 
 import com.android.gbaservice.BsfId;
@@ -21,9 +37,7 @@ import java.util.Arrays;
 public class BootstrappingGbaU extends BootstrappingImpl {
     private static final String TAG = LogTag.getTag(BootstrappingGbaU.class);
 
-    private TelephonyManagerGbaU mTelephonyManageGbaU;
-
-    //final GbaHttp httpProvider = new GbaHttp();
+    private final TelephonyManagerGbaU mTelephonyManageGbaU;
 
     public BootstrappingGbaU(TelephonyManagerGba telephonyManagerGba,
             final ISettingsProvider settingsProvider) {
@@ -44,7 +58,7 @@ public class BootstrappingGbaU extends BootstrappingImpl {
                     + mImpi);
         }
 
-        updateSettingsProvBasedonImpi();
+        updateSettingsProvBasedOnImpi();
 
         mAkaDigestCalc = new CAkaDigestCalculator();
 
@@ -65,19 +79,17 @@ public class BootstrappingGbaU extends BootstrappingImpl {
 
     @Override
     protected IAutsAndResProvider calculateAuthAndRes(byte[] rand, byte[] autn) {
-        GbaLog.i(TAG, "calculateAuthAndRes()#started   rand=" + Arrays.toString(rand)
-                + " autn=" + Arrays.toString(autn));
         // IAutsAndResProvider represents GBA bootstrapping response
         final IAutsAndResProvider gbaBootstrappingResponse = mTelephonyManageGbaU
                 .calculateGbaBootstrappingResponse(rand, autn);
-        GbaLog.i(TAG, "calculateAuthAndRes()#finished gbaBootstrappingResponse="
+        GbaLog.d(TAG, "calculateAuthAndRes()#finished gbaBootstrappingResponse="
                 + gbaBootstrappingResponse);
         return gbaBootstrappingResponse;
     }
 
     @Override
     protected void calculateNafKey(NafId nafId, byte[] rand, NafSessKey nafSessionKey) {
-        GbaLog.i(TAG, "calculateNafKey()#started   nafId=" + nafId + " rand="
+        GbaLog.d(TAG, "calculateNafKey()#started   nafId=" + nafId + " rand="
                 + Arrays.toString(rand));
 
         if (nafSessionKey == null) {
@@ -86,10 +98,12 @@ public class BootstrappingGbaU extends BootstrappingImpl {
 
         final byte[] keyKsNaf = mTelephonyManageGbaU.calculateNafExternalKey(nafId.getNafIdBin());
 
-        nafSessionKey.setKey(keyKsNaf);
-        nafSessionKey.setNafKeyName(NafKeyName.KS_EXT_NAF);
+        if (keyKsNaf != null) {
+            nafSessionKey.setKey(keyKsNaf);
+            nafSessionKey.setNafKeyName(NafKeyName.KS_EXT_NAF);
+        }
 
-        GbaLog.i(TAG, "calculateNafKey()#finished   nafSessionKey=" + nafSessionKey);
+        GbaLog.d(TAG, "calculateNafKey()#finished   nafSessionKey=" + nafSessionKey);
     }
 
     @Override
@@ -115,8 +129,6 @@ public class BootstrappingGbaU extends BootstrappingImpl {
 
     @Override
     protected void storeNafKeyParameters(byte[] rand, String btid, String keyLifetime) {
-        GbaLog.i(TAG, "storeNafKeyParameters()#started   rand=" + Arrays.toString(rand)
-                + "   btid=" + btid + "   keyLifetime=" + keyLifetime);
         // TODO: Will be modified after verifying the GBA_U change.
         //mTelephonyManageGbaU.setGbaBootstrappingParameters(rand, btid, keyLifetime);
         GbaLog.i(TAG, "storeNafKeyParameters()#finished");
@@ -124,9 +136,6 @@ public class BootstrappingGbaU extends BootstrappingImpl {
 
     @Override
     protected void recalculateTmpi(byte[] rand, BsfId bsfId) {
-        GbaLog.i(TAG, "recalculateTmpi()#started   rand=" + Arrays.toString(rand)
-                + " bsfId=" + bsfId);
-
         final byte[] bsfIdBin = bsfId.getBsfIdBin();
         /*
          * TMPI and Ks_ext_NAF have the same calculation algorithm. The only
@@ -137,8 +146,6 @@ public class BootstrappingGbaU extends BootstrappingImpl {
         final byte[] kdfTmpiOutput = mTelephonyManageGbaU.calculateNafExternalKey(bsfIdBin);
 
         mTmpiProvider.calculateTmpi(kdfTmpiOutput);
-
-        GbaLog.i(TAG, "recalculateTmpi()#finished");
     }
 
     @Override

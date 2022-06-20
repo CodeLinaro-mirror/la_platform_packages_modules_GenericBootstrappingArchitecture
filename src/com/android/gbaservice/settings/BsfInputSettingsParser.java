@@ -1,26 +1,40 @@
+/*
+ * Copyright (C) 2021 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 package com.android.gbaservice.settings;
 
 import android.content.Context;
 
 public class BsfInputSettingsParser {
-    // GBA type which used for loading default settings provider in case null values
-    private String mGbaType;
-
+    private final String mGbaType;
 
     public BsfInputSettingsParser(String strgbaType) {
         mGbaType = strgbaType;
     }
 
     public SettingsProviderImpl parseAndFillGbaParams(Context context, int subId, int appType) {
-        SettingsDefaultValueProvider nullPsfiller =
+        SettingsDefaultValueProvider nullPsFiller =
                 new SettingsDefaultValueProvider(this.mGbaType);
 
         String bsfFullDnsName = CarrierConfigProvider.getBsfFqdn(context, subId);
         if (bsfFullDnsName == null || bsfFullDnsName.isEmpty()) {
-            bsfFullDnsName = nullPsfiller.generateBsfFullDnsName(context, appType, subId);
+            bsfFullDnsName = nullPsFiller.generateBsfFullDnsName(context, appType, subId);
         }
 
-        String requestUri = nullPsfiller.getDefaultReqUri();
+        String requestUri = nullPsFiller.getDefaultReqUri();
 
         int iPort = CarrierConfigProvider.getBsfPort(context, subId);
 
@@ -28,15 +42,15 @@ public class BsfInputSettingsParser {
 
         String schema = CarrierConfigProvider.bsfTransportType(context, subId);
 
-        String userAgent = nullPsfiller.getDefaultUserAgentName();
+        String userAgent = nullPsFiller.getDefaultUserAgentName();
 
-        /**
-         * Parameters are filled as per Carrier Configuration
-         * Default values are filled if not defined in carrier configuration
-         * RatPolicy is currently set to default value i.e., 0
-         * RatPolicy will be removed as part of refactoring once QNS implements
-         * Host, realm values are set as null. if null, calculated during Bootstrapping
-         * isIsimOn and portNumInHost are hardcoded for now.
+        /*
+          Parameters are filled as per Carrier Configuration
+          Default values are filled if not defined in carrier configuration
+          RatPolicy is currently set to default value i.e., 0
+          RatPolicy will be removed as part of refactoring once QNS implements
+          Host, realm values are set as null. if null, calculated during Bootstrapping
+          isIsimOn and portNumInHost are hardcoded for now.
          */
         SettingsProviderImpl spi = getSettingsProviderImpl(bsfFullDnsName, requestUri, iPort,
                 strPdnType, 0, null, null, schema, userAgent, true, false, appType);
@@ -45,13 +59,13 @@ public class BsfInputSettingsParser {
     }
 
     private SettingsProviderImpl getSettingsProviderImpl(String bsfFullDnsName,
-            String requestUri, int iport, String pdnType, int ratPolicy,
+            String requestUri, int iPort, String pdnType, int ratPolicy,
             String host, String realm, String schema, String userAgent, boolean isIsimOn,
             boolean portNumInHost, int appType) {
         IBsfParams bsfCoreDetails = new BsfParamsImpl();
         bsfCoreDetails.setBsfFullDnsName(bsfFullDnsName);
         bsfCoreDetails.setRequestUri(requestUri);
-        bsfCoreDetails.setPort(iport);
+        bsfCoreDetails.setPort(iPort);
         bsfCoreDetails.setHost(host);
         bsfCoreDetails.setRealm(realm);
         bsfCoreDetails.setSchema(schema);
@@ -62,7 +76,7 @@ public class BsfInputSettingsParser {
         bsfCoreDetails.setIsPortNumInHost(portNumInHost);
         bsfCoreDetails.setAppType(appType);
 
-        IUaParams userAgentDetails = new UaParamsImpl(userAgent,"Release 1");
+        IUaParams userAgentDetails = new UaParamsImpl(userAgent, "Release 1");
 
         SettingsProviderImpl spi = new SettingsProviderImpl(bsfCoreDetails, userAgentDetails);
         return spi;

@@ -1,66 +1,64 @@
+/*
+ * Copyright (C) 2021 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 package com.android.gbaservice.bootstrapping.bsfclient;
 
-import android.content.Context;
+import android.text.TextUtils;
 
 import com.android.gbaservice.BsfId;
 import com.android.gbaservice.GbaResult;
 import com.android.gbaservice.NafId;
 import com.android.gbaservice.NafSessKey;
-
-import com.android.gbaservice.settings.IBsfParams;
-import com.android.gbaservice.settings.ISettingsProvider;
-import com.android.gbaservice.settings.IUaParams;
-import com.android.gbaservice.settings.SettingsProviderImpl;
-
-import com.android.gbaservice.bootstrapping.AuthInfoHeader;
-import com.android.gbaservice.bootstrapping.DefaultNonceCoder;
-import com.android.gbaservice.telephony.IAutsAndResProvider;
-import com.android.gbaservice.bootstrapping.IBootstrappingListener;
 import com.android.gbaservice.bootstrapping.CNonceProvider;
+import com.android.gbaservice.bootstrapping.DefaultNonceCoder;
 import com.android.gbaservice.bootstrapping.INonceCoder;
 import com.android.gbaservice.bootstrapping.TmpiProvider;
 import com.android.gbaservice.bootstrapping.WwwAuthHeader;
 import com.android.gbaservice.bootstrapping.aka.AkaDigestCalculationContext;
 import com.android.gbaservice.bootstrapping.aka.Algorithm;
-import com.android.gbaservice.bootstrapping.aka.CAkaDigestCalculator;
 import com.android.gbaservice.bootstrapping.aka.HttpMethod;
 import com.android.gbaservice.bootstrapping.aka.IAkaDigestCalculator;
 import com.android.gbaservice.bootstrapping.aka.Qop;
 import com.android.gbaservice.bootstrapping.aka.Username;
-
 import com.android.gbaservice.bootstrapping.wrappers.Auts;
 import com.android.gbaservice.bootstrapping.wrappers.CNonce;
 import com.android.gbaservice.bootstrapping.wrappers.GbaType;
 import com.android.gbaservice.bootstrapping.wrappers.Nc;
 import com.android.gbaservice.bootstrapping.wrappers.Nonce;
-
 import com.android.gbaservice.bootstrapping.xml.BsfRespXmlParserResult;
 import com.android.gbaservice.bootstrapping.xml.DefaultBsfRespXmlParser;
 import com.android.gbaservice.bootstrapping.xml.IBsfRespXmlParser;
-
 import com.android.gbaservice.http.GbaHttp;
+import com.android.gbaservice.settings.IBsfParams;
+import com.android.gbaservice.settings.IUaParams;
+import com.android.gbaservice.settings.SettingsProviderImpl;
+import com.android.gbaservice.telephony.IAutsAndResProvider;
 import com.android.gbaservice.telephony.TelephonyManagerGba;
-import com.android.gbaservice.telephony.TelephonyManagerGbaU;
-
 import com.android.gbaservice.util.FastHex;
+import com.android.gbaservice.util.GbaLog;
 import com.android.gbaservice.util.LogTag;
 import com.android.gbaservice.util.data.DataApp2Stack;
 import com.android.gbaservice.util.data.DataStack2App;
-import com.android.gbaservice.util.GbaLog;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
 import java.io.IOException;
-import java.net.URISyntaxException;
 import java.security.NoSuchAlgorithmException;
+import java.util.Arrays;
 
 public abstract class BootstrappingImpl {
     private static final String TAG = LogTag.getTag(BootstrappingImpl.class);
-
-    private List<IBootstrappingListener> listenerList = new ArrayList<IBootstrappingListener>();
-    private BsfResp mlastBsfResponse = null;
-
     protected GbaHttp mGbaHttpProvider;
     protected SettingsProviderImpl mSettingsProvider;
     protected IAkaDigestCalculator mAkaDigestCalc;
@@ -72,25 +70,12 @@ public abstract class BootstrappingImpl {
     protected TmpiProvider mTmpiProvider = new TmpiProvider();
     protected CNonceProvider mCNonceProvider = new CNonceProvider();
 
-    public boolean addBootstrappingListener(IBootstrappingListener bootstrappingListener) {
-        return listenerList.add(bootstrappingListener);
-    }
-
-    public boolean removeBootstrappingListener(IBootstrappingListener bootstrappingListener) {
-        return listenerList.remove(bootstrappingListener);
-    }
-
-    public void shutdown() {
-        listenerList.clear();
-    }
-
     /**
      * bootstrap starts
      */
     public GbaResult bootstrap(final NafId nafId) throws
             IOException,
             NoSuchAlgorithmException,
-            URISyntaxException,
             BootstrappingException {
         GbaLog.d(TAG, "bootstrap()#started nafId=" + nafId);
 
@@ -99,7 +84,7 @@ public abstract class BootstrappingImpl {
         int currentBsfRequestNumber = 0;
         final int BSF_REQUESTS_LIMIT = 5;
         WwwAuthHeader lastWwwAuthenticateHeader = null;
-        mlastBsfResponse = null;
+        BsfResp lastBsfResponse = null;
 
         GbaLog.d(TAG, "Device impi: " + mImpi);
 
@@ -111,13 +96,11 @@ public abstract class BootstrappingImpl {
             GbaLog.d(TAG, "bootstrap()#   currentBsfRequestNumber=" + currentBsfRequestNumber);
 
             if (mImpi != null && mImpi.length() > 0) {
-                GbaLog.i(TAG, "Received impi/username value from SIM");
+                GbaLog.d(TAG, "Received impi/username value from SIM");
                 mUserName = new Username(mImpi);
-            }
-            else if (bsfSettings.getUsername() != null && bsfSettings.getUsername().length() > 0) {
+            } else if (!TextUtils.isEmpty(bsfSettings.getUsername())) {
                 mUserName = new Username(bsfSettings.getUsername());
             } else if (mTmpiProvider.isTmpiAvailable()) {
-                //final Tmpi lastTmpi = tmpiProvider.getLastTmpi();
                 final String lastTmpi = mTmpiProvider.getTmpiValue();
                 mUserName = new Username(lastTmpi);
             } else {
@@ -125,22 +108,22 @@ public abstract class BootstrappingImpl {
             }
 
             if (lastWwwAuthenticateHeader == null) {
-                mlastBsfResponse = sendInitialRequest();
-                GbaLog.d(TAG, " first response from network " + mlastBsfResponse);
-                if (mlastBsfResponse!= null) {
+                lastBsfResponse = sendInitialRequest();
+                GbaLog.d(TAG, " first response from network " + lastBsfResponse);
+                if (lastBsfResponse != null) {
                     GbaLog.d(TAG, " first response from network response code " +
-                            mlastBsfResponse.getStatusCode());
-                }
-                if (mlastBsfResponse != null && mlastBsfResponse.getStatusCode() == 401) {
-                    GbaLog.i(TAG, "Initial Request was successful. Challenge was received.");
-                    lastWwwAuthenticateHeader = mlastBsfResponse.getWwwAuthenticateHeader();
-                } else if (mlastBsfResponse != null && mlastBsfResponse.getStatusCode() == 403) {
-                    GbaLog.i(TAG, "403 received. do not send GET request");
-                    break;
-                } else {
-                    GbaLog.i(TAG, "Initial Request was unsuccessful. "
-                            + "Challenge wasn't received. Retrying...");
-                    continue; /* continue to send request again*/
+                            lastBsfResponse.getStatusCode());
+                    if (lastBsfResponse.getStatusCode() == 401) {
+                        GbaLog.i(TAG, "Initial Request was successful. Challenge was received.");
+                        lastWwwAuthenticateHeader = lastBsfResponse.getWwwAuthenticateHeader();
+                    } else if (lastBsfResponse.getStatusCode() == 403) {
+                        GbaLog.i(TAG, "403 received. do not send GET request");
+                        break;
+                    } else {
+                        GbaLog.i(TAG, "Initial Request was unsuccessful. "
+                                + "Challenge wasn't received. Retrying...");
+                        continue; /* continue to send request again*/
+                    }
                 }
             }
 
@@ -151,8 +134,8 @@ public abstract class BootstrappingImpl {
 
             IAutsAndResProvider provider = calculateAuthAndRes(rand, autn);
 
-            if (mlastBsfResponse != null) {
-                if (mlastBsfResponse.isTmpiSupportedByBsf()) {
+            if (lastBsfResponse != null) {
+                if (lastBsfResponse.isTmpiSupportedByBsf()) {
                     recalculateTmpi(rand, bsfId4Tmpi);
                 }
             }
@@ -160,47 +143,48 @@ public abstract class BootstrappingImpl {
             final BsfRespResult bsfResponseResult
                     = getLastBsfResponse(provider, lastWwwAuthenticateHeader, nonce);
 
-            mlastBsfResponse = (bsfResponseResult != null) ?
-                    bsfResponseResult.getBsfResponse() : null;
+            lastBsfResponse = (bsfResponseResult != null)
+                    ? bsfResponseResult.getBsfResponse() : null;
 
-            if (mlastBsfResponse != null && mlastBsfResponse.getStatusCode() == 200) {
+            if (lastBsfResponse != null) {
+                if (lastBsfResponse.getStatusCode() == 200) {
 
-                GbaLog.i(TAG, "200OK received, Authentication-Info header "
-                        + "validation passes successfully");
+                    GbaLog.i(TAG, "200OK received, Authentication-Info header "
+                            + "validation passed successfully");
 
-                nafSessionKey = parseBsfXmlFromResponse(mlastBsfResponse);
-                if (null != nafSessionKey) {
-                    GbaLog.i(TAG, "XML response was parsed");
+                    nafSessionKey = parseBsfXmlFromResponse(lastBsfResponse);
+                    if (null != nafSessionKey) {
+                        GbaLog.i(TAG, "XML response was parsed");
 
-                    storeNafKeyParameters(rand, nafSessionKey.getBtid(),
-                            nafSessionKey.getKeylifetime());
+                        storeNafKeyParameters(rand, nafSessionKey.getBtid(),
+                                nafSessionKey.getKeyLifeTime());
 
-                    GbaLog.i(TAG, "NAF session key's parameters were stored");
+                        GbaLog.i(TAG, "NAF session key's parameters stored");
 
-                    calculateNafKey(nafId, rand, nafSessionKey);
+                        calculateNafKey(nafId, rand, nafSessionKey);
 
-                    GbaLog.i(TAG, "NAF session key was calculated");
+                        GbaLog.i(TAG, "NAF session key is calculated");
+                    } else {
+                        throw new BootstrappingException(
+                                "NafSessionKey is null (XML parsing error)");
+                    }
+                    GbaLog.i(TAG, "Checking UICC status after updates.");
+                    printUiccStatus();
+                    break;
+
+                } else if (lastBsfResponse.getStatusCode() == 401) {
+
+                    lastWwwAuthenticateHeader = lastBsfResponse.getWwwAuthenticateHeader();
+
+                    GbaLog.i(TAG, "Last Request was unsuccessful. "
+                            + "New challenge was received. Retrying...");
+                } else if (lastBsfResponse.getStatusCode() == 403) {
+                    GbaLog.i(TAG, "403 received. do not send GET request");
+                    break;
                 } else {
-                    throw new BootstrappingException("NafSessionKey is null (XML parsing error)");
+                    lastWwwAuthenticateHeader = null;
                 }
-                GbaLog.i(TAG, "Checking UICC status after updates.");
-                printUiccStatus();
-                break;
-
-            } else if (mlastBsfResponse != null && mlastBsfResponse.getStatusCode() == 401) {
-
-                lastWwwAuthenticateHeader = mlastBsfResponse.getWwwAuthenticateHeader();
-
-                GbaLog.i(TAG, "Last Request was unsuccessful. "
-                        + "New challenge was received. Retrying...");
-            } else if (mlastBsfResponse != null && mlastBsfResponse.getStatusCode() == 403) {
-                GbaLog.i(TAG, "403 received. do not send GET request");
-                break;
-            } else if (mlastBsfResponse != null ) {
-                lastWwwAuthenticateHeader = null;
             }
-
-        // loop to limit the amount of BSF requests
         } while (currentBsfRequestNumber < BSF_REQUESTS_LIMIT);
 
         if (currentBsfRequestNumber == BSF_REQUESTS_LIMIT && nafSessionKey == null) {
@@ -209,14 +193,12 @@ public abstract class BootstrappingImpl {
         }
 
         GbaLog.d(TAG, "bootstrap()#finished nafSessionKey=" + nafSessionKey);
-        return new GbaResult(nafSessionKey, (mlastBsfResponse != null) ?
-                mlastBsfResponse.getStatusCode() : 0);
+        return new GbaResult(nafSessionKey, lastBsfResponse.getStatusCode());
 
     }
 
     /**
-     * @param nafId
-     * @return
+     *
      */
     protected BsfId calculateBsfId4Tmpi(final NafId nafId) {
         IBsfParams bsfSettings = mSettingsProvider.getBsfSettings();
@@ -239,26 +221,14 @@ public abstract class BootstrappingImpl {
 
     /**
      * It obtains the final BSF response
-     *
-     * @param provider
-     * @param lastWwwAuthenticateHeader
-     * @param nonce
-     * @return
-     * @throws NoSuchAlgorithmException
-     * @throws AkaDigestCalculationException
-     * @throws ClientProtocolException
-     * @throws HeaderParserException
-     * @throws IOException
-     * @throws URISyntaxException
      */
-    protected  BsfRespResult getLastBsfResponse(final IAutsAndResProvider provider,
+    protected BsfRespResult getLastBsfResponse(final IAutsAndResProvider provider,
             final WwwAuthHeader lastWwwAuthenticateHeader, final Nonce nonce)
-            throws NoSuchAlgorithmException,  IOException, URISyntaxException {
+            throws NoSuchAlgorithmException, IOException {
         IBsfParams bsfSettings = mSettingsProvider.getBsfSettings();
         final Nc nc = Nc.createNext();
         final CNonce cnonce = mCNonceProvider.create();
-        // IMS changed temp
-        if(lastWwwAuthenticateHeader.getQop() == null) {
+        if (lastWwwAuthenticateHeader.getQop() == null) {
             GbaLog.w(TAG, "getLastBsfResponse WwwAuthHeader.QOP_AUTH_INT");
             lastWwwAuthenticateHeader.setQop(WwwAuthHeader.QOP_AUTH_INT);
         }
@@ -282,7 +252,7 @@ public abstract class BootstrappingImpl {
 
         Auts auts = null;
         final byte[] autsBin = provider.getAuts();
-        GbaLog.d(TAG, "getLastBsfResponse() autsBin=" + autsBin);
+        GbaLog.d(TAG, "getLastBsfResponse() autsBin=" + Arrays.toString(autsBin));
         if (autsBin != null) {
             auts = new Auts(autsBin);
         }
@@ -291,16 +261,13 @@ public abstract class BootstrappingImpl {
                 algorithm, realm, nonce, opaque, auts);
 
         BsfRespResult result = new BsfRespResult(lastBsfResponse,
-        /* response, */opaque, akaDigestCalculationContext, response);
+                opaque, response);
 
         return result;
     }
 
     /**
      * It decodes nonce
-     *
-     * @param wwwAuthenticateHeader
-     * @return
      */
     protected Nonce decodeNonce(WwwAuthHeader wwwAuthenticateHeader) {
         String nonceStr = wwwAuthenticateHeader.getNonce();
@@ -314,10 +281,6 @@ public abstract class BootstrappingImpl {
      * It parses final BSF response
      *
      * @param bsfResponse - BSF server response
-     * @return
-     * @throws Throwable
-     * @throws IOException
-     * @throws BsfResponseXmlParserException
      */
     protected NafSessKey parseBsfXmlFromResponse(BsfResp bsfResponse) {
         IBsfRespXmlParser bsfResponseXmlParser = new DefaultBsfRespXmlParser();
@@ -329,7 +292,7 @@ public abstract class BootstrappingImpl {
         if (parserResult != null) {
             final NafSessKey nafSessionKey = new NafSessKey();
             nafSessionKey.setBtid(parserResult.getBtid());
-            nafSessionKey.setKeylifetime(parserResult.getKeylifetime());
+            nafSessionKey.setKeyLifeTime(parserResult.getKeylifetime());
 
             return nafSessionKey;
         }
@@ -339,55 +302,39 @@ public abstract class BootstrappingImpl {
 
     /**
      * It sends initial BSF request
-     *
-     * @param username
-     * @return
-     * @throws ClientProtocolException
-     * @throws IOException
-     * @throws HeaderParserException
-     * @throws URISyntaxException
      */
-    protected  BsfResp sendInitialRequest() throws  IOException, URISyntaxException {
+    protected BsfResp sendInitialRequest() throws IOException {
         IBsfParams bsfSettings = mSettingsProvider.getBsfSettings();
         IUaParams userAgentSettings = mSettingsProvider.getUserAgentSettings();
 
-        GbaLog.d(TAG, "sendInitialRequest() ----1  username=" + mUserName);
+        GbaLog.d(TAG, "sendInitialRequest() username=" + mUserName);
 
         final BsfReqInitial bsfRequestInitial = new BsfReqInitial(bsfSettings, mUserName,
-                userAgentSettings, mGbaType , mImei);
-
-        GbaLog.i(TAG, "sendInitialRequest() ----2");
+                userAgentSettings, mGbaType, mImei);
 
         DataApp2Stack datasource1 = bsfRequestInitial.build();
-
-        GbaLog.i(TAG, "sendInitialRequest() ----3");
         BsfResp bsfResponse = executeRequest(datasource1);
 
-        GbaLog.i(TAG, "sendInitialRequest()---4#finished");
+        GbaLog.d(TAG, "sendInitialRequest() finished");
         return bsfResponse;
     }
 
     /**
      * It sends final BSF request
      *
-     * @param gbaBootstrappingResponse
-     * @param nc - AKA parameter
-     * @param cnonce - AKA parameter
-     * @param qop - AKA parameter
-     * @param algorithm - AKA parameter
-     * @param nonce - AKA parameter
-     * @param opaque - AKA parameter
-     * @param auts - AKA parameter
+     * @param nc AKA parameter
+     * @param cnonce AKA parameter
+     * @param qop AKA parameter
+     * @param algorithm AKA parameter
+     * @param nonce AKA parameter
+     * @param opaque AKA parameter
+     * @param auts AKA parameter
      * @return response
-     * @throws HeaderParserException
-     * @throws ClientProtocolException
-     * @throws IOException
-     * @throws URISyntaxException
      */
-    protected  BsfResp sendFinalRequest(final String gbaBootstrappingResponse, final Nc nc,
+    protected BsfResp sendFinalRequest(final String gbaBootstrappingResponse, final Nc nc,
             final CNonce cnonce, final Qop qop, final Algorithm algorithm, final String realm,
             final Nonce nonce, final String opaque, final Auts auts)
-            throws  IOException, URISyntaxException {
+            throws IOException {
         GbaLog.d(TAG, "sendFinalRequest()#started   username=" + mUserName + " response="
                 + gbaBootstrappingResponse + "   nc=" + nc + "   cnonce=" + cnonce + "   qop="
                 + qop + "   algorithm=" + algorithm + "   realm=" + realm + "   nonce=" + nonce
@@ -404,20 +351,14 @@ public abstract class BootstrappingImpl {
 
         BsfResp bsfResponse = executeRequest(datasrcfor2);
 
-        GbaLog.i(TAG, "sendFinalRequest()#finished");
+        GbaLog.d(TAG, "sendFinalRequest()#finished");
         return bsfResponse;
     }
 
     /**
      * It sends request
-     *
-     * @param httpUriRequest
-     * @return
-     * @throws ClientProtocolException
-     * @throws IOException
-     * @throws HeaderParserException
      */
-    protected BsfResp executeRequest(DataApp2Stack datasource) throws  IOException {
+    protected BsfResp executeRequest(DataApp2Stack datasource) throws IOException {
         GbaLog.i(TAG, "executeRequest()#started  ");
 
         DataStack2App httpResponse = mGbaHttpProvider.execute(datasource);
@@ -433,9 +374,6 @@ public abstract class BootstrappingImpl {
 
     /**
      * It obtains password
-     *
-     * @param provider
-     * @return
      */
     protected String getPassw(final IAutsAndResProvider provider) {
         GbaLog.i(TAG, "getPassw()#started");
@@ -493,68 +431,61 @@ public abstract class BootstrappingImpl {
             GbaLog.i(TAG, "getPasswFix()#   origPassw==null, no transformations");
         }
 
-        GbaLog.d(TAG, "getPasswFix()#finished   result=" + Arrays.toString(result));
+        GbaLog.d(TAG, "getPasswFix()#finished");
         return result;
     }
 
     public abstract GbaType getGbaType();
 
-    protected void updateSettingsProvBasedonImpi() {
-         GbaLog.i(TAG, "updateIsettingsProvBasedonImpi()");
-         //update user name as impi
-         //SettingsProviderImpl settprovlocal = ((SettingsProviderImpl)settingsProvider);
-         //settprovlocal.setUsername(impi);
-         IBsfParams bsfParams = mSettingsProvider.getBsfSettings();
-         bsfParams.setUserName(mImpi);
+    protected void updateSettingsProvBasedOnImpi() {
+        IBsfParams bsfParams = mSettingsProvider.getBsfSettings();
+        bsfParams.setUserName(mImpi);
 
-         String strFullDnsName = bsfParams.getBsfFullDnsName();
-         if (strFullDnsName == null || strFullDnsName.isEmpty()) {
-              GbaLog.i(TAG, " We have not received FQDN from calle app..." +
-                      "so will try to construct based on MNC and MCC");
-              if (mImpi == null || mImpi.isEmpty()) {
-                  GbaLog.i(TAG, " No impi found from telephony also check " +
-                          "whether SIM card is proper so updating some junk value");
-                  strFullDnsName = "bsf.mnc.mcc.3gppnetwork.org";
-                  bsfParams.setBsfFullDnsName(strFullDnsName);
-              } else {
-                  GbaLog.i(TAG, " we have impi so will generate bsf FQDN ");
-                  //String strMsisdn = null;
-                  String impTokens[] = mImpi.split("@");
-                  //strMsisdn = impTokens[0];
+        String strFullDnsName = bsfParams.getBsfFullDnsName();
+        if (strFullDnsName == null || strFullDnsName.isEmpty()) {
+            GbaLog.i(TAG, " We have not received FQDN from app..."
+                    + "so will try to construct based on MNC and MCC");
+            if (mImpi == null || mImpi.isEmpty()) {
+                GbaLog.i(TAG, " No impi found from telephony also check "
+                        + "whether SIM card is proper so updating some standard value");
+                strFullDnsName = "bsf.mnc.mcc.3gppnetwork.org";
+                bsfParams.setBsfFullDnsName(strFullDnsName);
+            } else {
+                GbaLog.i(TAG, " we have impi so will generate bsf FQDN ");
+                String[] impTokens = mImpi.split("@");
 
-                  if (mIsRJILOperator) {
-                      strFullDnsName = impTokens[1].replace("ims", "bsf.ims");
-                  } else {
-                      strFullDnsName = impTokens[1].replace("ims", "bsf");
-                  }
+                if (mIsRJILOperator) {
+                    strFullDnsName = impTokens[1].replace("ims", "bsf.ims");
+                } else {
+                    strFullDnsName = impTokens[1].replace("ims", "bsf");
+                }
 
-                  GbaLog.i(TAG, " mIsRJILOperator =  " + mIsRJILOperator);
-                  GbaLog.d(TAG, " strFullDnsName--- Initial  =  " + strFullDnsName);
+                GbaLog.d(TAG, " strFullDnsName--- Initial  =  " + strFullDnsName);
 
-                  if(!strFullDnsName.contains("bsf")) {
-                      strFullDnsName = "bsf.".concat(strFullDnsName);
-                  }
+                if (!strFullDnsName.contains("bsf")) {
+                    strFullDnsName = "bsf.".concat(strFullDnsName);
+                }
 
-                  if (strFullDnsName.contains("3gppnetwork.org")) {
-                      strFullDnsName = strFullDnsName.replaceAll(
-                              "3gppnetwork.org", "pub.3gppnetwork.org");
-                  }
+                if (strFullDnsName.contains("3gppnetwork.org")) {
+                    strFullDnsName = strFullDnsName.replaceAll(
+                            "3gppnetwork.org", "pub.3gppnetwork.org");
+                }
 
-                  GbaLog.d(TAG, " strFullDnsName--- final =  " + strFullDnsName);
+                GbaLog.d(TAG, " strFullDnsName--- final =  " + strFullDnsName);
 
-                  bsfParams.setBsfFullDnsName(strFullDnsName);
-              }
-         }
+                bsfParams.setBsfFullDnsName(strFullDnsName);
+            }
+        }
 
-         String strRealm = bsfParams.getRealm();
-         if (strRealm == null || strRealm.isEmpty()) {
-             bsfParams.setRealm(strFullDnsName);
-         }
+        String strRealm = bsfParams.getRealm();
+        if (strRealm == null || strRealm.isEmpty()) {
+            bsfParams.setRealm(strFullDnsName);
+        }
 
-         String strHost = bsfParams.getHost();
+        String strHost = bsfParams.getHost();
 
-         if (strHost == null || strHost.isEmpty()) {
-             bsfParams.setHost(strFullDnsName);
-         }
+        if (strHost == null || strHost.isEmpty()) {
+            bsfParams.setHost(strFullDnsName);
+        }
     }
 }

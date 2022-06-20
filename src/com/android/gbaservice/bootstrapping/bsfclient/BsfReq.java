@@ -1,39 +1,45 @@
-package com.android.gbaservice.bootstrapping.bsfclient;
+/*
+ * Copyright (C) 2021 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
-import com.android.gbaservice.settings.IBsfParams;
-import com.android.gbaservice.settings.IUaParams;
+package com.android.gbaservice.bootstrapping.bsfclient;
 
 import com.android.gbaservice.bootstrapping.aka.Username;
 import com.android.gbaservice.bootstrapping.wrappers.GbaType;
-
-import com.android.gbaservice.util.LogTag;
+import com.android.gbaservice.settings.IBsfParams;
+import com.android.gbaservice.settings.IUaParams;
 import com.android.gbaservice.util.GbaLog;
-
+import com.android.gbaservice.util.LogTag;
 import com.android.gbaservice.util.data.DataApp2Stack;
 
-import java.net.URI;
-import java.net.URISyntaxException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
-import java.util.TimeZone;
 import java.util.Locale;
+import java.util.TimeZone;
 
 abstract class BsfReq {
+    private static final String TAG = LogTag.getTag(BsfReq.class);
     private static final String TMPI_INDICATOR = "3gpp-gba-tmpi";
     private static final String USER_AGENT_HEADER_SEPARATOR = "; ";
     private static final String ACCEPT_HEADER_VALUE = "*/*";
-    //private static final String X_IMEI_HEADER_NAME = "X-CSL-IMEI";
-    //private static final String X_IMEI_HEADER_NAME = "X-TMUS-IMEI";
-    //private static final String HOST_HEADER_NAME = "Host";
-   // private static final String DATE_HEADER_NAME = "Date";
 
-    final protected IBsfParams mBsfParams;
-    final protected Username mUserName;
-    final private IUaParams mUserAgentParams;
-    final private GbaType mGbaType;
-    final private String mImei;
-
-    private static final String TAG = LogTag.getTag(BsfReq.class);
+    protected final IBsfParams mBsfParams;
+    protected final Username mUserName;
+    private final IUaParams mUserAgentParams;
+    private final GbaType mGbaType;
+    private final String mImei;
 
     public BsfReq(final IBsfParams bsfParams,
             final Username username, final IUaParams uaParams,
@@ -46,12 +52,12 @@ abstract class BsfReq {
         this.mImei = imei;
     }
 
-    public  DataApp2Stack build() throws URISyntaxException {
+    public DataApp2Stack build() {
 
         DataApp2Stack datasource = new DataApp2Stack();
 
-        String uri = mBsfParams.getSchema() +"://" + mBsfParams.getBsfFullDnsName() +
-                ":" + mBsfParams.getPort() + mBsfParams.getRequestUri();
+        String uri = mBsfParams.getSchema() + "://" + mBsfParams.getBsfFullDnsName()
+                + ":" + mBsfParams.getPort() + mBsfParams.getRequestUri();
         datasource.setURI(uri);
 
         buildHost(datasource);
@@ -88,16 +94,13 @@ abstract class BsfReq {
         String dateTimeString = sdf.format(new Date());
 
         datasource.setDate(dateTimeString);
-     }
+    }
 
     protected void buildUserAgent(DataApp2Stack datasource) {
 
         String userAgentHeaderNewValue = mUserAgentParams.getUserAgentName()
-                + USER_AGENT_HEADER_SEPARATOR + mUserAgentParams.getUserAgentVersion();
-
-        if (isTmpiIndicatorNeeded()) {
-            userAgentHeaderNewValue += USER_AGENT_HEADER_SEPARATOR + TMPI_INDICATOR;
-        }
+                + USER_AGENT_HEADER_SEPARATOR + mUserAgentParams.getUserAgentVersion()
+                + USER_AGENT_HEADER_SEPARATOR + TMPI_INDICATOR;
 
         datasource.setUserAgent(userAgentHeaderNewValue);
     }
@@ -110,11 +113,4 @@ abstract class BsfReq {
     }
 
     protected abstract void buildCustom(DataApp2Stack datasource);
-
-    protected boolean isTmpiIndicatorNeeded() {
-        // according to 3gpp TS 33.220 4.5.2 and 5.3.2 UE shall always include
-        // 3gpp-gba-tmpi
-        return true;
-        //return false; //TODO use it only for testing purposes
-    }
 }

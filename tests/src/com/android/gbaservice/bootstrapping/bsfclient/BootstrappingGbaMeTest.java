@@ -49,10 +49,14 @@ import org.mockito.MockitoAnnotations;
 
 public class BootstrappingGbaMeTest {
     BootstrappingGbaMe mBootstrappingGbaMe;
-    @Mock TelephonyManagerGbaMe mTelephonyManagerGbaMe;
-    @Mock TelephonyManager mTelephonyManager;
-    @Mock CarrierConfigManager mConfigManager;
-    @Mock Context mContext;
+    @Mock
+    TelephonyManagerGbaMe mTelephonyManagerGbaMe;
+    @Mock
+    TelephonyManager mTelephonyManager;
+    @Mock
+    CarrierConfigManager mConfigManager;
+    @Mock
+    Context mContext;
     final byte[] mAutn = FastHex.toBytes("395CC49B6A7A0000764D8343346B5EA0");
     final byte[] mRand = FastHex.toBytes("3856F5822A901AD0C3758C13B4D6E718");
     SettingsProviderImpl mSettingsProvider;
@@ -80,9 +84,7 @@ public class BootstrappingGbaMeTest {
     public void testBootstrappingMeThrowsExceptionIfTelephonyManagerGbaMeIsNull() {
         assertThrows(
                 IllegalArgumentException.class,
-                () -> {
-                    new BootstrappingGbaMe(mSettingsProvider, null);
-                });
+                () -> new BootstrappingGbaMe(mSettingsProvider, null));
     }
 
     @Test
@@ -120,9 +122,7 @@ public class BootstrappingGbaMeTest {
         NafId nafId = new NafId(mRand);
         assertThrows(
                 IllegalArgumentException.class,
-                () -> {
-                    mBootstrappingGbaMe.calculateNafKey(nafId, mRand, null);
-                });
+                () -> mBootstrappingGbaMe.calculateNafKey(nafId, mRand, null));
     }
 
     @Test
@@ -131,9 +131,7 @@ public class BootstrappingGbaMeTest {
         NafSessKey nafSessionKey = new NafSessKey();
         assertThrows(
                 IllegalStateException.class,
-                () -> {
-                    mBootstrappingGbaMe.calculateNafKey(nafId, mRand, nafSessionKey);
-                });
+                () -> mBootstrappingGbaMe.calculateNafKey(nafId, mRand, nafSessionKey));
     }
 
     @Test

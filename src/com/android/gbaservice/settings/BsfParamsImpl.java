@@ -1,3 +1,19 @@
+/*
+ * Copyright (C) 2021 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 package com.android.gbaservice.settings;
 
 public class BsfParamsImpl implements IBsfParams {
@@ -17,30 +33,12 @@ public class BsfParamsImpl implements IBsfParams {
     public BsfParamsImpl() {
     }
 
-    public BsfParamsImpl(final String requesrtUri, final String host, final String pdnName,
-            final int ratPolicy, final String username, final String realm, final int port,
-            final String bsfFullDnsName, final String schema, final boolean isPortNumInhost,
-            int appType) {
-        super();
-        this.mRequestUri = requesrtUri;
-        this.mHost = host;
-        this.mPdnName = pdnName;
-        this.mRatPolicy = ratPolicy;
-        this.mUserName = username;
-        this.mRealm = realm;
-        this.mPort = port;
-        this.mBsfFullDnsName = bsfFullDnsName;
-        this.mSchema = schema;
-        this.mIsPortNumInHost = isPortNumInhost;
-        this.mAppType = appType;
-    }
-
     public boolean isIsimOn() {
         return mIsIsim;
     }
 
     public void setIsimOn(boolean isIsimOn) {
-        mIsIsim =  isIsimOn;
+        mIsIsim = isIsimOn;
     }
 
     public String getSchema() {
@@ -133,7 +131,7 @@ public class BsfParamsImpl implements IBsfParams {
 
     @Override
     public String toString() {
-        return "BsfSettingsImpl [requesrtUri=" + mRequestUri + ", host=" + mHost + ", username="
+        return "BsfSettingsImpl [requestUri=" + mRequestUri + ", host=" + mHost + ", username="
                 + mUserName + ", realm=" + mRealm + ", port=" + mPort + ", bsfFullDnsName="
                 + mBsfFullDnsName + ", schema=" + mSchema + "]";
     }

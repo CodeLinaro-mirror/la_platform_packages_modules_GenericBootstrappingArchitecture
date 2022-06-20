@@ -1,33 +1,44 @@
+/*
+ * Copyright (C) 2021 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 package com.android.gbaservice.bootstrapping.aka;
 
 public class Algorithm {
-    private final static String sAKA_VERSION = "AKAv";
-
-    private final static String sAKA_SPLITTER = "-";
-
-    private final static String sALGORITHM_NAME_MD5 = "MD5";
-
-    private final static String sALGORITHM_NAME_MD5_SESS = "MD5-sess";
-
-    // private final static String ALGORITHM_AKAv1_MD5_NAME = "AKAv1-MD5";
+    private static final String AKA_VERSION = "AKAv";
+    private static final String AKA_SPLITTER = "-";
+    private static final String ALGORITHM_NAME_MD5 = "MD5";
+    private static final String ALGORITHM_NAME_MD5_SESS = "MD5-sess";
 
     /**
      * It represents possible values.
      */
     private enum AlgorithmValues {
-        ALGORITHM_UNSPECIFIED(""), ALGORITHM_MD5(sALGORITHM_NAME_MD5), ALGORITHM_MD5_SESS(
-                sALGORITHM_NAME_MD5_SESS),
-        // ALGORITHM_AKAv1_MD5(ALGORITHM_AKAv1_MD5_NAME),
+        ALGORITHM_UNSPECIFIED(""),
+        ALGORITHM_MD5(ALGORITHM_NAME_MD5),
+        ALGORITHM_MD5_SESS(ALGORITHM_NAME_MD5_SESS),
         ALGORITHM_UNKNOWN_NOT_EMPTY("");
 
-        private String name;
+        private final String mName;
 
-        private AlgorithmValues(String name) {
-            this.name = name;
+        AlgorithmValues(String name) {
+            this.mName = name;
         }
 
         public String getName() {
-            return name;
+            return mName;
         }
     }
 
@@ -38,9 +49,9 @@ public class Algorithm {
     private final String algorithmFromResponse;
 
     /**
-     * @param akaVersion - AKA protocol version
-     * @param value - algorithm type
-     * @param algorithmFromResponse - original string
+     * @param akaVersion AKA protocol version
+     * @param value algorithm type
+     * @param algorithmFromResponse original string
      */
     private Algorithm(final String akaVersion, final AlgorithmValues value,
             final String algorithmFromResponse) {
@@ -66,11 +77,6 @@ public class Algorithm {
         return res;
     }
 
-    // public boolean isAka() {
-    // boolean res = value == AlgorithmValues.ALGORITHM_AKAv1_MD5;
-    // return res;
-    // }
-
     /**
      * @return true if it wasn't specified
      */
@@ -95,23 +101,16 @@ public class Algorithm {
     }
 
     /**
-     * @return AKA version
-     */
-    public String getAkaVersion() {
-        return akaVersion;
-    }
-
-    /**
      * It parses algorithm value
      *
-     * @param algorithmFromResponse - original string
+     * @param algorithmFromResponse original string
      * @return object representation
      */
     public static Algorithm parseServerAlgorithm(final String algorithmFromResponse) {
         String akaVer = null;
         String algName = null;
-        if (algorithmFromResponse != null && algorithmFromResponse.startsWith(sAKA_VERSION)) {
-            final int indexOfSplitter = algorithmFromResponse.indexOf(sAKA_SPLITTER);
+        if (algorithmFromResponse != null && algorithmFromResponse.startsWith(AKA_VERSION)) {
+            final int indexOfSplitter = algorithmFromResponse.indexOf(AKA_SPLITTER);
             if (indexOfSplitter > 0) {
                 akaVer = algorithmFromResponse.substring(0, indexOfSplitter);
                 algName = algorithmFromResponse.substring(indexOfSplitter + 1);

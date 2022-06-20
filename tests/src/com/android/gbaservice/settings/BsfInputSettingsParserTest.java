@@ -17,13 +17,11 @@
 package com.android.gbaservice.settings;
 
 import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
 
 import android.content.Context;
-import android.os.PersistableBundle;
 import android.telephony.CarrierConfigManager;
 import android.telephony.TelephonyManager;
 
@@ -37,10 +35,12 @@ import org.mockito.MockitoAnnotations;
 public class BsfInputSettingsParserTest {
     private BsfInputSettingsParser mBsfInputSettingsParser;
 
-    @Mock private Context mContext;
-    @Mock private CarrierConfigManager mConfigManager;
-    @Mock private TelephonyManager mTelephonyManager;
-    private PersistableBundle mBundle;
+    @Mock
+    private Context mContext;
+    @Mock
+    private CarrierConfigManager mConfigManager;
+    @Mock
+    private TelephonyManager mTelephonyManager;
 
     @Before
     public void setUp() {
@@ -50,7 +50,6 @@ public class BsfInputSettingsParserTest {
         when(mTelephonyManager.createForSubscriptionId(anyInt())).thenReturn(mTelephonyManager);
         mBsfInputSettingsParser = new BsfInputSettingsParser("gba-me");
         when(mContext.getSystemService(CarrierConfigManager.class)).thenReturn(mConfigManager);
-        mBundle = new PersistableBundle();
         when(mConfigManager.getConfigForSubId(1)).thenReturn(null);
     }
 
@@ -60,6 +59,5 @@ public class BsfInputSettingsParserTest {
                 mBsfInputSettingsParser.parseAndFillGbaParams(
                         mContext, 1, TelephonyManager.APPTYPE_USIM);
         assertNotNull(mSettingsProviderImpl);
-        assertTrue(mSettingsProviderImpl instanceof SettingsProviderImpl);
     }
 }

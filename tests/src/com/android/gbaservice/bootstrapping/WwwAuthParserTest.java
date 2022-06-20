@@ -19,7 +19,6 @@ package com.android.gbaservice.bootstrapping;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -35,13 +34,12 @@ public class WwwAuthParserTest {
 
     @Test
     public void testWwwAuthParser() {
-        String wwwAuthInfo =
-                "Digest realm=\"bsf.ims.mnc861.mcc405.pub.3gppnetwork.org\","
-                    + "nonce=\"OFb1giqQGtDDdYwTtNbnGDlcxJtqegAAdk2DQzRrXqA=\","
-                    + " algorithm=AKAv1-MD5, qop=\"auth-int\", opaque=\"OFb1giqQGtDDdYwTtNbnGA==";
+        String wwwAuthInfo = "Digest realm=\"bsf.ims.mnc861.mcc405.pub.3gppnetwork.org\","
+                + "nonce=\"OFb1giqQGtDDdYwTtNbnGDlcxJtqegAAdk2DQzRrXqA=\","
+                + " algorithm=AKAv1-MD5, qop=\"auth-int\", "
+                + "opaque=\"OFb1giqQGtDDdYwTtNbnGA==";
         WwwAuthHeader wwwAuthParser = mWwwAuthParser.parse(wwwAuthInfo);
         assertNotNull(wwwAuthParser);
-        assertTrue(wwwAuthParser instanceof WwwAuthHeader);
         assertEquals("bsf.ims.mnc861.mcc405.pub.3gppnetwork.org", wwwAuthParser.getRealm());
         assertEquals("OFb1giqQGtDDdYwTtNbnGDlcxJtqegAAdk2DQzRrXqA=", wwwAuthParser.getNonce());
         assertEquals("AKAv1-MD5", wwwAuthParser.getAlgorithm());
@@ -57,30 +55,25 @@ public class WwwAuthParserTest {
 
     @Test
     public void testWwwAuthParserWithUnsupportedQop() {
-        String wwwAuthInfo =
-                "Digest"
-                        + " realm=\"bsf.ims.mnc861.mcc405.pub.3gppnetwork.org\","
-                        + "nonce=\"OFb1giqQGtDDdYwTtNbnGDlcxJtqegAAdk2DQzRrXqA=\","
-                        + " algorithm=AKAv1-MD5, qop=\"\", opaque=\"OFb1giqQGtDDdYwTtNbnGA==";
+        String wwwAuthInfo = "Digest realm=\"bsf.ims.mnc861.mcc405.pub.3gppnetwork.org\","
+                + "nonce=\"OFb1giqQGtDDdYwTtNbnGDlcxJtqegAAdk2DQzRrXqA=\","
+                + " algorithm=AKAv1-MD5, qop=\"\", opaque=\"OFb1giqQGtDDdYwTtNbnGA==";
         WwwAuthHeader wwwAuthParser = mWwwAuthParser.parse(wwwAuthInfo);
         assertNotNull(wwwAuthParser);
-        assertTrue(wwwAuthParser instanceof WwwAuthHeader);
         assertEquals("bsf.ims.mnc861.mcc405.pub.3gppnetwork.org", wwwAuthParser.getRealm());
         assertEquals("OFb1giqQGtDDdYwTtNbnGDlcxJtqegAAdk2DQzRrXqA=", wwwAuthParser.getNonce());
         assertEquals("AKAv1-MD5", wwwAuthParser.getAlgorithm());
-        assertEquals(null, wwwAuthParser.getQop());
+        assertNull(wwwAuthParser.getQop());
         assertEquals("OFb1giqQGtDDdYwTtNbnGA==", wwwAuthParser.getOpaque());
     }
 
     @Test
     public void testWwwAuthParserWithAlgoMd5() {
-        String wwwAuthInfo =
-                "Digest realm=\"bsf.ims.mnc861.mcc405.pub.3gppnetwork.org\","
-                        + "nonce=\"OFb1giqQGtDDdYwTtNbnGDlcxJtqegAAdk2DQzRrXqA=\", algorithm=MD5,"
-                        + " qop=\"auth-int\", opaque=\"OFb1giqQGtDDdYwTtNbnGA==";
+        String wwwAuthInfo = "Digest realm=\"bsf.ims.mnc861.mcc405.pub.3gppnetwork.org\","
+                + "nonce=\"OFb1giqQGtDDdYwTtNbnGDlcxJtqegAAdk2DQzRrXqA=\", algorithm=MD5,"
+                + " qop=\"auth-int\", opaque=\"OFb1giqQGtDDdYwTtNbnGA==";
         WwwAuthHeader wwwAuthParser = mWwwAuthParser.parse(wwwAuthInfo);
         assertNotNull(wwwAuthParser);
-        assertTrue(wwwAuthParser instanceof WwwAuthHeader);
         assertEquals("bsf.ims.mnc861.mcc405.pub.3gppnetwork.org", wwwAuthParser.getRealm());
         assertEquals("OFb1giqQGtDDdYwTtNbnGDlcxJtqegAAdk2DQzRrXqA=", wwwAuthParser.getNonce());
         assertEquals("MD5", wwwAuthParser.getAlgorithm());
@@ -90,14 +83,11 @@ public class WwwAuthParserTest {
 
     @Test
     public void testWwwAuthParserWithAlgoMd5Sess() {
-        String wwwAuthInfo =
-                "Digest"
-                        + " realm=\"bsf.ims.mnc861.mcc405.pub.3gppnetwork.org\","
-                        + "nonce=\"OFb1giqQGtDDdYwTtNbnGDlcxJtqegAAdk2DQzRrXqA=\","
-                        + " algorithm=MD5Sess, qop=\"auth-int\", opaque=\"OFb1giqQGtDDdYwTtNbnGA==";
+        String wwwAuthInfo = "Digest realm=\"bsf.ims.mnc861.mcc405.pub.3gppnetwork.org\","
+                + "nonce=\"OFb1giqQGtDDdYwTtNbnGDlcxJtqegAAdk2DQzRrXqA=\","
+                + " algorithm=MD5Sess, qop=\"auth-int\", opaque=\"OFb1giqQGtDDdYwTtNbnGA==";
         WwwAuthHeader wwwAuthParser = mWwwAuthParser.parse(wwwAuthInfo);
         assertNotNull(wwwAuthParser);
-        assertTrue(wwwAuthParser instanceof WwwAuthHeader);
         assertEquals("bsf.ims.mnc861.mcc405.pub.3gppnetwork.org", wwwAuthParser.getRealm());
         assertEquals("OFb1giqQGtDDdYwTtNbnGDlcxJtqegAAdk2DQzRrXqA=", wwwAuthParser.getNonce());
         assertEquals("MD5Sess", wwwAuthParser.getAlgorithm());

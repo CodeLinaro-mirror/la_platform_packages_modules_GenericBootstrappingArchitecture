@@ -11,20 +11,18 @@ import org.junit.Test;
 public class Md5ResultTest {
     private static final String DUMMY_STRING = "6ed1bfdde22b442ce490003fff3f6ad4";
 
-    private final String invalidString = "Authentication";
-
-    private byte[] digestBytes = FastHex.toBytes(DUMMY_STRING);
+    private final byte[] mDigestBytes = FastHex.toBytes(DUMMY_STRING);
 
     private Md5Result mMd5Result;
 
     @Before
     public void setUp() {
-        mMd5Result = new Md5Result(digestBytes);
+        mMd5Result = new Md5Result(mDigestBytes);
     }
 
     @Test
     public void testGetBytesRepresentation() {
-        assertEquals(digestBytes, mMd5Result.getBytesRepresentation());
+        assertEquals(mDigestBytes, mMd5Result.getBytesRepresentation());
     }
 
     @Test
@@ -34,9 +32,8 @@ public class Md5ResultTest {
 
     @Test
     public void testMd5ResultException() {
+        String invalidString = "Authentication";
         byte[] digestBytesException = FastHex.toBytes(invalidString);
-        assertThrows(IllegalArgumentException.class, () -> {
-                    new Md5Result(digestBytesException);
-                });
+        assertThrows(IllegalArgumentException.class, () -> new Md5Result(digestBytesException));
     }
 }
