@@ -32,7 +32,7 @@ class HttpConnection extends HttpConnInternal {
     private static final String TAG = "GBA";
     protected HttpURLConnection mConnection = null;
     protected URL mConnectionUrl = null;
-    private String mURI;
+    private String mUri;
 
     HttpConnection(String pdnType, int ratPolicy, Context context, int subId) {
         mPdnType = pdnType;
@@ -43,9 +43,8 @@ class HttpConnection extends HttpConnInternal {
 
     protected void getHttpURLConnection() throws IOException {
         try {
-            mConnectionUrl = new URL(mURI);
+            mConnectionUrl = new URL(mUri);
         } catch (MalformedURLException e) {
-            // TODO Auto-generated catch block
             e.printStackTrace();
             return;
         }
@@ -63,7 +62,7 @@ class HttpConnection extends HttpConnInternal {
     }
 
     public DataStack2App createAndSendTransaction(DataApp2Stack appData) throws IOException {
-        mURI = appData.getmURI();
+        mUri = appData.getUri();
 
         getHttpURLConnection();
 
@@ -73,7 +72,6 @@ class HttpConnection extends HttpConnInternal {
         mConnection.setReadTimeout(10000);
         mConnection.setRequestMethod("GET");
         mConnection.setRequestProperty("Connection", "Keep-Alive");
-        //mConnection.setDoInput(true);
         setExtraHeader(mConnection, appData);
         HttpLogData.displayOutgoingMessage(mConnection);
 

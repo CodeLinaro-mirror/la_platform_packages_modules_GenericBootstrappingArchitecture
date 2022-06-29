@@ -34,7 +34,7 @@ public class GbaHttp {
     }
 
     public DataStack2App execute(final DataApp2Stack dataFromApp) throws IOException {
-        GbaLog.d(TAG, "request uri " + dataFromApp.getmURI());
+        GbaLog.d(TAG, "request uri " + dataFromApp.getUri());
         DataStack2App res = mHttpCon.createAndSendTransaction(dataFromApp);
         return res;
     }

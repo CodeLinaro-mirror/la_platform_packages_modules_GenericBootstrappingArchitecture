@@ -36,13 +36,12 @@ import java.util.Arrays;
 
 public class BootstrappingGbaU extends BootstrappingImpl {
     private static final String TAG = LogTag.getTag(BootstrappingGbaU.class);
-
     private final TelephonyManagerGbaU mTelephonyManageGbaU;
 
     public BootstrappingGbaU(TelephonyManagerGba telephonyManagerGba,
             final ISettingsProvider settingsProvider) {
-        GbaLog.i(TAG, "BootstrappingGbaU(...)#started " + " settingsProvider=" + settingsProvider
-                + " telephonyManagerGba=" + telephonyManagerGba);
+        GbaLog.i(TAG, "BootstrappingGbaU() " + " settingsProvider = " + settingsProvider
+                + " telephonyManagerGba = " + telephonyManagerGba);
 
         if (telephonyManagerGba == null) {
             throw new IllegalArgumentException("telephonySupport must be not null.");
@@ -62,8 +61,6 @@ public class BootstrappingGbaU extends BootstrappingImpl {
 
         mAkaDigestCalc = new CAkaDigestCalculator();
 
-        GbaLog.i(TAG, "BootstrappingGbaU()");
-
         mTelephonyManageGbaU = (TelephonyManagerGbaU) telephonyManagerGba;
 
         IBsfParams bsfSettings = mSettingsProvider.getBsfSettings();
@@ -82,14 +79,14 @@ public class BootstrappingGbaU extends BootstrappingImpl {
         // IAutsAndResProvider represents GBA bootstrapping response
         final IAutsAndResProvider gbaBootstrappingResponse = mTelephonyManageGbaU
                 .calculateGbaBootstrappingResponse(rand, autn);
-        GbaLog.d(TAG, "calculateAuthAndRes()#finished gbaBootstrappingResponse="
+        GbaLog.d(TAG, "calculateAuthAndRes() gbaBootstrappingResponse="
                 + gbaBootstrappingResponse);
         return gbaBootstrappingResponse;
     }
 
     @Override
     protected void calculateNafKey(NafId nafId, byte[] rand, NafSessKey nafSessionKey) {
-        GbaLog.d(TAG, "calculateNafKey()#started   nafId=" + nafId + " rand="
+        GbaLog.d(TAG, "calculateNafKey() nafId = " + nafId + " rand = "
                 + Arrays.toString(rand));
 
         if (nafSessionKey == null) {
@@ -102,16 +99,12 @@ public class BootstrappingGbaU extends BootstrappingImpl {
             nafSessionKey.setKey(keyKsNaf);
             nafSessionKey.setNafKeyName(NafKeyName.KS_EXT_NAF);
         }
-
-        GbaLog.d(TAG, "calculateNafKey()#finished   nafSessionKey=" + nafSessionKey);
     }
 
     @Override
     protected void printUiccStatus() {
         // TODO: Will be modified after verifying the GBA_U change.
-        /*GbaLog.i(TAG, "printUiccStatus()#started");
-
-        final String uiccRand = mTelephonyManageGbaU.getRand();
+        /*final String uiccRand = mTelephonyManageGbaU.getRand();
         if(uiccRand != null) {
             GbaLog.d(TAG, "printUiccStatus()#   uiccRand=" + uiccRand);
         }
@@ -122,16 +115,13 @@ public class BootstrappingGbaU extends BootstrappingImpl {
         final String uiccKeyLifeTime = mTelephonyManageGbaU.getKeyLifeTime();
         if(uiccKeyLifeTime != null) {
             GbaLog.d(TAG, "printUiccStatus()#   uiccKeyLifeTime=" + uiccKeyLifeTime);
-        }
-
-        GbaLog.i(TAG, "printUiccStatus()#finished");*/
+        }*/
     }
 
     @Override
     protected void storeNafKeyParameters(byte[] rand, String btid, String keyLifetime) {
         // TODO: Will be modified after verifying the GBA_U change.
         //mTelephonyManageGbaU.setGbaBootstrappingParameters(rand, btid, keyLifetime);
-        GbaLog.i(TAG, "storeNafKeyParameters()#finished");
     }
 
     @Override

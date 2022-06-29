@@ -17,7 +17,6 @@
 package com.android.gbaservice;
 
 import android.content.Context;
-import android.net.Uri;
 import android.telephony.TelephonyManager;
 import android.util.Log;
 
@@ -33,81 +32,58 @@ import java.util.Arrays;
 public class GbaAuthManagerImpl {
     private static final String TAG = LogTag.getTag(GbaAuthManagerImpl.class);
     private final Context androidContext;
+    protected GbaNetworkTask mGbaNetworkTask = null;
 
     public GbaAuthManagerImpl(final Context androidContext) {
         this.androidContext = androidContext;
     }
 
-    private IGbaParams performGbaUAuthentication(String nafFqdn, byte[] nafSecureProtocolId,
-            int subId, int appType) {
-        IGbaParams paramsImpl = null;
+    protected void getGbaNetworkTask(String nafFqdn, byte[] nafSecureProtocolId, int subId,
+            int appType, String gbaType) {
+        if (gbaType.equalsIgnoreCase("3GPP-bootstrapping")) {
+            TelephonyManagerGbaMe telephonyManagerGbaMe =
+                    new TelephonyManagerGbaMe(androidContext, subId);
+            BsfInputSettingsParser parsBsfObj = new BsfInputSettingsParser("gba-me");
+            SettingsProviderImpl settingsProvider =
+                    parsBsfObj.parseAndFillGbaParams(androidContext, subId, appType);
 
-        GbaLog.d(TAG, "performGbaUAuthentication() --- started");
-        final TelephonyManagerGbaU telephonySupportGbaU =
-                new TelephonyManagerGbaU(androidContext, subId);
-
-        BsfInputSettingsParser parsBsfObj = new BsfInputSettingsParser("gba-u");
-        SettingsProviderImpl settingsProvider =
-                parsBsfObj.parseAndFillGbaParams(androidContext, subId, appType);
-
-        settingsProvider.setContext(this.androidContext);
-
-        try {
-            GbaNetworkTask gbaNetworkTaskU
-                    = new GbaNetworkTask(telephonySupportGbaU, nafFqdn, settingsProvider,
+            settingsProvider.setContext(androidContext);
+            mGbaNetworkTask = new GbaNetworkTask(telephonyManagerGbaMe, nafFqdn, settingsProvider,
                     nafSecureProtocolId);
+        } else {
+            TelephonyManagerGbaU telephonySupportGbaU =
+                    new TelephonyManagerGbaU(androidContext, subId);
+            BsfInputSettingsParser parsBsfObj = new BsfInputSettingsParser("gba-u");
+            SettingsProviderImpl settingsProvider =
+                    parsBsfObj.parseAndFillGbaParams(androidContext, subId, appType);
 
-            gbaNetworkTaskU.performGba(GbaMode.getValGbaU());
-            final GbaResult gbaResult = gbaNetworkTaskU.getGbaResult();
-            if (gbaResult != null) {
-                paramsImpl = new GbaParamsImpl(gbaResult);
-            }
-        } catch (Throwable t) {
-            GbaLog.e(TAG, "gbaBootstrap.perform() exception occurred.");
-            throw new AssertionError(t);
+            settingsProvider.setContext(androidContext);
+            mGbaNetworkTask = new GbaNetworkTask(telephonySupportGbaU, nafFqdn, settingsProvider,
+                    nafSecureProtocolId);
         }
-
-        GbaLog.i(TAG, "performGbaUAuthentication() --- finished");
-        return paramsImpl;
     }
 
-    private IGbaParams performGbaMeAuthentication(String nafFqdn, byte[] nafSecureProtocolId,
-            int subId, int appType) {
-        IGbaParams paramsImpl = null;
-
-        GbaLog.i(TAG, "performGbaMeAuthentication() --- started");
-        final TelephonyManagerGbaMe telephonyManagerGbaMe =
-                new TelephonyManagerGbaMe(androidContext, subId);
-
-        BsfInputSettingsParser parsBsfObj = new BsfInputSettingsParser("gba-me");
-        SettingsProviderImpl settingsProvider =
-                parsBsfObj.parseAndFillGbaParams(androidContext, subId, appType);
-
-        settingsProvider.setContext(androidContext);
+    private IGbaParams getGbaParamsForAuthentication(String nafFqdn, byte[] nafSecureProtocolId,
+            int subId, int appType, String gbaType) {
+        IGbaParams gbaParams = null;
         try {
-            GbaNetworkTask gbaNetworkTaskMe
-                    = new GbaNetworkTask(telephonyManagerGbaMe, nafFqdn, settingsProvider,
-                    nafSecureProtocolId);
-
-            gbaNetworkTaskMe.performGba(GbaMode.getValGbaME());
-            final GbaResult gbaResult = gbaNetworkTaskMe.getGbaResult();
+            getGbaNetworkTask(nafFqdn, nafSecureProtocolId, subId, appType, gbaType);
+            mGbaNetworkTask.performGba(gbaType);
+            final GbaResult gbaResult = mGbaNetworkTask.getGbaResult();
             if (gbaResult != null) {
-                paramsImpl = new GbaParamsImpl(gbaResult);
+                gbaParams = new GbaParamsImpl(gbaResult);
             }
         } catch (Throwable t) {
             GbaLog.e(TAG, "gbaBootstrap.perform() exception occurred.");
             throw new AssertionError(t);
         }
-
-        GbaLog.i(TAG, "performGbaMeAuthentication() --- finished");
-        return paramsImpl;
+        return gbaParams;
     }
 
     public IGbaParams performGbaAuthentication(int subscriptionId, int token, int appType,
-            Uri nafUrl, byte[] securityProtocol, boolean forceBootstrapping) {
+            String nafUri, byte[] securityProtocol, boolean forceBootstrapping) {
         IGbaParams gbaParams = null;
         GbaDbHelper gbaDbHelper = new GbaDbHelper(androidContext);
-        String nafUri = nafUrl.toString();
         String nafFqdn = nafUri.substring(nafUri.indexOf("@") + 1);
         NafId nafId = new NafId(nafFqdn, securityProtocol);
         String strNafId = Arrays.toString(nafId.getNafIdBin());
@@ -127,19 +103,17 @@ public class GbaAuthManagerImpl {
             }
         }
 
-        if (gbaMode.equals("3GPP-bootstrapping")) {
-            gbaParams = performGbaMeAuthentication(nafFqdn, securityProtocol, subscriptionId,
-                    appType);
-        } else if (gbaMode.equals("3GPP-bootstrapping-uicc")) {
-            gbaParams = performGbaUAuthentication(nafFqdn, securityProtocol, subscriptionId,
-                    appType);
-        } else {
+        if (gbaMode.equals("3GPP-bootstrapping-digest")) {
             //This GBA_MODE is not supported yet.
             GbaResult result = new GbaResult(null,
                     TelephonyManager.GBA_FAILURE_REASON_FEATURE_NOT_SUPPORTED);
             gbaParams = new GbaParamsImpl(result);
             return gbaParams;
         }
+
+        gbaParams = getGbaParamsForAuthentication(nafFqdn, securityProtocol, subscriptionId,
+                appType, gbaMode);
+
         if (gbaParams != null && gbaParams.getResponseCode() == 200) {
             gbaDbHelper.insertData(subscriptionId, gbaParams.getBTid(), gbaParams.getKsNaf(),
                     gbaParams.getKeyLifeTime(), strNafId, gbaMode);

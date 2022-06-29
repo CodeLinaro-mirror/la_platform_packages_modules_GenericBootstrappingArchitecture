@@ -16,6 +16,9 @@
 
 package com.android.gbaservice;
 
+import static com.android.internal.telephony.PhoneConstants.APPTYPE_ISIM;
+import static com.android.internal.telephony.PhoneConstants.APPTYPE_USIM;
+
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
@@ -27,7 +30,9 @@ import android.telephony.gba.GbaService;
 import com.android.gbaservice.settings.GbaRequestData;
 import com.android.gbaservice.util.GbaLog;
 import com.android.gbaservice.util.LogTag;
+import com.android.internal.annotations.VisibleForTesting;
 
+import java.util.Arrays;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.ExecutorService;
@@ -37,12 +42,19 @@ public class AospGbaService extends GbaService {
     private final String TAG = LogTag.getTag(AospGbaService.class);
     private Queue<GbaRequestData> mData = null;
     private final ExecutorService mGbaRequestExecutor;
-    private GbaAuthManagerImpl mGbaAuthManagerImpl;
+
+    @VisibleForTesting
+    GbaAuthManagerImpl mGbaAuthManagerImpl;
 
     public AospGbaService() {
         mGbaRequestExecutor = Executors.newSingleThreadExecutor();
         mData = new ConcurrentLinkedQueue<>();
         GbaLog.d(TAG, "GBA service created");
+    }
+
+    @VisibleForTesting
+    protected Context getContext() {
+        return getApplicationContext();
     }
 
     @Override
@@ -67,8 +79,7 @@ public class AospGbaService extends GbaService {
 
     @Override
     public IBinder onBind(Intent intent) {
-        Context context = getApplicationContext();
-        mGbaAuthManagerImpl = new GbaAuthManagerImpl(context);
+        mGbaAuthManagerImpl = new GbaAuthManagerImpl(getContext());
         return super.onBind(intent);
     }
 
@@ -97,16 +108,34 @@ public class AospGbaService extends GbaService {
      * we will perform GBA procedure for the next request
      */
     private void performGba(GbaRequestData requestData) {
+        String nafUri = requestData.getNafUrl().toString();
+        int[] appTypes = new int[]{APPTYPE_USIM, APPTYPE_ISIM};
         if (!SubscriptionManager.isValidSubscriptionId(requestData.getSubscriptionId())) {
             GbaLog.d(TAG, "GBA failure: " + TelephonyManager.GBA_FAILURE_REASON_UNKNOWN);
             reportAuthenticationFailure(requestData.getToken(),
                     TelephonyManager.GBA_FAILURE_REASON_UNKNOWN);
+        } else if (!nafUri.contains("@") || !nafUri.contains("3GPP-bootstrapping")) {
+            GbaLog.d(TAG, "GBA failure: "
+                    + TelephonyManager.GBA_FAILURE_REASON_INCORRECT_NAF_ID);
+            reportAuthenticationFailure(requestData.getToken(),
+                    TelephonyManager.GBA_FAILURE_REASON_INCORRECT_NAF_ID);
+        } else if (requestData.getSecurityProtocol().length != 5) {
+            GbaLog.d(TAG, "GBA failure: "
+                    + TelephonyManager.GBA_FAILURE_REASON_SECURITY_PROTOCOL_NOT_SUPPORTED);
+            reportAuthenticationFailure(requestData.getToken(),
+                    TelephonyManager.GBA_FAILURE_REASON_SECURITY_PROTOCOL_NOT_SUPPORTED);
+        } else if (Arrays.stream(appTypes).noneMatch(
+                appType -> appType == requestData.getAppType())) {
+            GbaLog.d(TAG, "GBA failure: "
+                    + TelephonyManager.GBA_FAILURE_REASON_FEATURE_NOT_SUPPORTED);
+            reportAuthenticationFailure(requestData.getToken(),
+                    TelephonyManager.GBA_FAILURE_REASON_FEATURE_NOT_SUPPORTED);
         } else {
             int responseCode = 0;
             IGbaParams gbaParams = mGbaAuthManagerImpl.performGbaAuthentication(
                     requestData.getSubscriptionId(), requestData.getToken(),
-                    requestData.getAppType(), requestData.getNafUrl(),
-                    requestData.getSecurityProtocol(), requestData.getForceBootstrapping());
+                    requestData.getAppType(), nafUri, requestData.getSecurityProtocol(),
+                    requestData.getForceBootstrapping());
             if (gbaParams != null) {
                 responseCode = gbaParams.getResponseCode();
             }
@@ -115,14 +144,16 @@ public class AospGbaService extends GbaService {
                 reportKeysAvailable(requestData.getToken(), gbaParams.getKsNaf(),
                         gbaParams.getBTid());
             } else {
-                GbaLog.d(TAG, "GBA authentication is failed");
+                GbaLog.d(TAG, "GBA authentication is failed : " + responseCode);
                 reportAuthenticationFailure(requestData.getToken(), responseCode);
             }
         }
         //Used to remove the request from Queue after authentication is done.
-        if (mData != null && !mData.isEmpty()) {
-            mData.poll();
-            handleMultipleGbaRequests();
+        if (mData != null) {
+            if (!mData.isEmpty()) {
+                mData.poll();
+                handleMultipleGbaRequests();
+            }
         }
     }
 }

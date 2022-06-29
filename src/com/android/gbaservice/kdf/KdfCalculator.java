@@ -34,8 +34,6 @@ public class KdfCalculator {
      */
     public byte[] calculateKdf(final byte[] ck, final byte[] ik, final KdfParamFc kdfParamFc,
             final KdfParamPair... kdfParamPairs) {
-        GbaLog.i(TAG, "calculateKdf#started");
-
         final byte[] ks = calculateKs(ck, ik);
 
         final byte[] paramKey = ks;
@@ -48,7 +46,6 @@ public class KdfCalculator {
                 paramS);
 
         final byte[] kdfResult = hmacSha256Calculator.calculate();
-        GbaLog.i(TAG, "calculateKdf#finished");
         return kdfResult;
     }
 

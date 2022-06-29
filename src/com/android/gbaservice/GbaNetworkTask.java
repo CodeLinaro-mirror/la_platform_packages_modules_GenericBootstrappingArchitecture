@@ -51,7 +51,7 @@ public class GbaNetworkTask {
         this.mNafSecurityProtocolId = nafSecureProtocolId;
     }
 
-    private void gbaCreateThread(final GbaMode typeOfGba) {
+    private void gbaCreateThread(final String typeOfGba) {
         final Thread gbaThread = new Thread() {
             @Override
             public void run() {
@@ -78,17 +78,17 @@ public class GbaNetworkTask {
         return mGbaResultHolder.get();
     }
 
-    public void performGba(GbaMode typeOfGba) {
+    public void performGba(String typeOfGba) {
         gbaCreateThread(typeOfGba);
     }
 
-    private GbaResult generateKey(GbaMode typeOfGba) throws
+    private GbaResult generateKey(String typeOfGba) throws
             IOException,
             NoSuchAlgorithmException,
             BootstrappingException {
         GbaResult gbaResult = null;
 
-        if (typeOfGba.equals(GbaMode.getValGbaU())) {
+        if (typeOfGba.equalsIgnoreCase("3GPP-bootstrapping-uicc")) {
             final BootstrappingGbaU gbaBootstrap = new BootstrappingGbaU(
                     mTelephoneManagerGbaU, mSettingsProvider);
             NafId nafId = new NafId(mNafFQDN, mNafSecurityProtocolId);

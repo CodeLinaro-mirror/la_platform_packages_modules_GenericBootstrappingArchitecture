@@ -43,8 +43,6 @@ public class AuthHeaderFormatter {
      * @return Authorization header value
      */
     public String getHeaderValue() {
-        GbaLog.d(TAG, "getHeaderValue()#started authHeader=" + mAuthHeader);
-
         if (mAuthHeader == null) {
             throw new IllegalStateException("The authorizationHeader must be not null.");
         }
@@ -56,7 +54,6 @@ public class AuthHeaderFormatter {
             value = formatWithResponse();
         }
 
-        GbaLog.d(TAG, "getHeaderValue()#finished value=" + value);
         return value;
     }
 
@@ -91,7 +88,7 @@ public class AuthHeaderFormatter {
         final String algorithm = getNotNullString(mAuthHeader.getAlgorithm());
         final String auts = getNotNullString(mAuthHeader.getAuts());
 
-        GbaLog.d(TAG, "formatWithResponse()#Entered   auts=" + auts + " response=" + response);
+        GbaLog.d(TAG, "formatWithResponse() auts = " + auts + " response = " + response);
 
         String res;
         if (auts.length() > 0) {
@@ -106,7 +103,7 @@ public class AuthHeaderFormatter {
     }
 
     /**
-     * @param input - original string
+     * @param input original string
      * @return not null string
      */
     private String getNotNullString(String input) {

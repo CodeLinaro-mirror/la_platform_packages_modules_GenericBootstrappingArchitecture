@@ -20,6 +20,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.spy;
@@ -33,23 +34,28 @@ import android.util.Base64;
 import androidx.test.core.app.ApplicationProvider;
 
 import com.android.gbaservice.BsfId;
+import com.android.gbaservice.GbaResult;
 import com.android.gbaservice.NafId;
 import com.android.gbaservice.NafKeyName;
 import com.android.gbaservice.NafSessKey;
 import com.android.gbaservice.bootstrapping.wrappers.GbaType;
+import com.android.gbaservice.http.GbaHttp;
 import com.android.gbaservice.settings.BsfInputSettingsParser;
 import com.android.gbaservice.settings.SettingsProviderImpl;
 import com.android.gbaservice.telephony.IAutsAndResProvider;
 import com.android.gbaservice.telephony.TelephonyManagerGbaU;
 import com.android.gbaservice.util.FastHex;
+import com.android.gbaservice.util.data.DataStack2App;
 
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
+import java.io.IOException;
+import java.security.NoSuchAlgorithmException;
+
 public class BootstrappingGbaUTest {
-    BootstrappingGbaU mBootstrappingGbaU;
     @Mock
     TelephonyManagerGbaU mTelephonyManagerGbaU;
     @Mock
@@ -58,9 +64,13 @@ public class BootstrappingGbaUTest {
     CarrierConfigManager mConfigManager;
     @Mock
     Context mContext;
+    @Mock
+    GbaHttp mGbaHttpProvider;
+    BootstrappingGbaU mBootstrappingGbaU;
     final byte[] mAutn = FastHex.toBytes("395CC49B6A7A0000764D8343346B5EA0");
     final byte[] mRand = FastHex.toBytes("3856F5822A901AD0C3758C13B4D6E718");
     SettingsProviderImpl mSettingsProvider;
+    NafId mNafId;
 
     @Before
     public void setUp() {
@@ -70,18 +80,35 @@ public class BootstrappingGbaUTest {
         when(mTelephonyManager.createForSubscriptionId(anyInt())).thenReturn(mTelephonyManager);
         when(mContext.getSystemService(CarrierConfigManager.class)).thenReturn(mConfigManager);
         when(mConfigManager.getConfigForSubId(1)).thenReturn(null);
+        when(mTelephonyManager.getIsimImpi())
+                .thenReturn("405861091690343@ims.mnc861.mcc405.3gppnetwork.org");
         mTelephonyManagerGbaU = new TelephonyManagerGbaU(mContext, 1);
         BsfInputSettingsParser parsBsfObj = new BsfInputSettingsParser("gba-u");
         mSettingsProvider = parsBsfObj.parseAndFillGbaParams(mContext, 1, 5);
         mSettingsProvider.setContext(mContext);
         mBootstrappingGbaU = new BootstrappingGbaU(mTelephonyManagerGbaU, mSettingsProvider);
+        mBootstrappingGbaU.mGbaHttpProvider = mGbaHttpProvider;
+        mNafId = new NafId("xcap.ims.mnc861.mcc405.pub.3gppnetwork.org",
+                new byte[]{1, 0, 0, 0, 2});
     }
 
     @Test
     public void testBootstrappingUThrowsException() {
-        assertThrows(
-                IllegalArgumentException.class,
+        assertThrows(IllegalArgumentException.class,
                 () -> new BootstrappingGbaU(null, mSettingsProvider));
+    }
+
+    @Test
+    public void testBootstrapForU()
+            throws IOException, NoSuchAlgorithmException, BootstrappingException {
+        when(mTelephonyManager.getIccAuthentication(anyInt(), anyInt(), anyString()))
+                .thenReturn("2wjOanPBoNzw1BDgSUJizMGcjnGwuYAiH0QFEMeQ7jlWdm772shqborI5tgA");
+        when(mGbaHttpProvider.execute(any())).thenReturn(getInitialResponse()).thenReturn(
+                getFinalResponse());
+        GbaResult result = mBootstrappingGbaU.bootstrap(mNafId);
+        assertEquals(200, result.getResponseCode());
+        assertEquals("6KMHDBZ0fBjSvI9hD28hpw==@naf.network.com", result.getNafSessKey().getBtid());
+        assertEquals("2022-06-19T20:53:54Z", result.getNafSessKey().getKeyLifeTime());
     }
 
     @Test
@@ -109,8 +136,7 @@ public class BootstrappingGbaUTest {
     @Test
     public void testCalculateNafKeyThrowsException() {
         NafId nafId = new NafId(mRand);
-        assertThrows(
-                IllegalArgumentException.class,
+        assertThrows(IllegalArgumentException.class,
                 () -> mBootstrappingGbaU.calculateNafKey(nafId, mRand, null));
     }
 
@@ -128,7 +154,53 @@ public class BootstrappingGbaUTest {
     }
 
     @Test
+    public void testGetPasswdForGbaUSucess() {
+        byte[] password = new byte[]{-37, 8, 10, 8, 45, 37, 8, 9, 32, 55};
+        byte[] result = mBootstrappingGbaU.getPasswdForGbaU(password);
+        assertEquals("0a082d2508092037", FastHex.toStrLo(result));
+    }
+
+    @Test
+    public void testGetPasswdForGbaUFailure() {
+        byte[] passwordFail = new byte[]{-27, 9, 10, 8, 45, 37, 8, 9, 32, 55};
+        byte[] result = mBootstrappingGbaU.getPasswdForGbaU(passwordFail);
+        assertEquals("e5090a082d2508092037", FastHex.toStrLo(result));
+    }
+
+    @Test
+    public void testGetPasswdForGbaUWithNull() {
+        byte[] invalidResult = mBootstrappingGbaU.getPasswdForGbaU(null);
+        assertNull(invalidResult);
+    }
+
+    @Test
     public void testGetGbaType() {
         assertEquals(GbaType.GBA_U, mBootstrappingGbaU.getGbaType());
+    }
+
+    private DataStack2App getInitialResponse() {
+        DataStack2App initialResponse = new DataStack2App();
+        initialResponse.setStatusCode(401);
+        initialResponse.setServer("BSF-Server");
+        initialResponse.setWWWAuthenticate(
+                "Digest challenge=\"Digest\", realm=\"bsf.test.3gpp.com\", "
+                + "algorithm=\"AKAv1-MD5\", qop=\"auth-int\", "
+                + "nonce=\"o94MbTY+MMNkpAePG/jVd24yOzbEbJERo98ObjI7p9U=\", "
+                + "opaque=\"5ccc069c403ebaf9f0171e9517f30e41\"");
+        return initialResponse;
+    }
+
+    private DataStack2App getFinalResponse() {
+        DataStack2App finalResponse = new DataStack2App();
+        finalResponse.setStatusCode(200);
+        finalResponse.setContentType("application/vnd.3gpp.bsf+xml");
+        finalResponse.setServer("BSF-Server");
+        finalResponse.setParseXmlEntity("<?xml version=\"1.0\" "
+                + "encoding=\"UTF-8\"?><BootstrappingInfo "
+                + "xmlns=\"uri:3gpp-gba\"><btid>6KMHDBZ0fBjSvI9hD28hpw==@naf.network"
+                + ".com</btid><lifetime>2022-06-19T20:53:54Z</lifetime></BootstrappingInfo>");
+        finalResponse.setWWWAuthInfo("rspauth=\"77c561ceb7ce6e38603a38d091ba47c3\", qop=auth-int,"
+                + " cnonce=\"7bb8378533c116d9258972bd800a545c\", nc=00000001");
+        return finalResponse;
     }
 }

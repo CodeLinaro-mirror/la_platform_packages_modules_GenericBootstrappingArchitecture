@@ -77,7 +77,7 @@ public abstract class BootstrappingImpl {
             IOException,
             NoSuchAlgorithmException,
             BootstrappingException {
-        GbaLog.d(TAG, "bootstrap()#started nafId=" + nafId);
+        GbaLog.d(TAG, "bootstrap() nafId = " + nafId);
 
         final BsfId bsfId4Tmpi = calculateBsfId4Tmpi(nafId);
 
@@ -93,7 +93,7 @@ public abstract class BootstrappingImpl {
 
         do {
             currentBsfRequestNumber++;
-            GbaLog.d(TAG, "bootstrap()#   currentBsfRequestNumber=" + currentBsfRequestNumber);
+            GbaLog.d(TAG, "bootstrap() currentBsfRequestNumber = " + currentBsfRequestNumber);
 
             if (mImpi != null && mImpi.length() > 0) {
                 GbaLog.d(TAG, "Received impi/username value from SIM");
@@ -154,21 +154,14 @@ public abstract class BootstrappingImpl {
 
                     nafSessionKey = parseBsfXmlFromResponse(lastBsfResponse);
                     if (null != nafSessionKey) {
-                        GbaLog.i(TAG, "XML response was parsed");
-
                         storeNafKeyParameters(rand, nafSessionKey.getBtid(),
                                 nafSessionKey.getKeyLifeTime());
 
-                        GbaLog.i(TAG, "NAF session key's parameters stored");
-
                         calculateNafKey(nafId, rand, nafSessionKey);
-
-                        GbaLog.i(TAG, "NAF session key is calculated");
                     } else {
                         throw new BootstrappingException(
                                 "NafSessionKey is null (XML parsing error)");
                     }
-                    GbaLog.i(TAG, "Checking UICC status after updates.");
                     printUiccStatus();
                     break;
 
@@ -189,10 +182,10 @@ public abstract class BootstrappingImpl {
 
         if (currentBsfRequestNumber == BSF_REQUESTS_LIMIT && nafSessionKey == null) {
             throw new BootstrappingException(
-                    "The limit of requests was reached, key wasn't calculated.");
+                    "The limit of requests reached, Hence key isn't calculated.");
         }
 
-        GbaLog.d(TAG, "bootstrap()#finished nafSessionKey=" + nafSessionKey);
+        GbaLog.d(TAG, "bootstrap() nafSessionKey = " + nafSessionKey);
         return new GbaResult(nafSessionKey, lastBsfResponse.getStatusCode());
 
     }
@@ -238,7 +231,7 @@ public abstract class BootstrappingImpl {
                 .getAlgorithm());
         final String realm = lastWwwAuthenticateHeader.getRealm();
         final String digestUriValue = bsfSettings.getRequestUri();
-        final String entityBody = ""; // TODO get entityBody for Digest AKA
+        final String entityBody = "";
         // calculation
         final HttpMethod method = HttpMethod.GET;
 
@@ -280,7 +273,7 @@ public abstract class BootstrappingImpl {
     /**
      * It parses final BSF response
      *
-     * @param bsfResponse - BSF server response
+     * @param bsfResponse BSF server response
      */
     protected NafSessKey parseBsfXmlFromResponse(BsfResp bsfResponse) {
         IBsfRespXmlParser bsfResponseXmlParser = new DefaultBsfRespXmlParser();
@@ -307,15 +300,12 @@ public abstract class BootstrappingImpl {
         IBsfParams bsfSettings = mSettingsProvider.getBsfSettings();
         IUaParams userAgentSettings = mSettingsProvider.getUserAgentSettings();
 
-        GbaLog.d(TAG, "sendInitialRequest() username=" + mUserName);
-
         final BsfReqInitial bsfRequestInitial = new BsfReqInitial(bsfSettings, mUserName,
                 userAgentSettings, mGbaType, mImei);
 
         DataApp2Stack datasource1 = bsfRequestInitial.build();
         BsfResp bsfResponse = executeRequest(datasource1);
 
-        GbaLog.d(TAG, "sendInitialRequest() finished");
         return bsfResponse;
     }
 
@@ -335,10 +325,10 @@ public abstract class BootstrappingImpl {
             final CNonce cnonce, final Qop qop, final Algorithm algorithm, final String realm,
             final Nonce nonce, final String opaque, final Auts auts)
             throws IOException {
-        GbaLog.d(TAG, "sendFinalRequest()#started   username=" + mUserName + " response="
-                + gbaBootstrappingResponse + "   nc=" + nc + "   cnonce=" + cnonce + "   qop="
-                + qop + "   algorithm=" + algorithm + "   realm=" + realm + "   nonce=" + nonce
-                + "   opaque=" + opaque);
+        GbaLog.d(TAG, "sendFinalRequest()  username = " + mUserName + " response = "
+                + gbaBootstrappingResponse + "   nc = " + nc + "   cnonce = " + cnonce + "   qop = "
+                + qop + " algorithm = " + algorithm + "   realm = " + realm + "   nonce = " + nonce
+                + "   opaque = " + opaque);
 
         IBsfParams bsfSettings = mSettingsProvider.getBsfSettings();
         IUaParams userAgentSettings = mSettingsProvider.getUserAgentSettings();
@@ -347,11 +337,10 @@ public abstract class BootstrappingImpl {
                 userAgentSettings, getGbaType(), gbaBootstrappingResponse, nc,
                 cnonce, qop, algorithm, realm, nonce, opaque, mImei, auts);
 
-        DataApp2Stack datasrcfor2 = bsfRequestFinal.build();
+        DataApp2Stack dataSrc = bsfRequestFinal.build();
 
-        BsfResp bsfResponse = executeRequest(datasrcfor2);
+        BsfResp bsfResponse = executeRequest(dataSrc);
 
-        GbaLog.d(TAG, "sendFinalRequest()#finished");
         return bsfResponse;
     }
 
@@ -359,14 +348,11 @@ public abstract class BootstrappingImpl {
      * It sends request
      */
     protected BsfResp executeRequest(DataApp2Stack datasource) throws IOException {
-        GbaLog.i(TAG, "executeRequest()#started  ");
-
         DataStack2App httpResponse = mGbaHttpProvider.execute(datasource);
 
         BsfResp bsfResponse = null;
         if (httpResponse != null) {
             bsfResponse = BsfResp.parseResponse(httpResponse);
-            GbaLog.i(TAG, "executeRequest()#finished");
         }
 
         return bsfResponse;
@@ -376,8 +362,6 @@ public abstract class BootstrappingImpl {
      * It obtains password
      */
     protected String getPassw(final IAutsAndResProvider provider) {
-        GbaLog.i(TAG, "getPassw()#started");
-
         if (provider == null) {
             throw new IllegalStateException("IAutsAndResProvider cannot be null.");
         }
@@ -385,10 +369,8 @@ public abstract class BootstrappingImpl {
         String passw;
 
         final byte[] auts = provider.getAuts();
-        GbaLog.d(TAG, "getPassw() auts=" + Arrays.toString(auts));
 
         final byte[] res = provider.getRes();
-        GbaLog.d(TAG, "getPassw() res=" + Arrays.toString(res));
 
         if (auts != null && auts.length > 0) {
             passw = "";
@@ -396,15 +378,10 @@ public abstract class BootstrappingImpl {
             byte[] res1 = getPasswdForGbaU(res);
             passw = FastHex.toStrUp(res1);
         }
-
-        GbaLog.d(TAG, "getPassw()   passw=" + passw);
-
-        GbaLog.i(TAG, "getPassw()#finished");
         return passw;
     }
 
-    public static byte[] getPasswdForGbaU(final byte[] origPassw) {
-        GbaLog.d(TAG, "getPasswFix()#started   origPassw=" + Arrays.toString(origPassw));
+    protected byte[] getPasswdForGbaU(final byte[] origPassw) {
         byte[] result = origPassw;
         final byte FIXABLE_LENGTH = 10;
         final byte FIRST_MAGIC_BYTE = -37;
@@ -416,8 +393,6 @@ public abstract class BootstrappingImpl {
                 if (origPassw[0] == FIRST_MAGIC_BYTE && origPassw[1] == SECOND_MAGIC_BYTE) {
                     result = new byte[EXPECTED_LENGTH];
                     System.arraycopy(origPassw, 2, result, 0, EXPECTED_LENGTH);
-
-                    GbaLog.i(TAG, "getPasswFix()# is done");
                 } else {
                     GbaLog.d(TAG, "getPasswFix()#   the first two bytes of origPassw is not ["
                             + FIRST_MAGIC_BYTE + ", " + SECOND_MAGIC_BYTE
@@ -430,8 +405,6 @@ public abstract class BootstrappingImpl {
         } else {
             GbaLog.i(TAG, "getPasswFix()#   origPassw==null, no transformations");
         }
-
-        GbaLog.d(TAG, "getPasswFix()#finished");
         return result;
     }
 
@@ -447,7 +420,7 @@ public abstract class BootstrappingImpl {
                     + "so will try to construct based on MNC and MCC");
             if (mImpi == null || mImpi.isEmpty()) {
                 GbaLog.i(TAG, " No impi found from telephony also check "
-                        + "whether SIM card is proper so updating some standard value");
+                        + "whether SIM card is proper so updating default value");
                 strFullDnsName = "bsf.mnc.mcc.3gppnetwork.org";
                 bsfParams.setBsfFullDnsName(strFullDnsName);
             } else {
@@ -460,8 +433,6 @@ public abstract class BootstrappingImpl {
                     strFullDnsName = impTokens[1].replace("ims", "bsf");
                 }
 
-                GbaLog.d(TAG, " strFullDnsName--- Initial  =  " + strFullDnsName);
-
                 if (!strFullDnsName.contains("bsf")) {
                     strFullDnsName = "bsf.".concat(strFullDnsName);
                 }
@@ -470,8 +441,6 @@ public abstract class BootstrappingImpl {
                     strFullDnsName = strFullDnsName.replaceAll(
                             "3gppnetwork.org", "pub.3gppnetwork.org");
                 }
-
-                GbaLog.d(TAG, " strFullDnsName--- final =  " + strFullDnsName);
 
                 bsfParams.setBsfFullDnsName(strFullDnsName);
             }

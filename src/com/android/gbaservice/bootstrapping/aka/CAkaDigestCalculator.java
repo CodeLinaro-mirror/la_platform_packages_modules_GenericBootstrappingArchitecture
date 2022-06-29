@@ -37,9 +37,7 @@ public class CAkaDigestCalculator implements IAkaDigestCalculator {
 
     public String calculateRequestDigest(AkaDigestCalculationContext requestContext)
             throws NoSuchAlgorithmException {
-        GbaLog.d(TAG, "calculateRequestDigest()#started");
-
-        GbaLog.d(TAG, "   context=" + requestContext);
+        GbaLog.d(TAG, "context = " + requestContext);
 
         final Qop qop = requestContext.getQop();
         final Algorithm algorithm = requestContext.getAlgorithm();
@@ -100,18 +98,14 @@ public class CAkaDigestCalculator implements IAkaDigestCalculator {
             GbaLog.e(TAG, "Unsupported qop value, qop=" + qop);
         }
 
-        GbaLog.d(TAG, "calculateRequestDigest()#finished   response=" + res);
-
         return res;
     }
 
     public String calculateHA1(Algorithm algorithm, Username username, String realm,
             String passw, Nonce nonce, CNonce cnonce) throws NoSuchAlgorithmException {
-        GbaLog.d(TAG, "calculateHA1()#started");
-
-        GbaLog.d(TAG, "calculateHA1()   algorithm=" + algorithm.getName() + " username="
-                + username.getValue() + " realm=" + realm + " passw=" + passw + " nonce="
-                + nonce.getValueStr() + " cnonce=" + cnonce.getValue());
+        GbaLog.d(TAG, "calculateHA1()   algorithm = " + algorithm.getName() + " username = "
+                + username.getValue() + " realm = " + realm + " passw = " + passw + " nonce = "
+                + nonce.getValueStr() + " cnonce = " + cnonce.getValue());
 
         String a1Res = null;
 
@@ -142,7 +136,6 @@ public class CAkaDigestCalculator implements IAkaDigestCalculator {
             GbaLog.d(TAG, "Error unsupported algorithm value, algorithm=" + algorithm);
         }
 
-        GbaLog.d(TAG, "calculateHA1()#finished a1Res=" + a1Res);
         return a1Res;
     }
 
@@ -161,13 +154,10 @@ public class CAkaDigestCalculator implements IAkaDigestCalculator {
     }
 
     public String calculateH(final String hInputString) throws NoSuchAlgorithmException {
-        GbaLog.d(TAG, "calculateH()#started");
-
         final String hResultString = calculateMd5Hex(hInputString);
         GbaLog.d(TAG, "calculateH()   hInputString=" + hInputString + "   hResultString="
                 + hResultString);
 
-        GbaLog.d(TAG, "calculateH()#finished");
         return hResultString;
     }
 
@@ -190,14 +180,11 @@ public class CAkaDigestCalculator implements IAkaDigestCalculator {
     }
 
     public String calculateH(final byte[] hInputData) throws NoSuchAlgorithmException {
-        GbaLog.d(TAG, "calculateH()#started");
-
         final String hResultString = calculateMd5Hex(hInputData);
 
         GbaLog.d(TAG, "calculateH()   hInputData=" + Arrays.toString(hInputData)
                 + "   hResultString=" + hResultString);
 
-        GbaLog.d(TAG, "calculateH()#finished");
         return hResultString;
     }
 
@@ -213,38 +200,30 @@ public class CAkaDigestCalculator implements IAkaDigestCalculator {
 
     private String calculateKd(final String secret, final String data)
             throws NoSuchAlgorithmException {
-        GbaLog.d(TAG, "calculateKd()#started");
-
         final String concatenatedData = secret + SEPARATOR + data;
 
         final String kdResult = calculateH(concatenatedData);
 
-        GbaLog.d(TAG, "calculateKd()#started   secret=" + secret + "   data=" + data
-                + "   concatenatedData=" + concatenatedData + "   kdResult=" + kdResult);
+        GbaLog.d(TAG, "calculateKd() secret = " + secret + "   data = " + data
+                + "   concatenatedData = " + concatenatedData + "   kdResult = " + kdResult);
 
-        GbaLog.d(TAG, "calculateKd()#finished");
         return kdResult;
     }
 
     public String calculateHA2(final Qop qop, final HttpMethod method, final String digestUriValue,
             final String entityBody) throws NoSuchAlgorithmException {
-        GbaLog.d(TAG, "calculateHA2()#started");
-
         final String a2 = calculateA2(qop, method, digestUriValue, entityBody);
         final String ha2Result = calculateH(a2);
 
-        GbaLog.d(TAG, "calculateHA2()   ha2Result=" + ha2Result);
+        GbaLog.d(TAG, "calculateHA2()   ha2Result = " + ha2Result);
 
-        GbaLog.d(TAG, "calculateHA2()#finished");
         return ha2Result;
     }
 
     public String calculateA2(final Qop qop, final HttpMethod method, final String digestUriValue,
             final String entityBody) throws NoSuchAlgorithmException {
-        GbaLog.d(TAG, "calculateA2()#started");
-
-        GbaLog.d(TAG, "calculateA2()   qop=" + qop.getName() + " method=" + method.getName()
-                + " digestUriValue=" + digestUriValue + " entityBody=" + entityBody);
+        GbaLog.d(TAG, "calculateA2()   qop = " + qop.getName() + " method = " + method.getName()
+                + " digestUriValue = " + digestUriValue + " entityBody = " + entityBody);
 
         String a2Res = null;
 
@@ -260,12 +239,9 @@ public class CAkaDigestCalculator implements IAkaDigestCalculator {
             GbaLog.d(TAG, "A2 = Method \":\" digest-uri-value \":\" H(entity-body)");
 
         } else {
-            GbaLog.e(TAG, "Unsupported qop value, qop=" + qop);
+            GbaLog.e(TAG, "Unsupported qop value, qop = " + qop);
         }
 
-        GbaLog.d(TAG, "calculateA2()   a2Res=" + a2Res);
-
-        GbaLog.d(TAG, "calculateA2()#finished");
         return a2Res;
     }
 }

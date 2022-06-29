@@ -31,20 +31,15 @@ class SettingsDefaultValueProvider {
     private static final String TAG = LogTag.getTag(SettingsDefaultValueProvider.class);
     public static final String DEFAULT_UA_GBA_ME = "Bootstrapping_Client;3gpp-gba";
     public static final String DEFAULT_UA_GBA_U = "GBA-service; 0.1; 3gpp-gba-uicc";
+    public static final String DEFAULT_REQUEST_URI = "/";
 
     SettingsDefaultValueProvider(String strGbaType) {
         mGbaType = strGbaType;
     }
 
-    interface IsettingCommonConstants {
-        String DEFAULT_REQUEST_URI = "/";
-
-    }
-
     public String getDefaultReqUri() {
-        GbaLog.d(TAG, "requestUri is null or empty so using default uri : " +
-                IsettingCommonConstants.DEFAULT_REQUEST_URI);
-        return IsettingCommonConstants.DEFAULT_REQUEST_URI;
+        GbaLog.d(TAG, "requestUri is null or empty so using default uri ");
+        return DEFAULT_REQUEST_URI;
     }
 
     public String getDefaultUserAgentName() {
@@ -55,13 +50,11 @@ class SettingsDefaultValueProvider {
             strUserAgent = DEFAULT_UA_GBA_U;
         }
 
-        GbaLog.d(TAG, "user agent  is null or empty so using default agent" + strUserAgent);
-
         return strUserAgent;
     }
 
     public String generateBsfFullDnsName(Context context, int appType, int subId) {
-        String urlAddr = null;
+        String urlAddress = null;
         String uriString = "bsf.";
 
         TelephonyManager tm =
@@ -76,10 +69,10 @@ class SettingsDefaultValueProvider {
             String substringImpi = impi.substring(impi.lastIndexOf("@") + 1);
             GbaLog.d(TAG, "substring of IMPI : " + substringImpi);
             if (substringImpi.contains("3gppnetwork.org")) {
-                urlAddr = uriString
+                urlAddress = uriString
                         + substringImpi.replace("3gppnetwork.org", "pub.3gppnetwork.org");
             } else {
-                urlAddr = uriString + substringImpi;
+                urlAddress = uriString + substringImpi;
             }
         } else {
             // For USIM case
@@ -94,7 +87,7 @@ class SettingsDefaultValueProvider {
                     mnc = Integer.parseInt(simOperator.substring(3));
                 }
                 if (mnc != -1 && mcc != -1) {
-                    urlAddr = String.format(Locale.US, uriString
+                    urlAddress = String.format(Locale.US, uriString
                             + "mnc%03d.mcc%03d.pub.3gppnetwork.org", mnc, mcc);
                 } else {
                     GbaLog.d(TAG, "Invalid mnc & mcc value");
@@ -106,7 +99,7 @@ class SettingsDefaultValueProvider {
                 return null;
             }
         }
-        GbaLog.d(TAG, "urlAddress : " + urlAddr);
-        return urlAddr;
+        GbaLog.d(TAG, "urlAddress : " + urlAddress);
+        return urlAddress;
     }
 }

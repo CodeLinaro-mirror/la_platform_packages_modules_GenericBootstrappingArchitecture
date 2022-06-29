@@ -41,7 +41,7 @@ abstract class HttpConnInternal implements IHttpConnection {
 
     protected Context mContext;
     protected String mPdnType;
-    protected int mRatPolicy = RAT_POLICY_DEFAULT; // if 0, don't care
+    protected int mRatPolicy = RAT_POLICY_DEFAULT; // if 0, do nothing
     protected int mSubId;
 
     protected InputStream mInputStream = null;
@@ -133,7 +133,6 @@ abstract class HttpConnInternal implements IHttpConnection {
         if (responseCode == 200) {
             mInputStream = httpUrlConn.getInputStream();
             GbaLog.i("GBA", " 2nd GET InputStream" + mInputStream);
-            int avail = mInputStream.available();
 
             byte[] buff = new byte[2000];
             int bytesRead = 0;
@@ -142,7 +141,6 @@ abstract class HttpConnInternal implements IHttpConnection {
             while ((bytesRead = mInputStream.read(buff)) != -1) {
                 bao.write(buff, 0, bytesRead);
             }
-            //bao.close();
             String xmlBody = bao.toString();
             bao.close();
 

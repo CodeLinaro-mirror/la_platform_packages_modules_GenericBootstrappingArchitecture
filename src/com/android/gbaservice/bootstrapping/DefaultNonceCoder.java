@@ -36,14 +36,13 @@ public class DefaultNonceCoder implements INonceCoder {
             throw new IllegalArgumentException("nonceStr must be not empty.");
         }
 
-        GbaLog.d(TAG, "decodeNonceString()#started   nonceStr= " + nonceStr);
-        GbaLog.d(TAG, "decodeNonceString()#started   nonceStr-length " + nonceStr.length());
+        GbaLog.d(TAG, "decodeNonceString() nonceStr= " + nonceStr + " nonce length "
+                + nonceStr.length());
 
         final byte[] decodedData = Base64.decode(nonceStr, BASE64_CODING_FLAGS);
 
         // displaying nonce by making it as string
         String decNonce = new String(decodedData);
-        GbaLog.d(TAG, "Base64 decoded nonce length :<" + decodedData.length + ">");
         GbaLog.d(TAG, "Base64 decoded nonce in string-length: " + decNonce.length());
 
         if (decodedData.length < RAND_LEN + AUTN_LEN) {
@@ -62,13 +61,9 @@ public class DefaultNonceCoder implements INonceCoder {
 
         // displaying rand by making it as string
         String decRand = new String(rand);
-        GbaLog.d(TAG, "Base64 decoded rand length " + rand.length);
-        GbaLog.d(TAG, "Base64 decoded rand in string-length " + decRand.length());
 
         // displaying autn by making it as string
         String decAutn = new String(autn);
-        GbaLog.d(TAG, "Base64 decoded autn length " + autn.length);
-        GbaLog.d(TAG, "Base64 decoded autn in string-length " + decAutn.length());
 
         if (serverSpecificDataLen > 0) {
             serverSpecificData = new byte[serverSpecificDataLen];
@@ -77,7 +72,6 @@ public class DefaultNonceCoder implements INonceCoder {
         }
 
         Nonce nonce = new Nonce(rand, autn, serverSpecificData, nonceStr);
-        GbaLog.d(TAG, "decodeNonceString()#finished   nonce=" + nonce);
         return nonce;
     }
 }

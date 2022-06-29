@@ -58,7 +58,7 @@ abstract class BsfReq {
 
         String uri = mBsfParams.getSchema() + "://" + mBsfParams.getBsfFullDnsName()
                 + ":" + mBsfParams.getPort() + mBsfParams.getRequestUri();
-        datasource.setURI(uri);
+        datasource.setUri(uri);
 
         buildHost(datasource);
         buildUserAgent(datasource);

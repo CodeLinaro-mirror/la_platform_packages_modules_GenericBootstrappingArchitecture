@@ -36,7 +36,6 @@ public class AuthHeader {
 
     public AuthHeader(String username, String realm, String nonce, String uri,
             String response) {
-        super();
         this.mUserName = username;
         this.mRealm = realm;
         this.mNonce = nonce;

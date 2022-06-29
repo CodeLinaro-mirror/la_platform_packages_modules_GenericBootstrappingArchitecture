@@ -17,7 +17,7 @@
 package com.android.gbaservice.util.data;
 
 public class DataApp2Stack {
-    private String mURI;
+    private String mUri;
     private String mHost;
     private String mUserAgent;
     private String mDate;
@@ -25,8 +25,8 @@ public class DataApp2Stack {
     private String mXIMEI;
     private String mAuthorization;
 
-    public String getmURI() {
-        return mURI;
+    public String getUri() {
+        return mUri;
     }
 
     public String getHost() {
@@ -53,8 +53,8 @@ public class DataApp2Stack {
         return mAuthorization;
     }
 
-    public void setURI(String mURI) {
-        this.mURI = mURI;
+    public void setUri(String mUri) {
+        this.mUri = mUri;
     }
 
     public void setHost(String mHost) {

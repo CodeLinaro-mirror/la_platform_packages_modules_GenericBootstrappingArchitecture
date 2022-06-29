@@ -24,10 +24,6 @@ public class AuthInfoHeader {
     private String mOpaque;
     private String mNonce;
 
-    public AuthInfoHeader() {
-        super();
-    }
-
     /**
      * @return qop AKA parameter
      */

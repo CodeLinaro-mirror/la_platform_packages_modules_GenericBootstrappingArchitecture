@@ -19,7 +19,10 @@ package com.android.gbaservice.http;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.fail;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import android.content.Context;
@@ -53,7 +56,7 @@ public class HttpConnectionTest {
     @Before
     public void setUp() {
         MockitoAnnotations.initMocks(this);
-        Network[] networkInfo = new Network[1];
+        Network[] networkInfo = new Network[9];
         mContext = spy(ApplicationProvider.getApplicationContext());
         when(mContext.getSystemService(ConnectivityManager.class)).thenReturn(mConnectivityManager);
         when(mConnectivityManager.getAllNetworks()).thenReturn(networkInfo);
@@ -103,6 +106,15 @@ public class HttpConnectionTest {
         assertEquals(200, res.getStatusCode());
         assertEquals("3gpp-gba-tmpi", res.getServer());
         assertEquals("application/vnd.3gpp.bsf+xml", res.getContentType());
+    }
+
+    @Test
+    public void testGetHttpUrlConnection() throws IOException {
+        mHttpConnection = new HttpConnection("mobile_xcap", 0, mContext, 1);
+        DataApp2Stack request = new DataApp2Stack();
+        request.setUri("https://bsf.msg.pc.t-mobile.com:443/");
+        mHttpConnection.createAndSendTransaction(request);
+        verify(mConnectivityManager, atLeastOnce()).getNetworkCapabilities(any());
     }
 
     private class MockHttpConnection extends HttpConnection {

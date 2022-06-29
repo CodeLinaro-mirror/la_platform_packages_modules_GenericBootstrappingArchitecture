@@ -22,7 +22,6 @@ import com.android.gbaservice.NafKeyName;
 import com.android.gbaservice.NafSessKey;
 import com.android.gbaservice.bootstrapping.aka.CAkaDigestCalculator;
 import com.android.gbaservice.bootstrapping.wrappers.GbaType;
-import com.android.gbaservice.bootstrapping.wrappers.Nonce;
 import com.android.gbaservice.http.GbaHttp;
 import com.android.gbaservice.kdf.Kdf;
 import com.android.gbaservice.settings.ISettingsProvider;
@@ -76,8 +75,8 @@ public class BootstrappingGbaMe extends BootstrappingImpl {
 
     public BootstrappingGbaMe(final ISettingsProvider _settingsProvider,
             final TelephonyManagerGba _telephonyManagerGba) {
-        GbaLog.d(TAG, "BootstrappingGbaMe(...)#started"
-                + " settingsProvider=" + _settingsProvider + " telephonyManagerGba="
+        GbaLog.d(TAG, "BootstrappingGbaMe() "
+                + " settingsProvider = " + _settingsProvider + " telephonyManagerGba = "
                 + _telephonyManagerGba);
 
         if (_telephonyManagerGba == null) {
@@ -110,14 +109,12 @@ public class BootstrappingGbaMe extends BootstrappingImpl {
                 mSettingsProvider.getBsfSettings().getRatPolicy(), mSettingsProvider.getContext(),
                 _telephonyManagerGba.getSubId());
         mGbaType = getGbaType();
-
-        GbaLog.i(TAG, "BootstrappingGbaMe()");
     }
 
 
     @Override
     protected void calculateNafKey(NafId nafId, byte[] rand, NafSessKey nafSessionKey) {
-        GbaLog.d(TAG, "calculateNafKey()#started   nafId=" + nafId + "   rand="
+        GbaLog.d(TAG, "calculateNafKey() nafId = " + nafId + "   rand = "
                 + Arrays.toString(rand));
 
         if (nafSessionKey == null) {
@@ -137,9 +134,6 @@ public class BootstrappingGbaMe extends BootstrappingImpl {
 
         nafSessionKey.setKey(keyKsNaf);
         nafSessionKey.setNafKeyName(NafKeyName.KS_NAF);
-
-        GbaLog.d(TAG, "calculateNafKey()#finished   keyKsNaf=" +
-                Nonce.byteArrayToHexString(keyKsNaf));
     }
 
     @Override
@@ -165,7 +159,7 @@ public class BootstrappingGbaMe extends BootstrappingImpl {
         if (akaResponse == null) {
             GbaLog.e(TAG, "Something wrong with keys derivation from received nonce.");
         }
-        GbaLog.d(TAG, "calculateAuthAndRes()#finished akaResponse=" + akaResponse);
+        GbaLog.d(TAG, "calculateAuthAndRes() akaResponse = " + akaResponse);
         return akaResponse;
     }
 

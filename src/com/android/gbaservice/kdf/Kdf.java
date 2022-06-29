@@ -31,8 +31,6 @@ public class Kdf {
     public byte[] calculateKsNaf(final byte[] ck, final byte[] ik, final byte[] rand,
             final String impi, final NafId nafId) {
         // Ks_NAF = KDF (Ks, "gba-me", RAND, IMPI, NAF_Id); Ks = CK || IK concatenated
-        GbaLog.i(TAG, "calculateKsNaf#started ==============================================");
-
         GbaLog.d(TAG, "calculateKsNaf# ck=" + Arrays.toString(ck) +
                 ", ckHex=" + FastHex.toStrLo(ck));
         GbaLog.d(TAG, "calculateKsNaf# ik=" + Arrays.toString(ik) +
@@ -59,8 +57,6 @@ public class Kdf {
 
         final byte[] res = kdfCalculator.calculateKdf(ck, ik, kdfParamFc, pair0, pair1, pair2,
                 pair3);
-
-        GbaLog.i(TAG, "calculateKsNaf#finished =============================================");
         return res;
     }
 

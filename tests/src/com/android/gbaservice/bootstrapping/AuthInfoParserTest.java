@@ -24,9 +24,6 @@ import org.junit.Before;
 import org.junit.Test;
 
 public class AuthInfoParserTest {
-
-    String mAuthInfoLine = "rspauth=RSPATH, qop=auth-int, cnonce=CNONCE, nc=00000001";
-
     IAuthInfoHeaderParser mAuthInfoParser;
 
     @Before
@@ -36,10 +33,25 @@ public class AuthInfoParserTest {
 
     @Test
     public void testAuthInfoParse() {
-        AuthInfoHeader authInfoParser = mAuthInfoParser.parse(mAuthInfoLine);
+        String authInfo =
+                "rspauth=RSPATH, nextnonce=NEXTNONCE, qop=auth-int, cnonce=CNONCE, nc=00000001";
+        AuthInfoHeader authInfoParser = mAuthInfoParser.parse(authInfo);
         assertNotNull(authInfoParser);
         assertEquals("RSPATH", authInfoParser.getRspauth());
+        assertEquals("NEXTNONCE", authInfoParser.getNonce());
         assertEquals("auth-int", authInfoParser.getQop());
+        assertEquals("CNONCE", authInfoParser.getCnonce());
+        assertEquals("00000001", authInfoParser.getNonceCount());
+    }
+
+    @Test
+    public void testAuthInfoParseWithNonce() {
+        String authInfo = "rspauth=RSPATH, nonce=NONCE, qop=auth, cnonce=CNONCE, nc=00000001";
+        AuthInfoHeader authInfoParser = mAuthInfoParser.parse(authInfo);
+        assertNotNull(authInfoParser);
+        assertEquals("RSPATH", authInfoParser.getRspauth());
+        assertEquals("NONCE", authInfoParser.getNonce());
+        assertEquals("auth", authInfoParser.getQop());
         assertEquals("CNONCE", authInfoParser.getCnonce());
         assertEquals("00000001", authInfoParser.getNonceCount());
     }
