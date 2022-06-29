@@ -97,8 +97,7 @@ public class AospGbaService extends GbaService {
      * we will perform GBA procedure for the next request
      */
     private void performGba(GbaRequestData requestData) {
-        int slotId = SubscriptionManager.getSlotIndex(requestData.getSubscriptionId());
-        if (!SubscriptionManager.isValidSlotIndex(slotId)) {
+        if (!SubscriptionManager.isValidSubscriptionId(requestData.getSubscriptionId())) {
             GbaLog.d(TAG, "GBA failure: " + TelephonyManager.GBA_FAILURE_REASON_UNKNOWN);
             reportAuthenticationFailure(requestData.getToken(),
                     TelephonyManager.GBA_FAILURE_REASON_UNKNOWN);
