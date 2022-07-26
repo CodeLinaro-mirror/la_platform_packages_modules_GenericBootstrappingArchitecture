@@ -16,11 +16,11 @@
 
 package com.android.gbaservice;
 
-import com.android.gbaservice.bootstrapping.bsfclient.BootstrappingException;
 import com.android.gbaservice.bootstrapping.bsfclient.BootstrappingGbaMe;
 import com.android.gbaservice.bootstrapping.bsfclient.BootstrappingGbaU;
+import com.android.gbaservice.bootstrapping.bsfclient.BootstrappingImpl;
 import com.android.gbaservice.settings.ISettingsProvider;
-import com.android.gbaservice.telephony.TelephonyManagerGbaMe;
+import com.android.gbaservice.telephony.TelephonyManagerGba;
 import com.android.gbaservice.telephony.TelephonyManagerGbaU;
 
 import java.io.IOException;
@@ -31,32 +31,23 @@ public class GbaNetworkTask {
     protected final ISettingsProvider mSettingsProvider;
     protected final String mNafFQDN;
     protected final byte[] mNafSecurityProtocolId;
-    protected TelephonyManagerGbaU mTelephoneManagerGbaU = null;
-    protected TelephonyManagerGbaMe mTelephoneManagerGbaMe = null;
+    protected TelephonyManagerGba mTelephoneManagerGba = null;
     protected AtomicReference<GbaResult> mGbaResultHolder = new AtomicReference<>(null);
 
-    public GbaNetworkTask(TelephonyManagerGbaU telephonyManagerGbaU, String nafFqdn,
+    public GbaNetworkTask(TelephonyManagerGba telephonyManagerGba, String nafFqdn,
             ISettingsProvider settingsProvider, byte[] nafSecureProtocolId) {
-        this.mTelephoneManagerGbaU = telephonyManagerGbaU;
+        this.mTelephoneManagerGba = telephonyManagerGba;
         this.mSettingsProvider = settingsProvider;
         this.mNafFQDN = nafFqdn;
         this.mNafSecurityProtocolId = nafSecureProtocolId;
     }
 
-    public GbaNetworkTask(TelephonyManagerGbaMe telephonyManagerGbaMe, String nafFqdn,
-            ISettingsProvider settingsProvider, byte[] nafSecureProtocolId) {
-        this.mTelephoneManagerGbaMe = telephonyManagerGbaMe;
-        this.mSettingsProvider = settingsProvider;
-        this.mNafFQDN = nafFqdn;
-        this.mNafSecurityProtocolId = nafSecureProtocolId;
-    }
-
-    private void gbaCreateThread(final String typeOfGba) {
+    private void gbaCreateThread() {
         final Thread gbaThread = new Thread() {
             @Override
             public void run() {
                 try {
-                    mGbaResultHolder.set(generateKey(typeOfGba));
+                    mGbaResultHolder.set(generateKey());
                 } catch (Throwable e) {
                     // TODO Auto-generated catch block
                     e.printStackTrace();
@@ -78,29 +69,24 @@ public class GbaNetworkTask {
         return mGbaResultHolder.get();
     }
 
-    public void performGba(String typeOfGba) {
-        gbaCreateThread(typeOfGba);
+    public void performGba() {
+        gbaCreateThread();
     }
 
-    private GbaResult generateKey(String typeOfGba) throws
-            IOException,
-            NoSuchAlgorithmException,
-            BootstrappingException {
+    private GbaResult generateKey() throws IOException, NoSuchAlgorithmException {
         GbaResult gbaResult = null;
+        BootstrappingImpl gbaBootstrap = null;
 
-        if (typeOfGba.equalsIgnoreCase("3GPP-bootstrapping-uicc")) {
-            final BootstrappingGbaU gbaBootstrap = new BootstrappingGbaU(
-                    mTelephoneManagerGbaU, mSettingsProvider);
-            NafId nafId = new NafId(mNafFQDN, mNafSecurityProtocolId);
-
-            gbaResult = gbaBootstrap.bootstrap(nafId);
+        if (mTelephoneManagerGba instanceof TelephonyManagerGbaU) {
+            gbaBootstrap = new BootstrappingGbaU(mTelephoneManagerGba, mSettingsProvider);
         } else {
-            final BootstrappingGbaMe gbaBootstrap = new BootstrappingGbaMe(
-                    mSettingsProvider, mTelephoneManagerGbaMe);
-            NafId nafId = new NafId(mNafFQDN, mNafSecurityProtocolId);
-
-            gbaResult = gbaBootstrap.bootstrap(nafId);
+            gbaBootstrap = new BootstrappingGbaMe(mTelephoneManagerGba, mSettingsProvider);
         }
+
+        NafId nafId = new NafId(mNafFQDN, mNafSecurityProtocolId);
+
+        gbaResult = gbaBootstrap.bootstrap(nafId);
+
         return gbaResult;
     }
 }

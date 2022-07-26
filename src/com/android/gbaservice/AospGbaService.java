@@ -119,6 +119,12 @@ public class AospGbaService extends GbaService {
                     + TelephonyManager.GBA_FAILURE_REASON_INCORRECT_NAF_ID);
             reportAuthenticationFailure(requestData.getToken(),
                     TelephonyManager.GBA_FAILURE_REASON_INCORRECT_NAF_ID);
+        } else if (nafUri.contains("3GPP-bootstrapping-digest")) {
+            //This GBA_MODE is not supported yet.
+            GbaLog.d(TAG, "GBA failure: "
+                    + TelephonyManager.GBA_FAILURE_REASON_FEATURE_NOT_SUPPORTED);
+            reportAuthenticationFailure(requestData.getToken(),
+                    TelephonyManager.GBA_FAILURE_REASON_FEATURE_NOT_SUPPORTED);
         } else if (requestData.getSecurityProtocol().length != 5) {
             GbaLog.d(TAG, "GBA failure: "
                     + TelephonyManager.GBA_FAILURE_REASON_SECURITY_PROTOCOL_NOT_SUPPORTED);

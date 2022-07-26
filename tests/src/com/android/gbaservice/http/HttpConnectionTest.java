@@ -28,6 +28,7 @@ import static org.mockito.Mockito.when;
 import android.content.Context;
 import android.net.ConnectivityManager;
 import android.net.Network;
+import android.telephony.TelephonyManager;
 
 import androidx.test.core.app.ApplicationProvider;
 
@@ -109,12 +110,13 @@ public class HttpConnectionTest {
     }
 
     @Test
-    public void testGetHttpUrlConnection() throws IOException {
+    public void testGetHttpUrlConnection() {
         mHttpConnection = new HttpConnection("mobile_xcap", 0, mContext, 1);
         DataApp2Stack request = new DataApp2Stack();
-        request.setUri("https://bsf.msg.pc.t-mobile.com:443/");
-        mHttpConnection.createAndSendTransaction(request);
+        request.setUri("https://bsf.msg.pc.network.com:443/");
+        DataStack2App res = mHttpConnection.createAndSendTransaction(request);
         verify(mConnectivityManager, atLeastOnce()).getNetworkCapabilities(any());
+        assertEquals(TelephonyManager.GBA_FAILURE_REASON_NETWORK_FAILURE, res.getStatusCode());
     }
 
     private class MockHttpConnection extends HttpConnection {

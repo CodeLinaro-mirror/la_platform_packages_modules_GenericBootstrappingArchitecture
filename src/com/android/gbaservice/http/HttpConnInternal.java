@@ -31,6 +31,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
+import java.util.List;
 
 abstract class HttpConnInternal implements IHttpConnection {
     private static final String MOBILE_XCAP = "mobile_xcap";
@@ -125,8 +126,20 @@ abstract class HttpConnInternal implements IHttpConnection {
             response.setWWWAuthInfo(null);
         } else {
             GbaLog.i("GBA", " This is 2nd GET so no need to authenticate ");
-            authenticateHeader = httpUrlConn.getHeaderField("Authentication-Info");
-            response.setWWWAuthInfo(authenticateHeader);
+            StringBuilder authenticateInfoHeader = new StringBuilder();
+
+            /** The below logic is to handle multiple Authentication-Info headers passed
+             * in case of GCF testing.
+             */
+
+            List<String> authenticationInfoList = httpUrlConn.getHeaderFields().get(
+                    "Authentication-Info");
+            if (authenticationInfoList != null) {
+                for (String s : authenticationInfoList) {
+                    authenticateInfoHeader.append(s);
+                }
+            }
+            response.setWWWAuthInfo(authenticateInfoHeader.toString());
             response.setWWWAuthenticate(null);
         }
 

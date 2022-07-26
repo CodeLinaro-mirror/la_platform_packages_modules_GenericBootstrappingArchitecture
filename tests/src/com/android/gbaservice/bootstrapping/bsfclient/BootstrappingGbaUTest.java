@@ -99,8 +99,7 @@ public class BootstrappingGbaUTest {
     }
 
     @Test
-    public void testBootstrapForU()
-            throws IOException, NoSuchAlgorithmException, BootstrappingException {
+    public void testBootstrapForU() throws IOException, NoSuchAlgorithmException {
         when(mTelephonyManager.getIccAuthentication(anyInt(), anyInt(), anyString()))
                 .thenReturn("2wjOanPBoNzw1BDgSUJizMGcjnGwuYAiH0QFEMeQ7jlWdm772shqborI5tgA");
         when(mGbaHttpProvider.execute(any())).thenReturn(getInitialResponse()).thenReturn(

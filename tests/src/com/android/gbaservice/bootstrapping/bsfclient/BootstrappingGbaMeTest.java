@@ -88,7 +88,7 @@ public class BootstrappingGbaMeTest {
         BsfInputSettingsParser parsBsfObj = new BsfInputSettingsParser("gba-me");
         mSettingsProvider = parsBsfObj.parseAndFillGbaParams(mContext, slotId, appTypeIsim);
         mSettingsProvider.setContext(mContext);
-        mBootstrappingGbaMe = new BootstrappingGbaMe(mSettingsProvider, mTelephonyManagerGbaMe);
+        mBootstrappingGbaMe = new BootstrappingGbaMe(mTelephonyManagerGbaMe, mSettingsProvider);
         mBootstrappingGbaMe.mGbaHttpProvider = mGbaHttpProvider;
         mNafId = new NafId("xcap.ims.mnc861.mcc405.pub.3gppnetwork.org",
                 new byte[]{1, 0, 0, 0, 2});
@@ -96,14 +96,12 @@ public class BootstrappingGbaMeTest {
 
     @Test
     public void testBootstrappingMeThrowsExceptionIfTelephonyManagerGbaMeIsNull() {
-        assertThrows(
-                IllegalArgumentException.class,
-                () -> new BootstrappingGbaMe(mSettingsProvider, null));
+        assertThrows(IllegalArgumentException.class,
+                () -> new BootstrappingGbaMe(null, mSettingsProvider));
     }
 
     @Test
-    public void testBootstrapMe()
-            throws IOException, NoSuchAlgorithmException, BootstrappingException {
+    public void testBootstrapMe() throws IOException, NoSuchAlgorithmException {
         when(mTelephonyManager.getIccAuthentication(anyInt(), anyInt(), anyString()))
                 .thenReturn("2wjOanPBoNzw1BDgSUJizMGcjnGwuYAiH0QFEMeQ7jlWdm772shqborI5tgA");
         when(mGbaHttpProvider.execute(any())).thenReturn(getInitialResponse()).thenReturn(
@@ -115,7 +113,8 @@ public class BootstrappingGbaMeTest {
     }
 
     @Test
-    public void testBootstrapFailureMeThrowsExceptionForLastResponse() throws IOException {
+    public void testBootstrapFailureMeThrowsExceptionForLastResponse()
+            throws IOException, NoSuchAlgorithmException {
         DataStack2App invalidLastResponse = new DataStack2App();
         invalidLastResponse.setStatusCode(401);
         invalidLastResponse.setServer("BSF-Server");
@@ -128,29 +127,34 @@ public class BootstrappingGbaMeTest {
                 .thenReturn("2wjOanPBoNzw1BDgSUJizMGcjnGwuYAiH0QFEMeQ7jlWdm772shqborI5tgA");
         when(mGbaHttpProvider.execute(any())).thenReturn(getInitialResponse()).thenReturn(
                 invalidLastResponse);
-        assertThrows(BootstrappingException.class, () -> mBootstrappingGbaMe.bootstrap(mNafId));
+        GbaResult response = mBootstrappingGbaMe.bootstrap(mNafId);
+        assertEquals(TelephonyManager.GBA_FAILURE_REASON_NETWORK_FAILURE,
+                response.getResponseCode());
     }
 
     @Test
-    public void testBootstrapFailureMeForLastResponse() throws IOException {
+    public void testBootstrapFailureMeForLastResponse() throws IOException,
+            NoSuchAlgorithmException {
         when(mTelephonyManager.getIccAuthentication(anyInt(), anyInt(), anyString()))
                 .thenReturn("2wjOanPBoNzw1BDgSUJizMGcjnGwuYAiH0QFEMeQ7jlWdm772shqborI5tgA");
         DataStack2App failResponse = new DataStack2App();
         failResponse.setStatusCode(503);
         when(mGbaHttpProvider.execute(any())).thenReturn(getInitialResponse()).thenReturn(
                 failResponse);
-        assertThrows(BootstrappingException.class, () -> mBootstrappingGbaMe.bootstrap(mNafId));
+        GbaResult response = mBootstrappingGbaMe.bootstrap(mNafId);
+        assertEquals(TelephonyManager.GBA_FAILURE_REASON_NETWORK_FAILURE,
+                response.getResponseCode());
     }
 
     @Test
-    public void testBootstrapFailureMeFor403Response()
-            throws IOException, NoSuchAlgorithmException, BootstrappingException {
+    public void testBootstrapFailureMeFor403Response() throws IOException,
+            NoSuchAlgorithmException {
         BsfInputSettingsParser parsBsfObj = new BsfInputSettingsParser("gba-me");
         SettingsProviderImpl settingsProvider = parsBsfObj.parseAndFillGbaParams(mContext, 1, 5);
         settingsProvider.setContext(mContext);
         IBsfParams bsfParams = settingsProvider.getBsfSettings();
         bsfParams.setBsfFullDnsName(null);
-        mBootstrappingGbaMe = new BootstrappingGbaMe(settingsProvider, mTelephonyManagerGbaMe);
+        mBootstrappingGbaMe = new BootstrappingGbaMe(mTelephonyManagerGbaMe, settingsProvider);
         mBootstrappingGbaMe.mGbaHttpProvider = mGbaHttpProvider;
         when(mTelephonyManager.getIccAuthentication(anyInt(), anyInt(), anyString()))
                 .thenReturn("2wjOanPBoNzw1BDgSUJizMGcjnGwuYAiH0QFEMeQ7jlWdm772shqborI5tgA");
@@ -162,13 +166,15 @@ public class BootstrappingGbaMeTest {
     }
 
     @Test
-    public void testBootstrappFailureFor503Response() throws IOException {
+    public void testBootstrappFailureFor503Response() throws IOException, NoSuchAlgorithmException {
         when(mTelephonyManager.getIccAuthentication(anyInt(), anyInt(), anyString()))
                 .thenReturn("2wjOanPBoNzw1BDgSUJizMGcjnGwuYAiH0QFEMeQ7jlWdm772shqborI5tgA");
         DataStack2App failResponse = new DataStack2App();
         failResponse.setStatusCode(503);
         when(mGbaHttpProvider.execute(any())).thenReturn(failResponse).thenReturn(failResponse);
-        assertThrows(BootstrappingException.class, () -> mBootstrappingGbaMe.bootstrap(mNafId));
+        GbaResult response = mBootstrappingGbaMe.bootstrap(mNafId);
+        assertEquals(TelephonyManager.GBA_FAILURE_REASON_NETWORK_FAILURE,
+                response.getResponseCode());
     }
 
     @Test
@@ -204,8 +210,7 @@ public class BootstrappingGbaMeTest {
     @Test
     public void testCalculateNafKeyThrowsIllegalArgumentException() {
         NafId nafId = new NafId(mRand);
-        assertThrows(
-                IllegalArgumentException.class,
+        assertThrows(IllegalArgumentException.class,
                 () -> mBootstrappingGbaMe.calculateNafKey(nafId, mRand, null));
     }
 
@@ -213,8 +218,7 @@ public class BootstrappingGbaMeTest {
     public void testCalculateNafKeyThrowsIllegalStateException() {
         NafId nafId = new NafId(mRand);
         NafSessKey nafSessionKey = new NafSessKey();
-        assertThrows(
-                IllegalStateException.class,
+        assertThrows(IllegalStateException.class,
                 () -> mBootstrappingGbaMe.calculateNafKey(nafId, mRand, nafSessionKey));
     }
 

@@ -18,6 +18,7 @@ package com.android.gbaservice.http;
 
 import android.content.Context;
 import android.net.Network;
+import android.telephony.TelephonyManager;
 
 import com.android.gbaservice.util.GbaLog;
 import com.android.gbaservice.util.data.DataApp2Stack;
@@ -61,31 +62,37 @@ class HttpConnection extends HttpConnInternal {
         }
     }
 
-    public DataStack2App createAndSendTransaction(DataApp2Stack appData) throws IOException {
+    public DataStack2App createAndSendTransaction(DataApp2Stack appData) {
         mUri = appData.getUri();
+        try {
+            getHttpURLConnection();
 
-        getHttpURLConnection();
+            GbaLog.d(TAG, "mConnection status " + mConnection);
+            // Sets timer values
+            mConnection.setConnectTimeout(25000);
+            mConnection.setReadTimeout(10000);
+            mConnection.setRequestMethod("GET");
+            mConnection.setRequestProperty("Connection", "Keep-Alive");
+            setExtraHeader(mConnection, appData);
+            HttpLogData.displayOutgoingMessage(mConnection);
 
-        GbaLog.d(TAG, "mConnection status " + mConnection);
-        // Sets timer values
-        mConnection.setConnectTimeout(25000);
-        mConnection.setReadTimeout(10000);
-        mConnection.setRequestMethod("GET");
-        mConnection.setRequestProperty("Connection", "Keep-Alive");
-        setExtraHeader(mConnection, appData);
-        HttpLogData.displayOutgoingMessage(mConnection);
+            mConnection.connect();
 
-        mConnection.connect();
+            GbaLog.d(TAG, "mConnection connect  " + mConnection.getURL());
 
-        GbaLog.d(TAG, "mConnection connect  " + mConnection.getURL());
-
-        DataStack2App response = getResponseFromConnection(mConnection);
-        if (response == null) {
-            GbaLog.e(TAG, "Response from the Connection is Null, "
-                    + "something wrong with the connection!!!");
-            return null;
+            DataStack2App response = getResponseFromConnection(mConnection);
+            if (response == null) {
+                GbaLog.e(TAG, "Response from the Connection is Null, "
+                        + "something wrong with the connection!!!");
+                return null;
+            }
+            HttpLogData.displayIncomingMessage(mConnection, response.getParseXmlEntity());
+            return response;
+        } catch (Exception e) {
+            DataStack2App response = new DataStack2App();
+            response.setStatusCode(TelephonyManager.GBA_FAILURE_REASON_NETWORK_FAILURE);
+            GbaLog.e(TAG, "Exception thrown : " + e.getMessage());
+            return response;
         }
-        HttpLogData.displayIncomingMessage(mConnection, response.getParseXmlEntity());
-        return response;
     }
 }

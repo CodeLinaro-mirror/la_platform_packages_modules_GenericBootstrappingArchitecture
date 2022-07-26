@@ -16,6 +16,7 @@
 
 package com.android.gbaservice.bootstrapping.bsfclient;
 
+import android.telephony.TelephonyManager;
 import android.text.TextUtils;
 
 import com.android.gbaservice.BsfId;
@@ -73,10 +74,7 @@ public abstract class BootstrappingImpl {
     /**
      * bootstrap starts
      */
-    public GbaResult bootstrap(final NafId nafId) throws
-            IOException,
-            NoSuchAlgorithmException,
-            BootstrappingException {
+    public GbaResult bootstrap(final NafId nafId) throws IOException, NoSuchAlgorithmException {
         GbaLog.d(TAG, "bootstrap() nafId = " + nafId);
 
         final BsfId bsfId4Tmpi = calculateBsfId4Tmpi(nafId);
@@ -153,14 +151,14 @@ public abstract class BootstrappingImpl {
                             + "validation passed successfully");
 
                     nafSessionKey = parseBsfXmlFromResponse(lastBsfResponse);
-                    if (null != nafSessionKey) {
+                    if (nafSessionKey != null) {
                         storeNafKeyParameters(rand, nafSessionKey.getBtid(),
                                 nafSessionKey.getKeyLifeTime());
 
                         calculateNafKey(nafId, rand, nafSessionKey);
                     } else {
-                        throw new BootstrappingException(
-                                "NafSessionKey is null (XML parsing error)");
+                        return new GbaResult(null,
+                                TelephonyManager.GBA_FAILURE_REASON_NETWORK_FAILURE);
                     }
                     printUiccStatus();
                     break;
@@ -181,8 +179,7 @@ public abstract class BootstrappingImpl {
         } while (currentBsfRequestNumber < BSF_REQUESTS_LIMIT);
 
         if (currentBsfRequestNumber == BSF_REQUESTS_LIMIT && nafSessionKey == null) {
-            throw new BootstrappingException(
-                    "The limit of requests reached, Hence key isn't calculated.");
+            return new GbaResult(null, TelephonyManager.GBA_FAILURE_REASON_NETWORK_FAILURE);
         }
 
         GbaLog.d(TAG, "bootstrap() nafSessionKey = " + nafSessionKey);
@@ -239,7 +236,7 @@ public abstract class BootstrappingImpl {
 
         final AkaDigestCalculationContext akaDigestCalculationContext =
                 new AkaDigestCalculationContext(qop, algorithm, mUserName, realm, passw, nonce,
-                        cnonce, nc, method, digestUriValue, entityBody);
+                cnonce, nc, method, digestUriValue, entityBody);
 
         final String response = mAkaDigestCalc.calculateRequestDigest(akaDigestCalculationContext);
 

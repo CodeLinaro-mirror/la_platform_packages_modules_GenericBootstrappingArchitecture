@@ -73,27 +73,27 @@ public class BootstrappingGbaMe extends BootstrappingImpl {
         return RJIL_MCC_MNC_TABLE.contains(mncmccCode);
     }
 
-    public BootstrappingGbaMe(final ISettingsProvider _settingsProvider,
-            final TelephonyManagerGba _telephonyManagerGba) {
+    public BootstrappingGbaMe(final TelephonyManagerGba telephonyManagerGba,
+            final ISettingsProvider settingsProvider) {
         GbaLog.d(TAG, "BootstrappingGbaMe() "
-                + " settingsProvider = " + _settingsProvider + " telephonyManagerGba = "
-                + _telephonyManagerGba);
+                + " settingsProvider = " + settingsProvider + " telephonyManagerGba = "
+                + telephonyManagerGba);
 
-        if (_telephonyManagerGba == null) {
+        if (telephonyManagerGba == null) {
             throw new IllegalArgumentException("telephonySupport must be not null.");
         }
-        mSettingsProvider = (SettingsProviderImpl) _settingsProvider;
+        mSettingsProvider = (SettingsProviderImpl) settingsProvider;
 
-        _telephonyManagerGba.setAppType(mSettingsProvider.getBsfSettings().getAppType());
-        mImei = _telephonyManagerGba.getImei();
-        mImpi = _telephonyManagerGba.getImpi(mSettingsProvider.getBsfSettings().isIsimOn());
+        telephonyManagerGba.setAppType(mSettingsProvider.getBsfSettings().getAppType());
+        mImei = telephonyManagerGba.getImei();
+        mImpi = telephonyManagerGba.getImpi(mSettingsProvider.getBsfSettings().isIsimOn());
 
         // some parameters might have received from other app.
         // for remaining some we populated with SettingsDefaultValueProvider
         // which are not dependent on mnc mcc (schema, uri, port)
         // other null params we will update whereas we received impi from telephony
 
-        String mccmncCode = _telephonyManagerGba.getNetworkOperator();
+        String mccmncCode = telephonyManagerGba.getNetworkOperator();
         GbaLog.d(TAG, "Getting Operator Info - " + "mccmncCode = " + mccmncCode);
 
         mIsRJILOperator = isRJILOperator(mccmncCode);
@@ -103,11 +103,11 @@ public class BootstrappingGbaMe extends BootstrappingImpl {
 
         mAkaDigestCalc = new CAkaDigestCalculator();
 
-        telephonyManagerGbaMe = (TelephonyManagerGbaMe) _telephonyManagerGba;
+        telephonyManagerGbaMe = (TelephonyManagerGbaMe) telephonyManagerGba;
 
         mGbaHttpProvider = new GbaHttp(mSettingsProvider.getBsfSettings().getPdnType(),
                 mSettingsProvider.getBsfSettings().getRatPolicy(), mSettingsProvider.getContext(),
-                _telephonyManagerGba.getSubId());
+                telephonyManagerGba.getSubId());
         mGbaType = getGbaType();
     }
 

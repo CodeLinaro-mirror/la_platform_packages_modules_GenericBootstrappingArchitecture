@@ -18,7 +18,6 @@ package com.android.gbaservice;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.spy;
@@ -58,7 +57,7 @@ public class GbaAuthManagerImplTest {
         when(mContext.getSystemService(CarrierConfigManager.class)).thenReturn(
                 mCarrierConfigManager);
         when(mCarrierConfigManager.getConfigForSubId(1)).thenReturn(null);
-        mGbaAuthManagerImpl = new MockGbaAuthManagerImpl(mContext);
+        mGbaAuthManagerImpl = new FakeGbaAuthManagerImpl(mContext);
     }
 
     @Test
@@ -68,7 +67,7 @@ public class GbaAuthManagerImplTest {
         nafSessionKey.setBtid("BTid");
         nafSessionKey.setKeyLifeTime("KeyLifeTimer");
         GbaResult gbaResult = new GbaResult(nafSessionKey, 200);
-        doNothing().when(mMockGbaNetworkTask).performGba(any());
+        doNothing().when(mMockGbaNetworkTask).performGba();
         when(mMockGbaNetworkTask.getGbaResult()).thenReturn(gbaResult);
         IGbaParams gbaParams = mGbaAuthManagerImpl.performGbaAuthentication(mSubscriptionId, mToken,
                 TelephonyManager.APPTYPE_ISIM, nafUrl, mSecurityProtocolId, true);
@@ -83,7 +82,7 @@ public class GbaAuthManagerImplTest {
         nafSessionKey.setBtid("BTid");
         nafSessionKey.setKeyLifeTime("KeyLifeTimer");
         GbaResult gbaResult = new GbaResult(nafSessionKey, 200);
-        doNothing().when(mMockGbaNetworkTask).performGba(any());
+        doNothing().when(mMockGbaNetworkTask).performGba();
         when(mMockGbaNetworkTask.getGbaResult()).thenReturn(gbaResult);
         IGbaParams gbaParams = mGbaAuthManagerImpl.performGbaAuthentication(mSubscriptionId, mToken,
                 TelephonyManager.APPTYPE_USIM, nafUrl, mSecurityProtocolId, true);
@@ -94,7 +93,7 @@ public class GbaAuthManagerImplTest {
     @Test
     public void testPerformGbaAuthenticationWithFalseBootstrap() {
         String nafUrl = "3GPP-bootstrapping-uicc@naf.operator.com";
-        doNothing().when(mMockGbaNetworkTask).performGba(any());
+        doNothing().when(mMockGbaNetworkTask).performGba();
         when(mMockGbaNetworkTask.getGbaResult()).thenReturn(null);
         IGbaParams gbaParams = mGbaAuthManagerImpl.performGbaAuthentication(mSubscriptionId, mToken,
                 TelephonyManager.APPTYPE_USIM, nafUrl, mSecurityProtocolId, false);
@@ -104,8 +103,7 @@ public class GbaAuthManagerImplTest {
     @Test
     public void testPerformGbaAuthenticationReturnNull() {
         String nafUrl = "3GPP-bootstrapping-uicc@naf.operator.com";
-        GbaResult gbaResult = new GbaResult(null, 0);
-        doNothing().when(mMockGbaNetworkTask).performGba(any());
+        doNothing().when(mMockGbaNetworkTask).performGba();
         when(mMockGbaNetworkTask.getGbaResult()).thenReturn(null);
         IGbaParams gbaParams = mGbaAuthManagerImpl.performGbaAuthentication(mSubscriptionId, mToken,
                 TelephonyManager.APPTYPE_USIM, nafUrl, mSecurityProtocolId, true);
@@ -118,7 +116,8 @@ public class GbaAuthManagerImplTest {
         mGbaAuthManagerImpl = new GbaAuthManagerImpl(mContext);
         IGbaParams gbaParams = mGbaAuthManagerImpl.performGbaAuthentication(mSubscriptionId, mToken,
                 TelephonyManager.APPTYPE_ISIM, nafUrl, mSecurityProtocolId, true);
-        assertNull(gbaParams);
+        assertEquals(TelephonyManager.GBA_FAILURE_REASON_NETWORK_FAILURE,
+                gbaParams.getResponseCode());
     }
 
     @Test
@@ -127,18 +126,19 @@ public class GbaAuthManagerImplTest {
         mGbaAuthManagerImpl = new GbaAuthManagerImpl(mContext);
         IGbaParams gbaParams = mGbaAuthManagerImpl.performGbaAuthentication(mSubscriptionId, mToken,
                 TelephonyManager.APPTYPE_USIM, nafUrl, mSecurityProtocolId, true);
-        assertNull(gbaParams);
+        assertEquals(TelephonyManager.GBA_FAILURE_REASON_NETWORK_FAILURE,
+                gbaParams.getResponseCode());
     }
 
-    class MockGbaAuthManagerImpl extends GbaAuthManagerImpl {
-        MockGbaAuthManagerImpl(Context context) {
+    class FakeGbaAuthManagerImpl extends GbaAuthManagerImpl {
+        FakeGbaAuthManagerImpl(Context context) {
             super(context);
         }
 
         @Override
-        protected void getGbaNetworkTask(String nafFqdn, byte[] nafSecureProtocolId, int subId,
-                int appType, String gbaType) {
-            mGbaAuthManagerImpl.mGbaNetworkTask = mMockGbaNetworkTask;
+        protected GbaNetworkTask getGbaNetworkTask(String nafFqdn, byte[] nafSecureProtocolId,
+                int subId, int appType, String gbaType) {
+            return mMockGbaNetworkTask;
         }
     }
 }
