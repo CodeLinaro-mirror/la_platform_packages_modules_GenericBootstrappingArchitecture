@@ -43,7 +43,18 @@ public class BsfIdTest {
     }
 
     @Test
+    public void testBsfIdExceptionWithInvalidDnsName() {
+        assertThrows(IllegalArgumentException.class,
+                () -> new BsfId(null, mUaSecurityProtocolId));
+    }
+
+    @Test
     public void testBsfIdThrowsExceptionForBsfIdBin() {
+        assertThrows(IllegalArgumentException.class, () -> new BsfId(null));
+    }
+
+    @Test
+    public void testBsfIdThrowsExceptionForBsfIdBinLength() {
         byte[] invalidLength = new byte[]{1, 0, 0, 0};
         assertThrows(IllegalArgumentException.class, () -> new BsfId(invalidLength));
     }

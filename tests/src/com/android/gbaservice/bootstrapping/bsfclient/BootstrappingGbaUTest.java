@@ -173,6 +173,16 @@ public class BootstrappingGbaUTest {
     }
 
     @Test
+    public void testNafKeyCalculationException() throws IOException, NoSuchAlgorithmException {
+        when(mTelephonyManager.getIccAuthentication(anyInt(), anyInt(), anyString()))
+                .thenReturn("2wU4VvWCKgU5XMSbagSDQzRr").thenReturn(null);
+        when(mGbaHttpProvider.execute(any())).thenReturn(getInitialResponse()).thenReturn(
+                getFinalResponse());
+        GbaResult result = mBootstrappingGbaU.bootstrap(mNafId);
+        assertEquals(TelephonyManager.GBA_FAILURE_REASON_UNKNOWN, result.getResponseCode());
+    }
+
+    @Test
     public void testGetGbaType() {
         assertEquals(GbaType.GBA_U, mBootstrappingGbaU.getGbaType());
     }

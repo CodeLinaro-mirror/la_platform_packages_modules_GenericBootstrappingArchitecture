@@ -156,6 +156,11 @@ public abstract class BootstrappingImpl {
                                 nafSessionKey.getKeyLifeTime());
 
                         calculateNafKey(nafId, rand, nafSessionKey);
+                        if (nafSessionKey.getKey() == null) {
+                            GbaLog.d(TAG, "Key isn't calculated. Hence returning GBA failure");
+                            return new GbaResult(null,
+                                    TelephonyManager.GBA_FAILURE_REASON_UNKNOWN);
+                        }
                     } else {
                         return new GbaResult(null,
                                 TelephonyManager.GBA_FAILURE_REASON_NETWORK_FAILURE);

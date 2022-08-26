@@ -16,8 +16,6 @@
 
 package com.android.gbaservice;
 
-import java.util.Arrays;
-
 public class NafSessKey {
     private String mBtId;
     private byte[] mNafKeyInByte;
@@ -80,50 +78,4 @@ public class NafSessKey {
         this.mNafKeyName = nafKeyName;
     }
 
-    @Override
-    public int hashCode() {
-        final int prime = 31;
-        int result = 1;
-        result = prime * result + ((mBtId == null) ? 0 : mBtId.hashCode());
-        result = prime * result + Arrays.hashCode(mNafKeyInByte);
-        result = prime * result + ((mKeyLifeTime == null) ? 0 : mKeyLifeTime.hashCode());
-        result = prime * result + ((mNafKeyName == null) ? 0 : mNafKeyName.hashCode());
-        return result;
-    }
-
-    @Override
-    public boolean equals(Object obj) {
-        if (this == obj) {
-            return true;
-        }
-        if (obj == null) {
-            return false;
-        }
-        if (getClass() != obj.getClass()) {
-            return false;
-        }
-        NafSessKey other = (NafSessKey) obj;
-        if (mBtId == null) {
-            if (other.mBtId != null) {
-                return false;
-            }
-        } else if (!mBtId.equals(other.mBtId)) {
-            return false;
-        }
-        if (!Arrays.equals(mNafKeyInByte, other.mNafKeyInByte)) {
-            return false;
-        }
-        if (mKeyLifeTime == null) {
-            if (other.mKeyLifeTime != null) {
-                return false;
-            }
-        } else if (!mKeyLifeTime.equals(other.mKeyLifeTime)) {
-            return false;
-        }
-        if (mNafKeyName == null) {
-            return other.mNafKeyName == null;
-        } else {
-            return mNafKeyName.equals(other.mNafKeyName);
-        }
-    }
 }

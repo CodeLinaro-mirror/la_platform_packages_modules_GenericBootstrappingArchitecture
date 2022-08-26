@@ -118,9 +118,7 @@ public class TelephonyManagerGbaTest {
 
     @Test
     public void testParseHexCharException() {
-        assertThrows(
-                NumberFormatException.class,
-                () -> mTelephonyManagerGba.parseHex('G'));
+        assertThrows(NumberFormatException.class, () -> mTelephonyManagerGba.parseHex('G'));
     }
 
     @Test
@@ -130,10 +128,15 @@ public class TelephonyManagerGbaTest {
     }
 
     @Test
+    public void testParseHexExceptionWithNull() {
+        byte[] parseHex = mTelephonyManagerGba.parseHex(null);
+        assertEquals("", FastHex.toStrLo(parseHex));
+    }
+
+    @Test
     public void testParseHexException() {
         String oddLengthString = "9fefdfefcaefe";
-        assertThrows(
-                NumberFormatException.class,
+        assertThrows(NumberFormatException.class,
                 () -> mTelephonyManagerGba.parseHex(oddLengthString));
     }
 
@@ -147,5 +150,23 @@ public class TelephonyManagerGbaTest {
     public void testSubBytes() {
         byte[] subBytes = mTelephonyManagerGba.subBytes(mDummyByte1, 0, 4);
         assertEquals("9fefdfef", FastHex.toStrLo(subBytes));
+    }
+
+    @Test
+    public void testSubBytesWithInvalidSize() {
+        byte[] subBytes = mTelephonyManagerGba.subBytes(mDummyByte1, 0, -1);
+        assertEquals("", FastHex.toStrLo(subBytes));
+    }
+
+    @Test
+    public void testSubBytesWithInvalidByteLength() {
+        byte[] subBytes = mTelephonyManagerGba.subBytes(mDummyByte1, 5, 10);
+        assertEquals("", FastHex.toStrLo(subBytes));
+    }
+
+    @Test
+    public void testSubBytesWithNullBytes() {
+        byte[] subBytes = mTelephonyManagerGba.subBytes(null, 0, 4);
+        assertEquals("", FastHex.toStrLo(subBytes));
     }
 }

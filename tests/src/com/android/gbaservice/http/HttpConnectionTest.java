@@ -77,6 +77,7 @@ public class HttpConnectionTest {
         when(mMockHttpConnection.getContentType()).thenReturn("application/vnd.3gpp.bsf+xml");
         when(mMockHttpConnection.getHeaderField("Server")).thenReturn("3gpp-gba-tmpi");
         DataApp2Stack request = new DataApp2Stack();
+        request.setXIMEI("357439510069023");
         when(mMockHttpConnection.getURL()).thenReturn(url);
         when(mMockHttpConnection.getInputStream()).thenReturn(InputStream.nullInputStream());
         DataStack2App res = mHttpConnection.createAndSendTransaction(request);
@@ -88,7 +89,7 @@ public class HttpConnectionTest {
 
     @Test
     public void testCreateAndSendTransactionForHttps() throws IOException {
-        mHttpConnection = new MockHttpConnection("mobile_xcap", 0, mContext, 1);
+        mHttpConnection = new MockHttpConnection("mobile_internet", 0, mContext, 1);
         mHttpConnection.getHttpURLConnection();
         URL url = null;
         try {
@@ -111,7 +112,7 @@ public class HttpConnectionTest {
 
     @Test
     public void testGetHttpUrlConnection() {
-        mHttpConnection = new HttpConnection("mobile_xcap", 0, mContext, 1);
+        mHttpConnection = new HttpConnection("mobile_rcs", 0, mContext, 1);
         DataApp2Stack request = new DataApp2Stack();
         request.setUri("https://bsf.msg.pc.network.com:443/");
         DataStack2App res = mHttpConnection.createAndSendTransaction(request);

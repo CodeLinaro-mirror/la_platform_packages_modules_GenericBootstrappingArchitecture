@@ -35,36 +35,33 @@ public class NafIdTest {
         assertEquals(mNafFqdn, nafId.getNafFqdn());
         assertEquals("786361702e696d732e6d6e633836312e6d63633430352e7075622e336770706e65747"
                 + "76f726b2e6f72670100000002", FastHex.toStrLo(nafId.getNafIdBin()));
-        assertEquals(mUaSecurityProtocolId, nafId.getUaSecurityProtocolId());
+        assertEquals(mUaSecurityProtocolId.toString(), nafId.getUaSecurityProtocolId().toString());
     }
 
     @Test
     public void testNafIdWithNafFqdnAsNull() {
-        assertThrows(
-                IllegalArgumentException.class,
-                () -> new NafId(null, mSecurityProtocol));
+        assertThrows(IllegalArgumentException.class, () -> new NafId(null, mSecurityProtocol));
     }
 
     @Test
     public void testNafIdWithSecurityProtocolAsNull() {
-        assertThrows(
-                IllegalArgumentException.class,
-                () -> new NafId(mNafFqdn, null));
+        assertThrows(IllegalArgumentException.class, () -> new NafId(mNafFqdn, null));
     }
 
     @Test
     public void testNafIdWithInvalidSecurityProtocol() {
         byte[] invalidProtocol = new byte[]{1, 0, 0, 0};
-        assertThrows(
-                IllegalArgumentException.class,
-                () -> new NafId(mNafFqdn, invalidProtocol));
+        assertThrows(IllegalArgumentException.class, () -> new NafId(mNafFqdn, invalidProtocol));
+    }
+
+    @Test
+    public void testNafIdThrowsExceptionForInvalidNafId() {
+        assertThrows(IllegalArgumentException.class, () -> new NafId(null));
     }
 
     @Test
     public void testNafIdThrowsExceptionForInvalidNafIdBin() {
         byte[] invalidLength = new byte[]{1, 0, 0, 0};
-        assertThrows(
-                IllegalArgumentException.class,
-                () -> new NafId(invalidLength));
+        assertThrows(IllegalArgumentException.class, () -> new NafId(invalidLength));
     }
 }

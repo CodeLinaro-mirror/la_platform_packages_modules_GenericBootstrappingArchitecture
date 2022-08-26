@@ -122,4 +122,14 @@ public class BsfReqFinalTest {
                 mNc, mCNonce, mQop, mAlgorithm, mRealm, mNonce, null, mImei, mAuts);
         assertThrows(IllegalStateException.class, bsfReqFinal::build);
     }
+
+    @Test
+    public void testNonceExceptionForNullRand() {
+        assertThrows(IllegalArgumentException.class, () -> new Nonce(null, mAutn, null, null));
+    }
+
+    @Test
+    public void testNonceExceptionForNullAutn() {
+        assertThrows(IllegalArgumentException.class, () -> new Nonce(mRand, null, null, null));
+    }
 }

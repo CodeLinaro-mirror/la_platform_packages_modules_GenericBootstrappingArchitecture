@@ -72,4 +72,11 @@ public class CAkaDigestCalculatorTest {
                 akaDigestCalculationContext);
         assertEquals("2cb5d7f943c91de622fd8eefc8ce0c5a", calculateRequestDigest);
     }
+
+    @Test
+    public void testRemQuotes() {
+        String testString = "\"bsf.test.3gpp.com\"";
+        String remQuotes = mCAkaDigestCalculator.remQuotes(testString);
+        assertEquals("bsf.test.3gpp.com", remQuotes);
+    }
 }

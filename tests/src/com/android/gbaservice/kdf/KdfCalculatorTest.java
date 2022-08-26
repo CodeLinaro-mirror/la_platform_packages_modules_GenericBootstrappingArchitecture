@@ -16,9 +16,11 @@
 
 package com.android.gbaservice.kdf;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
+
 import com.android.gbaservice.util.FastHex;
 
-import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -74,12 +76,23 @@ public class KdfCalculatorTest {
                 mPair3);
         String successResponse =
                 "d53e0fc982b594296101dfd7fd4779f9fda9b25af1f3363fa33d864479162bc3";
-        Assert.assertEquals(successResponse, FastHex.toStrLo(res));
+        assertEquals(successResponse, FastHex.toStrLo(res));
     }
 
     @Test
     public void testCalculateKdfException() {
-        Assert.assertThrows(IllegalArgumentException.class,
+        assertThrows(IllegalArgumentException.class,
                 () -> mKdfCalculator.calculateKdf(mCk, mIk, null, mPair0, mPair1, mPair2, mPair3));
     }
+
+    @Test
+    public void testKdfParamExceptionForString() {
+        assertThrows(IllegalArgumentException.class, () -> KdfParamPair.create((String) null));
+    }
+
+    @Test
+    public void testKdfParamExceptionForByte() {
+        assertThrows(IllegalArgumentException.class, () -> KdfParamPair.create((byte[]) null));
+    }
+
 }

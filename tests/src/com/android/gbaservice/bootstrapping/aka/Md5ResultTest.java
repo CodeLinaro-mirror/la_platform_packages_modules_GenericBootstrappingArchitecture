@@ -31,6 +31,11 @@ public class Md5ResultTest {
     }
 
     @Test
+    public void testMd5ResultNullException() {
+        assertThrows(IllegalArgumentException.class, () -> new Md5Result(null));
+    }
+
+    @Test
     public void testMd5ResultException() {
         String invalidString = "Authentication";
         byte[] digestBytesException = FastHex.toBytes(invalidString);

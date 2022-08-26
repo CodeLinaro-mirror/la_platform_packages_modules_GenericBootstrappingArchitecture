@@ -147,6 +147,19 @@ public class BootstrappingGbaMeTest {
     }
 
     @Test
+    public void testBootstrapFailureMeForLastResponseWith403() throws IOException,
+            NoSuchAlgorithmException {
+        when(mTelephonyManager.getIccAuthentication(anyInt(), anyInt(), anyString()))
+                .thenReturn("2wjOanPBoNzw1BDgSUJizMGcjnGwuYAiH0QFEMeQ7jlWdm772shqborI5tgA");
+        DataStack2App failResponse = new DataStack2App();
+        failResponse.setStatusCode(403);
+        when(mGbaHttpProvider.execute(any())).thenReturn(getInitialResponse()).thenReturn(
+                failResponse);
+        GbaResult response = mBootstrappingGbaMe.bootstrap(mNafId);
+        assertNull(response.getNafSessKey());
+    }
+
+    @Test
     public void testBootstrapFailureMeFor403Response() throws IOException,
             NoSuchAlgorithmException {
         BsfInputSettingsParser parsBsfObj = new BsfInputSettingsParser("gba-me");
@@ -172,6 +185,16 @@ public class BootstrappingGbaMeTest {
         DataStack2App failResponse = new DataStack2App();
         failResponse.setStatusCode(503);
         when(mGbaHttpProvider.execute(any())).thenReturn(failResponse).thenReturn(failResponse);
+        GbaResult response = mBootstrappingGbaMe.bootstrap(mNafId);
+        assertEquals(TelephonyManager.GBA_FAILURE_REASON_NETWORK_FAILURE,
+                response.getResponseCode());
+    }
+
+    @Test
+    public void testBootstrapWithNullFinalResponse() throws IOException, NoSuchAlgorithmException {
+        when(mTelephonyManager.getIccAuthentication(anyInt(), anyInt(), anyString()))
+                .thenReturn("2wjOanPBoNzw1BDgSUJizMGcjnGwuYAiH0QFEMeQ7jlWdm772shqborI5tgA");
+        when(mGbaHttpProvider.execute(any())).thenReturn(getInitialResponse()).thenReturn(null);
         GbaResult response = mBootstrappingGbaMe.bootstrap(mNafId);
         assertEquals(TelephonyManager.GBA_FAILURE_REASON_NETWORK_FAILURE,
                 response.getResponseCode());
@@ -238,6 +261,27 @@ public class BootstrappingGbaMeTest {
     }
 
     @Test
+    public void testRecalculateTmpiThrowsExceptionWhenAkaResponseIsNull() {
+        BsfId bsfId = new BsfId(mRand);
+        assertThrows(IllegalStateException.class,
+                () -> mBootstrappingGbaMe.recalculateTmpi(mRand, bsfId));
+    }
+
+    @Test
+    public void testGetPassword() {
+        when(mTelephonyManager.getIccAuthentication(anyInt(), anyInt(), anyString()))
+                .thenReturn("2wU4VvWCKgU5XMSbagSDQzRr");
+        IAutsAndResProvider provider = mBootstrappingGbaMe.calculateAuthAndRes(mRand, mAutn);
+        String password = mBootstrappingGbaMe.getPassw(provider);
+        assertEquals("3856f5822a", password);
+    }
+
+    @Test
+    public void testGetPasswordException() {
+        assertThrows(IllegalStateException.class, () -> mBootstrappingGbaMe.getPassw(null));
+    }
+
+    @Test
     public void testGetGbaType() {
         assertEquals(GbaType.GBA_ME, mBootstrappingGbaMe.getGbaType());
     }
@@ -261,7 +305,7 @@ public class BootstrappingGbaMeTest {
         finalResponse.setServer("BSF-Server");
         finalResponse.setParseXmlEntity("<?xml version=\"1.0\" "
                 + "encoding=\"UTF-8\"?><BootstrappingInfo "
-                + "xmlns=\"uri:3gpp-gba\"><btid>6KMHDBZ0fBjSvI9hD28hpw==@bsf.network"
+                + "xmlns=\"uri:3gpp-gba-tmpi\"><btid>6KMHDBZ0fBjSvI9hD28hpw==@bsf.network"
                 + ".com</btid><lifetime>2022-06-19T20:53:54Z</lifetime></BootstrappingInfo>");
         finalResponse.setWWWAuthInfo("rspauth=\"77c561ceb7ce6e38603a38d091ba47c3\", qop=auth-int,"
                 + " cnonce=\"7bb8378533c116d9258972bd800a545c\", nc=00000001");

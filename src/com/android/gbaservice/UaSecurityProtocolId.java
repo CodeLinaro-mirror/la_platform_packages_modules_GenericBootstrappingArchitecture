@@ -63,29 +63,6 @@ public class UaSecurityProtocolId {
     }
 
     @Override
-    public int hashCode() {
-        final int prime = 31;
-        int result = 1;
-        result = prime * result + Arrays.hashCode(mFIVE_OCTECTS);
-        return result;
-    }
-
-    @Override
-    public boolean equals(Object obj) {
-        if (this == obj) {
-            return true;
-        }
-        if (obj == null) {
-            return false;
-        }
-        if (getClass() != obj.getClass()) {
-            return false;
-        }
-        UaSecurityProtocolId other = (UaSecurityProtocolId) obj;
-        return Arrays.equals(mFIVE_OCTECTS, other.mFIVE_OCTECTS);
-    }
-
-    @Override
     public String toString() {
         return "UaSecurityProtocolId [fiveOctets=" + Arrays.toString(mFIVE_OCTECTS)
                 + ", fiveOctetsHex=" + mFIVE_OCTECTS_HEX + "]";

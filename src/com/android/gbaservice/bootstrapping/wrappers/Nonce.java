@@ -16,8 +16,6 @@
 
 package com.android.gbaservice.bootstrapping.wrappers;
 
-import java.util.Arrays;
-
 public class Nonce {
     private final byte[] mRAND;
     private final byte[] mAUTN;
@@ -71,45 +69,6 @@ public class Nonce {
      */
     public String getValueStr() {
         return mNONCE_STRING_VAL;
-    }
-
-    @Override
-    public int hashCode() {
-        final int prime = 31;
-        int result = 1;
-        result = prime * result + Arrays.hashCode(mAUTN);
-        result = prime * result + Arrays.hashCode(mRAND);
-        result = prime * result + Arrays.hashCode(mSERVER_SPECIFIC_DATA);
-        result = prime * result + ((mNONCE_STRING_VAL == null) ? 0 : mNONCE_STRING_VAL.hashCode());
-        return result;
-    }
-
-    @Override
-    public boolean equals(Object obj) {
-        if (this == obj) {
-            return true;
-        }
-        if (obj == null) {
-            return false;
-        }
-        if (getClass() != obj.getClass()) {
-            return false;
-        }
-        Nonce other = (Nonce) obj;
-        if (!Arrays.equals(mAUTN, other.mAUTN)) {
-            return false;
-        }
-        if (!Arrays.equals(mRAND, other.mRAND)) {
-            return false;
-        }
-        if (!Arrays.equals(mSERVER_SPECIFIC_DATA, other.mSERVER_SPECIFIC_DATA)) {
-            return false;
-        }
-        if (mNONCE_STRING_VAL == null) {
-            return other.mNONCE_STRING_VAL == null;
-        } else {
-            return mNONCE_STRING_VAL.equals(other.mNONCE_STRING_VAL);
-        }
     }
 
     /**

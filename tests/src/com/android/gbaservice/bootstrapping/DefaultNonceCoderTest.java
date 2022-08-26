@@ -39,10 +39,10 @@ public class DefaultNonceCoderTest {
         String nonceStr = "OFb1giqQGtDDdYwTtNbnGDlcxJtqegAAdk2DQzRrXqA=";
         Nonce nonce = mDefaultNonceCoder.decodeNonceString(nonceStr);
         assertNotNull(nonce);
-        assertEquals(
-                "3856F5822A901AD0C3758C13B4D6E718", Nonce.byteArrayToHexString(nonce.getRand()));
-        assertEquals(
-                "395CC49B6A7A0000764D8343346B5EA0", Nonce.byteArrayToHexString(nonce.getAutn()));
+        assertEquals("3856F5822A901AD0C3758C13B4D6E718",
+                Nonce.byteArrayToHexString(nonce.getRand()));
+        assertEquals("395CC49B6A7A0000764D8343346B5EA0",
+                Nonce.byteArrayToHexString(nonce.getAutn()));
         assertEquals("", Nonce.byteArrayToHexString(nonce.getServerSpecificData()));
         assertEquals(nonceStr, nonce.getValueStr());
     }
@@ -50,8 +50,13 @@ public class DefaultNonceCoderTest {
     @Test
     public void testDecodeNonceStringThrowsException() {
         String invalidStr = "StringToThrowException";
-        assertThrows(
-                IllegalStateException.class,
+        assertThrows(IllegalStateException.class,
                 () -> mDefaultNonceCoder.decodeNonceString(invalidStr));
+    }
+
+    @Test
+    public void testDecodeNonceStringExceptionForNull() {
+        assertThrows(IllegalArgumentException.class,
+                () -> mDefaultNonceCoder.decodeNonceString(null));
     }
 }
