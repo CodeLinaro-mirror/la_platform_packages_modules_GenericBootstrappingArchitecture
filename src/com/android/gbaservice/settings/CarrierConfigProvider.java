@@ -1,0 +1,93 @@
+/*
+ * Copyright (C) 2021 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.android.gbaservice.settings;
+
+import android.content.Context;
+import android.os.PersistableBundle;
+import android.telephony.CarrierConfigManager;
+
+/**
+ * This class provides APIs in order to access
+ * carrier configuration Parameters
+ * Any new Carrier Configurations should be handled here
+ */
+public class CarrierConfigProvider {
+
+    /**
+     * Used to obtain the BSF PORT required for Authentication.
+     * If not specified default value will be assigned {#80}
+     */
+    public static int getBsfPort(Context context, int subId) {
+        return getKeyValue(context, subId,
+                CarrierConfigManager.Bsf.KEY_BSF_SERVER_PORT_INT);
+    }
+
+    /**
+     * Used to get BSF FQDN URI required for requesting credentials.
+     * If not specified default value will be assigned as per the standard
+     */
+    public static String getBsfFqdn(Context context, int subId) {
+        return getKeyValueString(context, subId,
+                CarrierConfigManager.Bsf.KEY_BSF_SERVER_FQDN_STRING);
+    }
+
+    /**
+     * Specifies the protocol required for Authentication
+     * One of {#TCP}, or {#TLS}
+     */
+    public static String bsfTransportType(Context context, int subId) {
+        int transportType = getKeyValue(context, subId,
+                CarrierConfigManager.Bsf.KEY_BSF_TRANSPORT_TYPE_INT);
+        if (transportType == CarrierConfigManager.Ims.PREFERRED_TRANSPORT_TCP) {
+            return "http";
+        } else {
+            return "https";
+        }
+    }
+
+    /**
+     * Specified which GBA_MODE is supported by the operator
+     * One of {#GBA_ME}, {#GBA_U}, or {#GBA_DIGEST}
+     */
+    public static int getGBAMode(Context context, int subId) {
+        return getKeyValue(context, subId, CarrierConfigManager.KEY_GBA_MODE_INT);
+    }
+
+    private static int getKeyValue(Context context, int subId, String key) {
+        CarrierConfigManager carrierConfig = context.getSystemService(CarrierConfigManager.class);
+        if (carrierConfig != null) {
+            PersistableBundle bundle = carrierConfig.getConfigForSubId(subId);
+            if (bundle != null) {
+                return bundle.getInt(key);
+            }
+        }
+        //Return default defined in CarrierConfigManager.
+        return CarrierConfigManager.getDefaultConfig().getInt(key);
+    }
+
+    private static String getKeyValueString(Context context, int subId, String key) {
+        CarrierConfigManager carrierConfig = context.getSystemService(CarrierConfigManager.class);
+        if (carrierConfig != null) {
+            PersistableBundle bundle = carrierConfig.getConfigForSubId(subId);
+            if (bundle != null) {
+                return bundle.getString(key);
+            }
+        }
+        //Return default defined in CarrierConfigManager.
+        return CarrierConfigManager.getDefaultConfig().getString(key);
+    }
+}
