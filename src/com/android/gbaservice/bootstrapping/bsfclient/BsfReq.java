@@ -25,7 +25,6 @@ import com.android.gbaservice.util.LogTag;
 import com.android.gbaservice.util.data.DataApp2Stack;
 
 import java.text.SimpleDateFormat;
-import java.util.Date;
 import java.util.Locale;
 import java.util.TimeZone;
 
@@ -87,11 +86,10 @@ abstract class BsfReq {
         datasource.setXIMEI(mImei);
     }
 
-    @SuppressWarnings("JavaUtilDate")
     protected void buildDate(DataApp2Stack datasource) {
         final SimpleDateFormat sdf = new SimpleDateFormat("EEE, dd MMM yyyy HH:mm:ss z", Locale.US);
         sdf.setTimeZone(TimeZone.getTimeZone("GMT"));
-        String dateTimeString = sdf.format(new Date());
+        String dateTimeString = sdf.format(System.currentTimeMillis());
 
         datasource.setDate(dateTimeString);
     }

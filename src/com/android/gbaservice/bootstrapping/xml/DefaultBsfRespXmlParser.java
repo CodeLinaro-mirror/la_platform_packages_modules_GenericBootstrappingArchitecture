@@ -18,6 +18,7 @@ package com.android.gbaservice.bootstrapping.xml;
 
 import android.util.Log;
 
+import com.android.gbaservice.util.GbaLog;
 import com.android.gbaservice.util.LogTag;
 
 import org.w3c.dom.Document;
@@ -60,7 +61,6 @@ public class DefaultBsfRespXmlParser implements IBsfRespXmlParser {
     /**
      * BSF final success response parser
      */
-    @SuppressWarnings("CatchAndPrintStackTrace")
     public BsfRespXmlParserResult parseXml(String xmlFromResponse) {
         if (mDocumentBuilder == null) {
             Log.e(TAG, "DocumentBuilder is null");
@@ -75,7 +75,7 @@ public class DefaultBsfRespXmlParser implements IBsfRespXmlParser {
         try {
             document = mDocumentBuilder.parse(byteArrayInputStream);
         } catch (Throwable t) {
-            t.printStackTrace();
+            GbaLog.e(TAG, "unexpected exception thrown" + t.getMessage());
         }
 
         if (document == null) {

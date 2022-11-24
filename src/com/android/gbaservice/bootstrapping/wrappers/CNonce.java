@@ -21,13 +21,11 @@ import com.android.gbaservice.bootstrapping.aka.IMd5Calculator;
 import com.android.gbaservice.bootstrapping.aka.Md5Result;
 
 import java.security.NoSuchAlgorithmException;
-import java.util.Date;
 
 /**
  * This class is used to create CNonce. It is then used to perform final HTTP request
  * for GBA Authentication
  */
-@SuppressWarnings("JavaUtilDate")
 public class CNonce {
     private final String mCnonceValue;
 
@@ -44,7 +42,7 @@ public class CNonce {
      */
     public static CNonce create() throws NoSuchAlgorithmException {
 
-        final String dataStr = "" + new Date().getTime();
+        final String dataStr = "" + System.currentTimeMillis();
 
         IMd5Calculator md5Calculator = new DefaultMd5Calculator();
 

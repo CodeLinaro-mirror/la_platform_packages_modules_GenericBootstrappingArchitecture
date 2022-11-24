@@ -22,6 +22,8 @@ import com.android.gbaservice.bootstrapping.bsfclient.BootstrappingImpl;
 import com.android.gbaservice.settings.ISettingsProvider;
 import com.android.gbaservice.telephony.TelephonyManagerGba;
 import com.android.gbaservice.telephony.TelephonyManagerGbaU;
+import com.android.gbaservice.util.GbaLog;
+import com.android.gbaservice.util.LogTag;
 
 import java.io.IOException;
 import java.security.NoSuchAlgorithmException;
@@ -33,6 +35,7 @@ import java.util.concurrent.atomic.AtomicReference;
  * Once the authentication is done, the result is then forwarded to the GbaAuthManagerImpl.
  */
 public class GbaNetworkTask {
+    private static final String TAG = LogTag.getTag(GbaNetworkTask.class);
     protected final ISettingsProvider mSettingsProvider;
     protected final String mNafFQDN;
     protected final byte[] mNafSecurityProtocolId;
@@ -47,7 +50,6 @@ public class GbaNetworkTask {
         this.mNafSecurityProtocolId = nafSecureProtocolId;
     }
 
-    @SuppressWarnings("CatchAndPrintStackTrace")
     private void gbaCreateThread() {
         final Thread gbaThread = new Thread() {
             @Override
@@ -55,7 +57,7 @@ public class GbaNetworkTask {
                 try {
                     mGbaResultHolder.set(generateKey());
                 } catch (Throwable e) {
-                    e.printStackTrace();
+                    GbaLog.e(TAG, "unexpected exception thrown" + e.getMessage());
                 }
                 super.run();
             }
@@ -65,7 +67,7 @@ public class GbaNetworkTask {
         try {
             gbaThread.join();
         } catch (InterruptedException e) {
-            e.printStackTrace();
+            GbaLog.e(TAG, "unexpectedly interrupted while joining" + e.getMessage());
         }
     }
 

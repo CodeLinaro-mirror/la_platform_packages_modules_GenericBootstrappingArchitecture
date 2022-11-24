@@ -26,12 +26,8 @@ import com.android.gbaservice.GbaDbReaderContract.GbaColumnEntry;
 import com.android.gbaservice.util.GbaLog;
 import com.android.gbaservice.util.LogTag;
 
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.Locale;
-import java.util.TimeZone;
+import java.time.Instant;
+import java.time.format.DateTimeParseException;
 
 /**
  * It is used to store the KsNaf Key, BTid and KeyLifeTimer values along with other relevant
@@ -41,7 +37,6 @@ import java.util.TimeZone;
  * deleted from the DB.
  * We can also delete all the GBA transactions related to a certain subscription_Id.
  */
-@SuppressWarnings("JavaUtilDate")
 public class GbaDbHelper extends SQLiteOpenHelper {
 
     private static final String TAG = LogTag.getTag(GbaDbHelper.class);
@@ -157,27 +152,22 @@ public class GbaDbHelper extends SQLiteOpenHelper {
         return deletedRows > 0;
     }
 
-    @SuppressWarnings("CatchAndPrintStackTrace")
     private boolean isGbaLifeTimeKeyValid(String keyLifeTimer) {
         GbaLog.d(TAG, "Check whether the existing key is valid or not");
-        final SimpleDateFormat sdf =
-                new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ENGLISH);
-        sdf.setTimeZone(TimeZone.getTimeZone("GMT"));
-        Date currentDate = Calendar.getInstance().getTime();
 
-        keyLifeTimer = keyLifeTimer.replace("T", " ");
-        keyLifeTimer = keyLifeTimer.replace("Z", " ");
-
-        Date gbaKeyLifeTime = null;
+        long gbaKeyLifeTime = 0L;
         try {
-            gbaKeyLifeTime = sdf.parse(keyLifeTimer);
-        } catch (ParseException e) {
-            e.printStackTrace();
+            if (!keyLifeTimer.isEmpty()) {
+                gbaKeyLifeTime = Instant.parse(keyLifeTimer).toEpochMilli();
+            }
+        } catch (DateTimeParseException e) {
+            GbaLog.e(TAG, "DateTimeParse Exception while parsing " + e.getMessage());
+        } catch (ArithmeticException e) {
+            GbaLog.e(TAG, "ArithmeticException while converting to long " + e.getMessage());
         }
-
         long diff = 0L;
-        if (gbaKeyLifeTime != null) {
-            diff = gbaKeyLifeTime.getTime() - currentDate.getTime();
+        if (gbaKeyLifeTime != 0L) {
+            diff = gbaKeyLifeTime - System.currentTimeMillis();
         }
         return diff > 0;
     }

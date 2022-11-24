@@ -40,7 +40,6 @@ import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
 import java.text.SimpleDateFormat;
-import java.util.Date;
 import java.util.Locale;
 import java.util.TimeZone;
 
@@ -73,7 +72,6 @@ public class BsfReqInitialTest {
     }
 
     @Test
-    @SuppressWarnings("JavaUtilDate")
     public void testBuildCustomForGbaMe() {
         BsfInputSettingsParser parsBsfObj = new BsfInputSettingsParser("gba-me");
         mSettingsProvider = parsBsfObj.parseAndFillGbaParams(mContext, mSubId, mAppType);
@@ -82,7 +80,7 @@ public class BsfReqInitialTest {
                 mUsername, mSettingsProvider.getUserAgentSettings(), GbaType.GBA_ME, mImei);
         SimpleDateFormat sdf = new SimpleDateFormat("EEE, dd MMM yyyy HH:mm:ss z", Locale.US);
         sdf.setTimeZone(TimeZone.getTimeZone("GMT"));
-        String dateTimeString = sdf.format(new Date());
+        String dateTimeString = sdf.format(System.currentTimeMillis());
         DataApp2Stack dataSource = bsfReqInitial.build();
         assertEquals("bsf.ims.mnc861.mcc405.pub.3gppnetwork.org", dataSource.getHost());
         assertEquals("Bootstrapping_Client;3gpp-gba; Release 1; 3gpp-gba-tmpi",

@@ -22,20 +22,8 @@ import com.android.gbaservice.util.LogTag;
 /**
  * This class returns the formatted authorization header
  */
-@SuppressWarnings("InlineFormatString")
 public class AuthHeaderFormatter {
     private static final String TAG = LogTag.getTag(AuthHeaderFormatter.class);
-
-    private static final String HEADER_VALUE_FORMAT_INITIAL = ""
-            + "Digest username=\"%s\", realm=\"%s\", nonce=\"%s\", uri=\"%s\", response=\"%s\"";
-
-    private static final String HEADER_VALUE_FORMAT_WITH_RESPONSE = ""
-            + "Digest username=\"%s\", realm=\"%s\", nonce=\"%s\", uri=\"%s\", qop=%s, "
-            + "nc=%s, cnonce=\"%s\", response=\"%s\", opaque=\"%s\", algorithm=%s";
-
-    private static final String HEADER_VALUE_FORMAT_WITH_AUTS = ""
-            + "Digest username=\"%s\", realm=\"%s\", nonce=\"%s\", uri=\"%s\", qop=%s, "
-            + "nc=%s, cnonce=\"%s\", response=\"%s\", opaque=\"%s\", algorithm=%s, auts=\"%s\"";
 
     private final AuthHeader mAuthHeader;
 
@@ -44,7 +32,7 @@ public class AuthHeaderFormatter {
     }
 
     /**
-     * @return Formatted Authorization header value
+     * @return Formatted String Authorization header value
      */
     public String getHeaderValue() {
         if (mAuthHeader == null) {
@@ -62,7 +50,7 @@ public class AuthHeaderFormatter {
     }
 
     /**
-     * @return formatted for initial request
+     * @return formatted String for initial request
      */
     private String formatInitial() {
         final String username = getNotNullString(mAuthHeader.getUsername());
@@ -71,13 +59,12 @@ public class AuthHeaderFormatter {
         final String uri = getNotNullString(mAuthHeader.getUri());
         final String response = getNotNullString(mAuthHeader.getResponse());
 
-        String res = String.format(HEADER_VALUE_FORMAT_INITIAL, username, realm, nonce, uri,
-                response);
+        String res = getHeaderValueFormatInitial(username, realm, nonce, uri, response);
         return res;
     }
 
     /**
-     * @return formatted for final request
+     * @return formatted String for final request
      */
     private String formatWithResponse() {
         final String username = getNotNullString(mAuthHeader.getUsername());
@@ -96,11 +83,11 @@ public class AuthHeaderFormatter {
 
         String res;
         if (auts.length() > 0) {
-            res = String.format(HEADER_VALUE_FORMAT_WITH_AUTS, username, realm, nonce, uri, qop,
-                    nc, cnonce, response, opaque, algorithm, auts);
+            res = getHeaderValueFormatWithAuts(username, realm, nonce, uri, qop, nc, cnonce,
+                    response, opaque, algorithm, auts);
         } else {
-            res = String.format(HEADER_VALUE_FORMAT_WITH_RESPONSE, username, realm, nonce, uri,
-                    qop, nc, cnonce, response, opaque, algorithm);
+            res = getHeaderValueFormatWithResponse(username, realm, nonce, uri, qop, nc, cnonce,
+                    response, opaque, algorithm);
         }
 
         return res;
@@ -115,5 +102,40 @@ public class AuthHeaderFormatter {
             return "";
         }
         return input;
+    }
+
+    /**
+     * This method is used to return formatted header value.
+     * @return formatted string
+     */
+    private String getHeaderValueFormatInitial(String username, String realm, String nonce,
+            String uri, String response) {
+        return String.format("Digest username=\"%s\", realm=\"%s\", nonce=\"%s\", uri=\"%s\""
+                + ", response=\"%s\"", username, realm, nonce, uri, response);
+    }
+
+    /**
+     * This method is used to return formatted header value with response.
+     * @return formatted string
+     */
+    private String getHeaderValueFormatWithResponse(String username, String realm, String nonce,
+            String uri, String qop, String nc, String cnonce, String response, String opaque,
+            String algorithm) {
+        return String.format("Digest username=\"%s\", realm=\"%s\", nonce=\"%s\", uri=\"%s\", "
+                + "qop=%s, nc=%s, cnonce=\"%s\", response=\"%s\", opaque=\"%s\", algorithm=%s",
+                username, realm, nonce, uri, qop, nc, cnonce, response, opaque, algorithm);
+    }
+
+    /**
+     * This method is used to return formatted header value with Auts.
+     * @return formatted string
+     */
+    private String getHeaderValueFormatWithAuts(String username, String realm, String nonce,
+            String uri, String qop, String nc, String cnonce, String response, String opaque,
+            String algorithm, String auts) {
+        return String.format("Digest username=\"%s\", realm=\"%s\", nonce=\"%s\", uri=\"%s\", "
+                + "qop=%s, nc=%s, cnonce=\"%s\", response=\"%s\", opaque=\"%s\", algorithm=%s,"
+                + " auts=\"%s\"", username, realm, nonce, uri, qop, nc, cnonce, response, opaque,
+                algorithm, auts);
     }
 }
