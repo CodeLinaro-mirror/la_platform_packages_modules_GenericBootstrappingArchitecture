@@ -57,11 +57,6 @@ public class BootstrappingGbaU extends BootstrappingImpl {
         telephonyManagerGba.setAppType(mSettingsProvider.getBsfSettings().getAppType());
         mImei = telephonyManagerGba.getImei();
         mImpi = telephonyManagerGba.getImpi(mSettingsProvider.getBsfSettings().isIsimOn());
-        if (mImpi == null) {   // TODO: Remove this code before release - when no SIM don't call GBA
-            mImpi = settingsProvider.getBsfSettings().getUsername();
-            GbaLog.d(TAG, "Remove this code before release - when no SIM don't call GBA - impi = "
-                    + mImpi);
-        }
 
         updateSettingsProvBasedOnImpi();
 
