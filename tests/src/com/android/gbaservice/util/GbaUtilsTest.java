@@ -37,8 +37,6 @@ import org.mockito.MockitoAnnotations;
 public class GbaUtilsTest {
     private static final int CARRIER_ID_1 = 1;
     private static final int CARRIER_ID_2 = 2;
-    private static final int SUB_ID_1 = 1;
-    private static final int SUB_ID_2 = 2;
     @Mock
     Context mContext;
     @Mock
@@ -57,14 +55,6 @@ public class GbaUtilsTest {
         doReturn(mSubscriptionInfo, mSubscriptionInfo, null)
                 .when(mSubscriptionManager)
                 .getActiveSubscriptionInfoForSimSlotIndex(anyInt());
-        doReturn(SUB_ID_2, SUB_ID_1).when(mSubscriptionInfo).getSubscriptionId();
-    }
-
-    @Test
-    public void testGetSubId() {
-        assertEquals(SUB_ID_2, GbaUtils.getSubId(mContext, 0));
-        assertEquals(SUB_ID_1, GbaUtils.getSubId(mContext, 0));
-        assertEquals(SubscriptionManager.INVALID_SUBSCRIPTION_ID, GbaUtils.getSubId(mContext, 0));
     }
 
     @Test

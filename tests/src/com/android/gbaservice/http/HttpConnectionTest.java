@@ -76,7 +76,7 @@ public class HttpConnectionTest {
         when(mMockHttpConnection.getContentType()).thenReturn("application/vnd.3gpp.bsf+xml");
         when(mMockHttpConnection.getHeaderField("Server")).thenReturn("3gpp-gba-tmpi");
         DataApp2Stack request = new DataApp2Stack();
-        request.setXIMEI("357439510069023");
+        request.setXimei("357439510069023");
         when(mMockHttpConnection.getURL()).thenReturn(url);
         when(mMockHttpConnection.getInputStream()).thenReturn(InputStream.nullInputStream());
         DataStack2App res = mHttpConnection.createAndSendTransaction(request);

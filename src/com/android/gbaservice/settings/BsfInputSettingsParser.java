@@ -18,6 +18,8 @@ package com.android.gbaservice.settings;
 
 import android.content.Context;
 
+import com.android.gbaservice.GbaCarrierConfigManager;
+
 /**
  * It is used to store the GBA parameters which are required to perform the GBA authentication
  * If parameters are null or not specified, default value of the parameters will be considered
@@ -26,8 +28,8 @@ import android.content.Context;
 public class BsfInputSettingsParser {
     private final String mGbaType;
 
-    public BsfInputSettingsParser(String strgbaType) {
-        mGbaType = strgbaType;
+    public BsfInputSettingsParser(String strGbaType) {
+        mGbaType = strGbaType;
     }
 
     /**
@@ -36,9 +38,12 @@ public class BsfInputSettingsParser {
      * @param context application context
      * @param subId the ICC card to be used for the bootstrapping authentication
      * @param appType icc application type
+     * @param gbaCarrierConfigManager instance of GbaCarrierConfigManager
+     *
      * @return settingsProvider with parameters
      */
-    public SettingsProviderImpl parseAndFillGbaParams(Context context, int subId, int appType) {
+    public SettingsProviderImpl parseAndFillGbaParams(Context context, int subId, int appType,
+            GbaCarrierConfigManager gbaCarrierConfigManager) {
         SettingsDefaultValueProvider nullPsFiller =
                 new SettingsDefaultValueProvider(this.mGbaType);
 
@@ -57,6 +62,8 @@ public class BsfInputSettingsParser {
 
         String userAgent = nullPsFiller.getDefaultUserAgentName();
 
+        String ximeiHeader = gbaCarrierConfigManager.getXimeiHeader();
+
         /*
           Parameters are filled as per Carrier Configuration
           Default values are filled if not defined in carrier configuration
@@ -65,8 +72,9 @@ public class BsfInputSettingsParser {
           Host, realm values are set as null. if null, calculated during Bootstrapping
           isIsimOn and portNumInHost are hardcoded for now.
          */
+        // TODO: Need to refactor, how the parameters are handled.
         SettingsProviderImpl spi = getSettingsProviderImpl(bsfFullDnsName, requestUri, iPort,
-                strPdnType, 0, null, null, schema, userAgent, true, false, appType);
+                strPdnType, 0, null, null, schema, userAgent, true, true, appType, ximeiHeader);
 
         return spi;
     }
@@ -74,7 +82,7 @@ public class BsfInputSettingsParser {
     private SettingsProviderImpl getSettingsProviderImpl(String bsfFullDnsName,
             String requestUri, int iPort, String pdnType, int ratPolicy,
             String host, String realm, String schema, String userAgent, boolean isIsimOn,
-            boolean portNumInHost, int appType) {
+            boolean portNumInHost, int appType, String ximeiHeader) {
         IBsfParams bsfCoreDetails = new BsfParamsImpl();
         bsfCoreDetails.setBsfFullDnsName(bsfFullDnsName);
         bsfCoreDetails.setRequestUri(requestUri);
@@ -88,6 +96,7 @@ public class BsfInputSettingsParser {
         bsfCoreDetails.setIsimOn(isIsimOn);
         bsfCoreDetails.setIsPortNumInHost(portNumInHost);
         bsfCoreDetails.setAppType(appType);
+        bsfCoreDetails.setXimeiHeader(ximeiHeader);
 
         IUaParams userAgentDetails = new UaParamsImpl(userAgent, "Release 1");
 

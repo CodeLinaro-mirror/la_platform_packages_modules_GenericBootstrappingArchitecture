@@ -27,6 +27,8 @@ import android.telephony.TelephonyManager;
 
 import androidx.test.core.app.ApplicationProvider;
 
+import com.android.gbaservice.GbaCarrierConfigManager;
+
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.Mock;
@@ -41,6 +43,8 @@ public class BsfInputSettingsParserTest {
     private CarrierConfigManager mConfigManager;
     @Mock
     private TelephonyManager mTelephonyManager;
+    @Mock
+    private GbaCarrierConfigManager mGbaCarrierConfigManager;
 
     @Before
     public void setUp() {
@@ -57,7 +61,7 @@ public class BsfInputSettingsParserTest {
     public void testParseAndFillGbaParams() {
         SettingsProviderImpl mSettingsProviderImpl =
                 mBsfInputSettingsParser.parseAndFillGbaParams(
-                        mContext, 1, TelephonyManager.APPTYPE_USIM);
+                        mContext, 1, TelephonyManager.APPTYPE_USIM, mGbaCarrierConfigManager);
         assertNotNull(mSettingsProviderImpl);
     }
 }

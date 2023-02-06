@@ -19,6 +19,7 @@ package com.android.gbaservice.bootstrapping.bsfclient;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThrows;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
 
@@ -28,6 +29,7 @@ import android.telephony.TelephonyManager;
 
 import androidx.test.core.app.ApplicationProvider;
 
+import com.android.gbaservice.GbaCarrierConfigManager;
 import com.android.gbaservice.bootstrapping.aka.Algorithm;
 import com.android.gbaservice.bootstrapping.aka.Qop;
 import com.android.gbaservice.bootstrapping.aka.Username;
@@ -56,6 +58,8 @@ public class BsfReqFinalTest {
     CarrierConfigManager mConfigManager;
     @Mock
     Context mContext;
+    @Mock
+    GbaCarrierConfigManager mGbaCarrierConfigManager;
     SettingsProviderImpl mSettingsProvider;
     Username mUsername = new Username("405861091690343@ims.mnc861.mcc405.3gppnetwork.org");
     final byte[] mAutn = FastHex.toBytes("395CC49B6A7A0000764D8343346B5EA0");
@@ -81,18 +85,20 @@ public class BsfReqFinalTest {
         when(mTelephonyManager.getIsimImpi())
                 .thenReturn("405861091690343@ims.mnc861.mcc405.3gppnetwork.org");
         BsfInputSettingsParser parsBsfObj = new BsfInputSettingsParser("gba-me");
-        mSettingsProvider = parsBsfObj.parseAndFillGbaParams(mContext, 1, 5);
+        mSettingsProvider = parsBsfObj.parseAndFillGbaParams(mContext, 1, 5,
+                mGbaCarrierConfigManager);
         mSettingsProvider.setContext(mContext);
     }
 
     @Test
     public void testBuildCustom() {
+        doReturn("").when(mGbaCarrierConfigManager).getXimeiHeader();
         BsfReqFinal bsfReqFinal = new BsfReqFinal(mSettingsProvider.getBsfSettings(), mUsername,
                 mSettingsProvider.getUserAgentSettings(), GbaType.GBA_ME,
                 "4a80fbafa5db7f60e6fa63557585b3d0", mNc, mCNonce, mQop, mAlgorithm, mRealm, mNonce,
                 null, mImei, mAuts);
         DataApp2Stack dataSource = bsfReqFinal.build();
-        assertEquals("bsf.ims.mnc861.mcc405.pub.3gppnetwork.org", dataSource.getHost());
+        assertEquals("bsf.ims.mnc861.mcc405.pub.3gppnetwork.org:80", dataSource.getHost());
         assertEquals("Bootstrapping_Client;3gpp-gba; Release 1; 3gpp-gba-tmpi",
                 dataSource.getUserAgent());
         assertEquals("*/*", dataSource.getAccept());
@@ -102,6 +108,7 @@ public class BsfReqFinalTest {
                         + "response=\"4a80fbafa5db7f60e6fa63557585b3d0\", opaque=\"\", "
                         + "algorithm=MD5, auts=\"OVzEm2p6AAB2TYNDNGteoA==\"",
                 dataSource.getAuthorization());
+        assertEquals(null, dataSource.getXimei());
     }
 
     @Test

@@ -16,6 +16,8 @@
 
 package com.android.gbaservice.bootstrapping.bsfclient;
 
+import android.text.TextUtils;
+
 import com.android.gbaservice.bootstrapping.aka.Username;
 import com.android.gbaservice.bootstrapping.wrappers.GbaType;
 import com.android.gbaservice.settings.IBsfParams;
@@ -63,10 +65,10 @@ abstract class BsfReq {
         buildDate(datasource);
         buildAccept(datasource);
 
-        if (mGbaType == GbaType.GBA_U) {
-            buildXImei(datasource);
+        if (TextUtils.isEmpty(mBsfParams.getXimeiHeader())) {
+            datasource.setXimei(null);
         } else {
-            datasource.setXIMEI(null);
+            buildXimei(datasource);
         }
         buildCustom(datasource);
         return datasource;
@@ -82,8 +84,8 @@ abstract class BsfReq {
         datasource.setHost(headerValue);
     }
 
-    protected void buildXImei(DataApp2Stack datasource) {
-        datasource.setXIMEI(mImei);
+    protected void buildXimei(DataApp2Stack datasource) {
+        datasource.setXimei(mImei);
     }
 
     protected void buildDate(DataApp2Stack datasource) {

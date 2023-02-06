@@ -17,7 +17,6 @@
 package com.android.gbaservice;
 
 import android.content.Context;
-import android.util.Log;
 
 import com.android.gbaservice.settings.BsfInputSettingsParser;
 import com.android.gbaservice.settings.SettingsProviderImpl;
@@ -47,6 +46,9 @@ public class GbaAuthManagerImpl {
         TelephonyManagerGba telephonyManagerGba;
         BsfInputSettingsParser parsBsfObj;
 
+        GbaCarrierConfigManager gbaConfigManager = new GbaCarrierConfigManager(subId,
+                mAndroidContext);
+
         if (gbaType.equalsIgnoreCase("3GPP-bootstrapping")) {
             telephonyManagerGba = new TelephonyManagerGbaMe(mAndroidContext, subId);
             parsBsfObj = new BsfInputSettingsParser("gba-me");
@@ -56,7 +58,7 @@ public class GbaAuthManagerImpl {
         }
 
         SettingsProviderImpl settingsProvider =
-                parsBsfObj.parseAndFillGbaParams(mAndroidContext, subId, appType);
+                parsBsfObj.parseAndFillGbaParams(mAndroidContext, subId, appType, gbaConfigManager);
         settingsProvider.setContext(mAndroidContext);
 
         return new GbaNetworkTask(telephonyManagerGba, nafFqdn, settingsProvider,
@@ -84,21 +86,27 @@ public class GbaAuthManagerImpl {
     /**
      * Performs GBA Authentication
      *
-     * @param subscriptionId the ICC card to be used for the bootstrapping authentication.
-     * @param token the identification of the authentication request.
-     * @param appType icc application type
-     * @param nafUri Network Application Function(NAF) fully qualified domain name and
-     * the selected GBA mode.
-     * @param securityProtocol Security protocol identifier between UE and NAF
+     * @param subscriptionId     the ICC card to be used for the bootstrapping authentication.
+     * @param token              the identification of the authentication request.
+     * @param appType            icc application type
+     * @param nafUri             Network Application Function(NAF) fully qualified domain name and
+     *                           the selected GBA mode.
+     * @param securityProtocol   Security protocol identifier between UE and NAF
      * @param forceBootstrapping true=force bootstrapping, false=do not force
-     *
      * @return KsNaf Key, BTid and KeyLifeTimer
      */
     public IGbaParams performGbaAuthentication(int subscriptionId, int token, int appType,
             String nafUri, byte[] securityProtocol, boolean forceBootstrapping) {
-        IGbaParams gbaParams = null;
+        IGbaParams gbaParams;
         GbaDbHelper gbaDbHelper = new GbaDbHelper(mAndroidContext);
-        String nafFqdn = nafUri.substring(nafUri.indexOf("@") + 1);
+        String nafFqdn;
+        int startIndex = nafUri.indexOf("@") + 1;
+        int endIndex = nafUri.indexOf(":", startIndex);
+        if (endIndex != -1) {
+            nafFqdn = nafUri.substring(startIndex, endIndex);
+        } else {
+            nafFqdn = nafUri.substring(startIndex);
+        }
         NafId nafId = new NafId(nafFqdn, securityProtocol);
         String strNafId = Arrays.toString(nafId.getNafIdBin());
         String gbaMode = "";
@@ -109,7 +117,7 @@ public class GbaAuthManagerImpl {
                 + " gbaMode: " + gbaMode + " AppType :" + appType);
 
         if (!forceBootstrapping) {
-            Log.d(TAG, "Fetch data from DB if available");
+            GbaLog.d(TAG, "Fetch data from DB if available");
             gbaParams = gbaDbHelper.getExistingData(subscriptionId, strNafId, gbaMode);
 
             if (gbaParams != null) {

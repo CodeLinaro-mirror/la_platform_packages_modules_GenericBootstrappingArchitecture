@@ -17,47 +17,20 @@
 package com.android.gbaservice.util;
 
 import android.content.Context;
-import android.telephony.SubscriptionInfo;
-import android.telephony.SubscriptionManager;
 import android.telephony.TelephonyManager;
 
 /** This class contains GenericBootstrappingArchitecture specific utility functions */
 public class GbaUtils {
 
     /**
-     * Returns the current Subscription ID associated with a given Slot ID and Context.
+     * Returns the current Carrier ID associated with a given Subscription ID and Context.
      */
-    public static int getSubId(Context context, int slotId) {
-        int subId;
-        try {
-            subId = getSubscriptionInfo(context, slotId).getSubscriptionId();
-        } catch (IllegalStateException e) {
-            subId = SubscriptionManager.INVALID_SUBSCRIPTION_ID;
-        }
-        return subId;
-    }
-
-    /**
-     * Returns the current Carrier ID associated with a given Slot ID and Context.
-     */
-    public static int getCarrierId(Context context, int slotId) {
+    public static int getCarrierId(Context context, int subId) {
         TelephonyManager tm = context.getSystemService(TelephonyManager.class);
         if (tm != null) {
-            tm = tm.createForSubscriptionId(getSubId(context, slotId));
+            tm = tm.createForSubscriptionId(subId);
             return tm.getSimSpecificCarrierId();
         }
         return TelephonyManager.UNKNOWN_CARRIER_ID;
-    }
-
-    private static SubscriptionInfo getSubscriptionInfo(Context context, int slotId)
-            throws IllegalStateException {
-        SubscriptionManager sm = context.getSystemService(SubscriptionManager.class);
-        SubscriptionInfo info = sm.getActiveSubscriptionInfoForSimSlotIndex(slotId);
-
-        if (info == null) {
-            throw new IllegalStateException("Subscription info is null.");
-        }
-
-        return info;
     }
 }

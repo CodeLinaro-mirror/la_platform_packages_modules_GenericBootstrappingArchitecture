@@ -22,6 +22,7 @@ import android.net.Network;
 import android.net.NetworkCapabilities;
 import android.net.NetworkSpecifier;
 import android.net.TelephonyNetworkSpecifier;
+import android.text.TextUtils;
 
 import com.android.gbaservice.util.GbaLog;
 import com.android.gbaservice.util.data.DataApp2Stack;
@@ -173,8 +174,8 @@ abstract class HttpConnInternal implements IHttpConnection {
         httpUrlConn.setRequestProperty("User-Agent", appData.getUserAgent());
         httpUrlConn.setRequestProperty("Date", appData.getDate());
         httpUrlConn.setRequestProperty("Accept", appData.getAccept());
-        if (appData.getXIMEI() != null) {
-            httpUrlConn.setRequestProperty("X-TMUS-IMEI", appData.getXIMEI());
+        if (!TextUtils.isEmpty(appData.getXimei())) {
+            httpUrlConn.setRequestProperty("X-TMUS-IMEI", appData.getXimei());
         }
         httpUrlConn.setRequestProperty("Authorization", appData.getAuthorization());
     }

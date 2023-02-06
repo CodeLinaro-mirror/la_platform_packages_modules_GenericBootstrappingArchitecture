@@ -41,7 +41,7 @@ public class GbaCarrierConfigManager {
     private static final String KEY_PREFIX = "bsf.";
     private static final String KEY_XIMEI_HEADER = KEY_PREFIX + "ximei_header";
 
-    private final int mSlotIndex;
+    private final int mSubId;
     private final Context mContext;
     private String mXimeiHeader;
 
@@ -53,10 +53,10 @@ public class GbaCarrierConfigManager {
         sDefaults.putString(KEY_XIMEI_HEADER, "");
     }
 
-    GbaCarrierConfigManager(int slotIndex, Context context) {
-        mSlotIndex = slotIndex;
+    GbaCarrierConfigManager(int subId, Context context) {
+        mSubId = subId;
         mContext = context;
-        loadGbaConfigurations(GbaUtils.getCarrierId(mContext, mSlotIndex));
+        loadGbaConfigurations(GbaUtils.getCarrierId(mContext, mSubId));
     }
 
     /** Below API is used for Loading the carrier configurations based on Carrier ID */
@@ -65,12 +65,12 @@ public class GbaCarrierConfigManager {
             return;
         }
 
-        if (!SubscriptionManager.isValidSubscriptionId(GbaUtils.getSubId(mContext, mSlotIndex))) {
+        if (!SubscriptionManager.isValidSubscriptionId(mSubId)) {
             return;
         }
 
         PersistableBundle assetConfigBundle = readFromAssets(carrierId);
-        GbaLog.d(TAG, "AssetConfig Bundle for Slot: " + mSlotIndex + assetConfigBundle);
+        GbaLog.d(TAG, "AssetConfig Bundle for SubId: " + mSubId + assetConfigBundle);
 
         if (assetConfigBundle != null) {
             mXimeiHeader = getStringConfig(assetConfigBundle, KEY_XIMEI_HEADER);

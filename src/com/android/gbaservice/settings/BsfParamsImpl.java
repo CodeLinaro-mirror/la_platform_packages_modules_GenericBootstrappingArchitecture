@@ -32,6 +32,7 @@ public class BsfParamsImpl implements IBsfParams {
     private boolean mIsPortNumInHost;
     private boolean mIsIsim;
     private int mAppType;
+    private String mXimeiHeader;
 
     public BsfParamsImpl() {
     }
@@ -132,10 +133,18 @@ public class BsfParamsImpl implements IBsfParams {
         mAppType = appType;
     }
 
+    public String getXimeiHeader() {
+        return mXimeiHeader;
+    }
+
+    public void setXimeiHeader(String ximeiHeader) {
+        mXimeiHeader = ximeiHeader;
+    }
+
     @Override
     public String toString() {
         return "BsfSettingsImpl [requestUri=" + mRequestUri + ", host=" + mHost + ", username="
                 + mUserName + ", realm=" + mRealm + ", port=" + mPort + ", bsfFullDnsName="
-                + mBsfFullDnsName + ", schema=" + mSchema + "]";
+                + mBsfFullDnsName + ", schema=" + mSchema + ", ximeiHeader=" + mXimeiHeader + "]";
     }
 }

@@ -22,6 +22,7 @@ import static org.junit.Assert.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
 
@@ -33,6 +34,7 @@ import android.util.Base64;
 import androidx.test.core.app.ApplicationProvider;
 
 import com.android.gbaservice.BsfId;
+import com.android.gbaservice.GbaCarrierConfigManager;
 import com.android.gbaservice.GbaResult;
 import com.android.gbaservice.NafId;
 import com.android.gbaservice.NafKeyName;
@@ -66,6 +68,8 @@ public class BootstrappingGbaMeTest {
     Context mContext;
     @Mock
     GbaHttp mGbaHttpProvider;
+    @Mock
+    GbaCarrierConfigManager mGbaCarrierConfigManager;
     BootstrappingGbaMe mBootstrappingGbaMe;
     final byte[] mAutn = FastHex.toBytes("395CC49B6A7A0000764D8343346B5EA0");
     final byte[] mRand = FastHex.toBytes("3856F5822A901AD0C3758C13B4D6E718");
@@ -84,9 +88,11 @@ public class BootstrappingGbaMeTest {
         when(mConfigManager.getConfigForSubId(1)).thenReturn(null);
         when(mTelephonyManager.getIsimImpi())
                 .thenReturn("405861091690343@ims.mnc861.mcc405.3gppnetwork.org");
+        doReturn("X-TMUS-IMEI").when(mGbaCarrierConfigManager).getXimeiHeader();
         mTelephonyManagerGbaMe = new TelephonyManagerGbaMe(mContext, slotId);
         BsfInputSettingsParser parsBsfObj = new BsfInputSettingsParser("gba-me");
-        mSettingsProvider = parsBsfObj.parseAndFillGbaParams(mContext, slotId, appTypeIsim);
+        mSettingsProvider = parsBsfObj.parseAndFillGbaParams(mContext, slotId, appTypeIsim,
+                mGbaCarrierConfigManager);
         mSettingsProvider.setContext(mContext);
         mBootstrappingGbaMe = new BootstrappingGbaMe(mTelephonyManagerGbaMe, mSettingsProvider);
         mBootstrappingGbaMe.mGbaHttpProvider = mGbaHttpProvider;
@@ -163,7 +169,8 @@ public class BootstrappingGbaMeTest {
     public void testBootstrapFailureMeFor403Response() throws IOException,
             NoSuchAlgorithmException {
         BsfInputSettingsParser parsBsfObj = new BsfInputSettingsParser("gba-me");
-        SettingsProviderImpl settingsProvider = parsBsfObj.parseAndFillGbaParams(mContext, 1, 5);
+        SettingsProviderImpl settingsProvider = parsBsfObj.parseAndFillGbaParams(mContext, 1, 5,
+                mGbaCarrierConfigManager);
         settingsProvider.setContext(mContext);
         IBsfParams bsfParams = settingsProvider.getBsfSettings();
         bsfParams.setBsfFullDnsName(null);

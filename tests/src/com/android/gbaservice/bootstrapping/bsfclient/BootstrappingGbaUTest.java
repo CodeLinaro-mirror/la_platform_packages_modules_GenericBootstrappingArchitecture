@@ -34,6 +34,7 @@ import android.util.Base64;
 import androidx.test.core.app.ApplicationProvider;
 
 import com.android.gbaservice.BsfId;
+import com.android.gbaservice.GbaCarrierConfigManager;
 import com.android.gbaservice.GbaResult;
 import com.android.gbaservice.NafId;
 import com.android.gbaservice.NafKeyName;
@@ -66,6 +67,8 @@ public class BootstrappingGbaUTest {
     Context mContext;
     @Mock
     GbaHttp mGbaHttpProvider;
+    @Mock
+    GbaCarrierConfigManager mGbaCarrierConfigManager;
     BootstrappingGbaU mBootstrappingGbaU;
     final byte[] mAutn = FastHex.toBytes("395CC49B6A7A0000764D8343346B5EA0");
     final byte[] mRand = FastHex.toBytes("3856F5822A901AD0C3758C13B4D6E718");
@@ -84,7 +87,8 @@ public class BootstrappingGbaUTest {
                 .thenReturn("405861091690343@ims.mnc861.mcc405.3gppnetwork.org");
         mTelephonyManagerGbaU = new TelephonyManagerGbaU(mContext, 1);
         BsfInputSettingsParser parsBsfObj = new BsfInputSettingsParser("gba-u");
-        mSettingsProvider = parsBsfObj.parseAndFillGbaParams(mContext, 1, 5);
+        mSettingsProvider = parsBsfObj.parseAndFillGbaParams(mContext, 1, 5,
+                mGbaCarrierConfigManager);
         mSettingsProvider.setContext(mContext);
         mBootstrappingGbaU = new BootstrappingGbaU(mTelephonyManagerGbaU, mSettingsProvider);
         mBootstrappingGbaU.mGbaHttpProvider = mGbaHttpProvider;
@@ -193,9 +197,9 @@ public class BootstrappingGbaUTest {
         initialResponse.setServer("BSF-Server");
         initialResponse.setWWWAuthenticate(
                 "Digest challenge=\"Digest\", realm=\"bsf.test.3gpp.com\", "
-                + "algorithm=\"AKAv1-MD5\", qop=\"auth-int\", "
-                + "nonce=\"o94MbTY+MMNkpAePG/jVd24yOzbEbJERo98ObjI7p9U=\", "
-                + "opaque=\"5ccc069c403ebaf9f0171e9517f30e41\"");
+                        + "algorithm=\"AKAv1-MD5\", qop=\"auth-int\", "
+                        + "nonce=\"o94MbTY+MMNkpAePG/jVd24yOzbEbJERo98ObjI7p9U=\", "
+                        + "opaque=\"5ccc069c403ebaf9f0171e9517f30e41\"");
         return initialResponse;
     }
 

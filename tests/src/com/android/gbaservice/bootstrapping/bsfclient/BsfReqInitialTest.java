@@ -17,7 +17,9 @@
 package com.android.gbaservice.bootstrapping.bsfclient;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
 
@@ -27,6 +29,7 @@ import android.telephony.TelephonyManager;
 
 import androidx.test.core.app.ApplicationProvider;
 
+import com.android.gbaservice.GbaCarrierConfigManager;
 import com.android.gbaservice.bootstrapping.aka.Username;
 import com.android.gbaservice.bootstrapping.wrappers.GbaType;
 import com.android.gbaservice.settings.BsfInputSettingsParser;
@@ -51,6 +54,8 @@ public class BsfReqInitialTest {
     @Mock
     CarrierConfigManager mConfigManager;
     @Mock
+    GbaCarrierConfigManager mGbaCarrierConfigManager;
+    @Mock
     Context mContext;
     SettingsProviderImpl mSettingsProvider;
     Username mUsername = new Username("405861091690343@ims.mnc861.mcc405.3gppnetwork.org");
@@ -74,7 +79,8 @@ public class BsfReqInitialTest {
     @Test
     public void testBuildCustomForGbaMe() {
         BsfInputSettingsParser parsBsfObj = new BsfInputSettingsParser("gba-me");
-        mSettingsProvider = parsBsfObj.parseAndFillGbaParams(mContext, mSubId, mAppType);
+        mSettingsProvider = parsBsfObj.parseAndFillGbaParams(mContext, mSubId, mAppType,
+                mGbaCarrierConfigManager);
         mSettingsProvider.setContext(mContext);
         BsfReqInitial bsfReqInitial = new BsfReqInitial(mSettingsProvider.getBsfSettings(),
                 mUsername, mSettingsProvider.getUserAgentSettings(), GbaType.GBA_ME, mImei);
@@ -82,7 +88,7 @@ public class BsfReqInitialTest {
         sdf.setTimeZone(TimeZone.getTimeZone("GMT"));
         String dateTimeString = sdf.format(System.currentTimeMillis());
         DataApp2Stack dataSource = bsfReqInitial.build();
-        assertEquals("bsf.ims.mnc861.mcc405.pub.3gppnetwork.org", dataSource.getHost());
+        assertEquals("bsf.ims.mnc861.mcc405.pub.3gppnetwork.org:80", dataSource.getHost());
         assertEquals("Bootstrapping_Client;3gpp-gba; Release 1; 3gpp-gba-tmpi",
                 dataSource.getUserAgent());
         assertEquals(dateTimeString, dataSource.getDate());
@@ -90,12 +96,15 @@ public class BsfReqInitialTest {
         assertEquals("Digest username=\"405861091690343@ims.mnc861.mcc405.3gppnetwork.org\", "
                         + "realm=\"\", nonce=\"\", uri=\"/\", response=\"\"",
                 dataSource.getAuthorization());
+        assertNull(dataSource.getXimei());
     }
 
     @Test
     public void testBuildCustomForGbaU() {
+        doReturn("X-TMUS-IMEI").when(mGbaCarrierConfigManager).getXimeiHeader();
         BsfInputSettingsParser parsBsfObj = new BsfInputSettingsParser("gba-u");
-        mSettingsProvider = parsBsfObj.parseAndFillGbaParams(mContext, mSubId, mAppType);
+        mSettingsProvider = parsBsfObj.parseAndFillGbaParams(mContext, mSubId, mAppType,
+                mGbaCarrierConfigManager);
         mSettingsProvider.setContext(mContext);
         BsfReqInitial bsfReqInitial = new BsfReqInitial(mSettingsProvider.getBsfSettings(),
                 mUsername, mSettingsProvider.getUserAgentSettings(), GbaType.GBA_U, mImei);
@@ -105,6 +114,6 @@ public class BsfReqInitialTest {
         assertEquals("Digest username=\"405861091690343@ims.mnc861.mcc405.3gppnetwork.org\", "
                         + "realm=\"\", nonce=\"\", uri=\"/\", response=\"\"",
                 dataSource.getAuthorization());
-        assertEquals(mImei, dataSource.getXIMEI());
+        assertEquals(mImei, dataSource.getXimei());
     }
 }

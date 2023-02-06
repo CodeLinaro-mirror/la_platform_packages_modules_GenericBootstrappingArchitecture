@@ -25,7 +25,7 @@ public class DataApp2Stack {
     private String mUserAgent;
     private String mDate;
     private String mAccept;
-    private String mXIMEI;
+    private String mXimei;
     private String mAuthorization;
 
     public String getUri() {
@@ -48,8 +48,8 @@ public class DataApp2Stack {
         return mAccept;
     }
 
-    public String getXIMEI() {
-        return mXIMEI;
+    public String getXimei() {
+        return mXimei;
     }
 
     public String getAuthorization() {
@@ -76,8 +76,8 @@ public class DataApp2Stack {
         this.mAccept = mAccept;
     }
 
-    public void setXIMEI(String mXIMEI) {
-        this.mXIMEI = mXIMEI;
+    public void setXimei(String ximei) {
+        this.mXimei = ximei;
     }
 
     public void setAuthorization(String mAuthorization) {

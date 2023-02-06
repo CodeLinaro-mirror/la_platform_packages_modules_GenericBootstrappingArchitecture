@@ -82,6 +82,11 @@ public interface IBsfParams {
     int getAppType();
 
     /**
+     * @return Ximei Header
+     */
+    String getXimeiHeader();
+
+    /**
      * Used to set Isim status
      *
      * @param isIsimOn true/false
@@ -146,4 +151,9 @@ public interface IBsfParams {
      * Used to set app type
      */
     void setAppType(int appType);
+
+    /**
+     * Used to set XimeiHeader
+     */
+    void setXimeiHeader(String ximeiHeader);
 }
