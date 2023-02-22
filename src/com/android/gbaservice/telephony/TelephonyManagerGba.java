@@ -24,8 +24,6 @@ import android.text.TextUtils;
 import com.android.gbaservice.util.GbaLog;
 import com.android.gbaservice.util.LogTag;
 
-import java.util.Arrays;
-
 /**
  * Parent class for TelephonyManagerGbaMe and TelephonyManagerGbaU
  * This class helps in performing AKA and bootstrapping calculations
@@ -131,15 +129,7 @@ public class TelephonyManagerGba {
      * @return the ICC card value
      */
     public int getSubId() {
-        SubscriptionManager sm = mContext.getSystemService(SubscriptionManager.class);
-
-        int[] subIds = sm.getSubscriptionIds(mSlotId);
-        GbaLog.d(TAG, "change getSubId : " + Arrays.toString(subIds));
-        if ((subIds != null) && (subIds.length > 0)) {
-            GbaLog.d(TAG, "change getSubId for slot: " + subIds[0]);
-            return subIds[0];
-        }
-        return INVALID_SUB_ID;
+        return SubscriptionManager.getSubscriptionId(mSlotId);
     }
 
     /**
