@@ -37,14 +37,15 @@ public class GbaDbHelperTest {
     private static final byte[] PROTO_DEFAULT = {0x00, 0x00, 0x00, 0x00, 0x00};
     private static final String DUMMY_B_TID =
             "eVkR5O0wLz5FiUWawza7UA==@bsf.ims.mnc007.mcc214.pub.3gppnetwork.org ";
-    private static final String DUMMY_KEYLIFETIMER = "2099-10-21T12:22:35Z";
-    private static final String DUMMY_KEYLIFETIMER_INVALID = "2021-10-21T12:22:35Z";
+    private static final String DUMMY_KEYLIFETIMER = "2999-10-21T12:22:35Z";
+    private static final String DUMMY_KEYLIFETIMER_EXPIRED = "2021-10-21T12:22:35Z";
     private static final String DUMMY_NAF_ID =
             "[110, 97, 102, 49, 46, 111, 112, 101, 114, 97, 111, 109, 0, 0, 0, 0, 0]";
     private static final String DUMMY_NAF_ID_2 = "[110, 97, 102, 49, 46, 111, 112, 101, 114]";
     private static final String DUMMY_NAF_ID_3 = "[110, 97, 102, 49, 46, 0, 0, 0, 0, 0]";
     private static final String GBA_TYPE_ME = "3GPP-bootstrapping";
     private static final String GBA_TYPE_U = "3GPP-bootstrapping-uicc";
+    private String mKeyLifeTimer = "";
     @Mock
     private Context mContext;
     GbaDbHelper mGbaDbHelper;
@@ -78,12 +79,12 @@ public class GbaDbHelperTest {
     }
 
     @Test
-    public void testDataExistsWithInvalidKeyLifeTimer() {
+    public void testDataExistsWithExpiredKeyLifeTimer() {
         mGbaDbHelper.insertData(
                 1,
                 DUMMY_B_TID,
                 PROTO_DEFAULT,
-                DUMMY_KEYLIFETIMER_INVALID,
+                DUMMY_KEYLIFETIMER_EXPIRED,
                 DUMMY_NAF_ID_3,
                 GBA_TYPE_ME);
         IGbaParams gbaParams = mGbaDbHelper.getExistingData(1, DUMMY_NAF_ID_3, GBA_TYPE_ME);
@@ -126,5 +127,40 @@ public class GbaDbHelperTest {
                 1, DUMMY_B_TID, PROTO_DEFAULT, DUMMY_KEYLIFETIMER, DUMMY_NAF_ID_3, GBA_TYPE_ME);
         boolean deleteAllRows = mGbaDbHelper.deleteAllRowsWithSubId(1);
         Assert.assertTrue(deleteAllRows);
+    }
+
+    @Test
+    public void testKeyLifeTimerWithTimezone() {
+        mKeyLifeTimer = "2999-12-31T23:59:59Z";
+        boolean isKeyLifeTimeValid = mGbaDbHelper.isGbaLifeTimeKeyValid(mKeyLifeTimer);
+        Assert.assertTrue(isKeyLifeTimeValid);
+    }
+
+    @Test
+    public void testKeyLifeTimerWithFractionSeconds() {
+        mKeyLifeTimer = "2999-12-31T23:59:59.154Z";
+        boolean isKeyLifeTimeValid = mGbaDbHelper.isGbaLifeTimeKeyValid(mKeyLifeTimer);
+        Assert.assertTrue(isKeyLifeTimeValid);
+    }
+
+    @Test
+    public void testKeyLifeTimerWithTimeOffset() {
+        mKeyLifeTimer = "2999-12-31T23:59:59-05:00";
+        boolean isKeyLifeTimeValid = mGbaDbHelper.isGbaLifeTimeKeyValid(mKeyLifeTimer);
+        Assert.assertTrue(isKeyLifeTimeValid);
+    }
+
+    @Test
+    public void testKeyLifeTimerWithoutTimezone() {
+        mKeyLifeTimer = "2999-12-31T23:59:59";
+        boolean isKeyLifeTimeValid = mGbaDbHelper.isGbaLifeTimeKeyValid(mKeyLifeTimer);
+        Assert.assertTrue(isKeyLifeTimeValid);
+    }
+
+    @Test
+    public void testKeyLifeTimerWithInvalidTimeFormat() {
+        mKeyLifeTimer = "2114-04-12";
+        boolean isKeyLifeTimeValid = mGbaDbHelper.isGbaLifeTimeKeyValid(mKeyLifeTimer);
+        Assert.assertFalse(isKeyLifeTimeValid);
     }
 }
