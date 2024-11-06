@@ -20,8 +20,7 @@
     android:sharedUserId="android.uid.system"
     package="com.android.gbaservice">
 
-    <uses-sdk
-        android:targetSdkVersion="31"/>
+    <uses-sdk android:minSdkVersion="31" />
 
     <!--  common permissions  -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
