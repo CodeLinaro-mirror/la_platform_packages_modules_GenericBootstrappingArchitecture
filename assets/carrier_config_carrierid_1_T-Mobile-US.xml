@@ -16,5 +16,5 @@
   -->
 <carrier_config>
     <!-- Carrier configurations -->
-    <string name="ximei_header">X-TMUS-IMEI</string>
+    <string name="bsf.ximei_header">X-TMUS-IMEI</string>
 </carrier_config>
