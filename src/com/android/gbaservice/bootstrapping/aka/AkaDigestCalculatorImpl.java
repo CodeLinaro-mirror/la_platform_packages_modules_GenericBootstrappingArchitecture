@@ -182,16 +182,16 @@ public class AkaDigestCalculatorImpl implements IAkaDigestCalculator {
 
     private String calculateMd5Hex(final String dataStr) throws NoSuchAlgorithmException {
 
-        IMd5Calculator md5Calculator = getMd5Calc();
+        IAkaMd5Calculator md5Calculator = getMd5Calc();
 
-        final Md5Result md5Result = md5Calculator.calculate(dataStr);
+        final AkaMd5Result akaMd5Result = md5Calculator.calculate(dataStr);
 
-        final String hexRes = md5Result.getHexRepresentation();
+        final String hexRes = akaMd5Result.getHexRepresentation();
         return hexRes;
     }
 
-    private IMd5Calculator getMd5Calc() throws NoSuchAlgorithmException {
-        return new DefaultMd5Calculator();
+    private IAkaMd5Calculator getMd5Calc() throws NoSuchAlgorithmException {
+        return new AkaMd5CalculatorImpl();
     }
 
     /**
@@ -210,11 +210,11 @@ public class AkaDigestCalculatorImpl implements IAkaDigestCalculator {
 
     private String calculateMd5Hex(final byte[] data) throws NoSuchAlgorithmException {
 
-        IMd5Calculator md5Calculator = getMd5Calc();
+        IAkaMd5Calculator md5Calculator = getMd5Calc();
 
-        final Md5Result md5Result = md5Calculator.calculate(data);
+        final AkaMd5Result akaMd5Result = md5Calculator.calculate(data);
 
-        final String hexRes = md5Result.getHexRepresentation();
+        final String hexRes = akaMd5Result.getHexRepresentation();
         return hexRes;
     }
 

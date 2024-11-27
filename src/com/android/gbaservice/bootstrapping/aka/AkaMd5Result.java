@@ -18,17 +18,15 @@ package com.android.gbaservice.bootstrapping.aka;
 
 import com.android.gbaservice.util.FastHex;
 
-/**
- * This class is used to calculate the MD5 result based on the input provided
- */
-public class Md5Result {
+/** This class is used to calculate the MD5 result based on the input provided */
+public class AkaMd5Result {
     private static final int DEFAULT_DIGEST_LEN = 16;
     private final byte[] mDigestBytes;
 
     /**
      * @param digestBytes digest as bytes
      */
-    public Md5Result(byte[] digestBytes) {
+    public AkaMd5Result(byte[] digestBytes) {
         super();
         if (digestBytes == null || digestBytes.length != DEFAULT_DIGEST_LEN) {
             throw new IllegalArgumentException("Something wrong with digestBytes.");

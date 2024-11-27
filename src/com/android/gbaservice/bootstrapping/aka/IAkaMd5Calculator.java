@@ -16,21 +16,15 @@
 
 package com.android.gbaservice.bootstrapping.aka;
 
-/**
- * Interface to calculate MD5 result
- */
-public interface IMd5Calculator {
+/** Interface to calculate MD5 result */
+public interface IAkaMd5Calculator {
     /**
-     * It calculates MD5
-     * @see
-     * gbaservice.bootstrapping.aka.Md5Calculator#calculate(java.lang.String)
+     * Calculation of MD5.
      */
-    Md5Result calculate(String dataStr);
+    AkaMd5Result calculate(String dataStr);
 
     /**
-     * It calculates MD5
-     * @see
-     * gbaservice.bootstrapping.aka.Md5Calculator#calculate(byte[])
+     * Calculation of MD5.
      */
-    Md5Result calculate(byte[] data);
+    AkaMd5Result calculate(byte[] data);
 }

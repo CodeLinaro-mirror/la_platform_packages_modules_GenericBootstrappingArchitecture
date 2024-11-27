@@ -24,21 +24,21 @@ import org.junit.Test;
 
 import java.security.NoSuchAlgorithmException;
 
-public class DefaultMd5CalculatorTest {
+public class AkaMd5CalculatorImplTest {
 
-    IMd5Calculator mDefaultMd5Calculator;
+    IAkaMd5Calculator mAkaMd5CalculatorImpl;
 
     String mCalculateMd5HexStr = "5a0c072a6a5ee92c64a63304600e43ef";
 
     @Before
     public void setUp() throws NoSuchAlgorithmException {
-        mDefaultMd5Calculator = new DefaultMd5Calculator();
+        mAkaMd5CalculatorImpl = new AkaMd5CalculatorImpl();
     }
 
     @Test
     public void testCalculateParameterString() {
         String calculateMd5 = "CalculatingDiges";
-        Md5Result calculate = mDefaultMd5Calculator.calculate(calculateMd5);
+        AkaMd5Result calculate = mAkaMd5CalculatorImpl.calculate(calculateMd5);
         assertNotNull(calculate);
         assertEquals(mCalculateMd5HexStr, calculate.getHexRepresentation());
     }
@@ -46,7 +46,7 @@ public class DefaultMd5CalculatorTest {
     @Test
     public void testCalculateParameterBytes() {
         byte[] calculateMd5 = "CalculatingDiges".getBytes();
-        Md5Result calculate = mDefaultMd5Calculator.calculate(calculateMd5);
+        AkaMd5Result calculate = mAkaMd5CalculatorImpl.calculate(calculateMd5);
         assertNotNull(calculate);
         assertEquals(mCalculateMd5HexStr, calculate.getHexRepresentation());
     }

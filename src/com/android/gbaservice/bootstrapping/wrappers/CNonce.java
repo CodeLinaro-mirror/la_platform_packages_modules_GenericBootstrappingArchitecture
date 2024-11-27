@@ -16,9 +16,9 @@
 
 package com.android.gbaservice.bootstrapping.wrappers;
 
-import com.android.gbaservice.bootstrapping.aka.DefaultMd5Calculator;
-import com.android.gbaservice.bootstrapping.aka.IMd5Calculator;
-import com.android.gbaservice.bootstrapping.aka.Md5Result;
+import com.android.gbaservice.bootstrapping.aka.AkaMd5CalculatorImpl;
+import com.android.gbaservice.bootstrapping.aka.AkaMd5Result;
+import com.android.gbaservice.bootstrapping.aka.IAkaMd5Calculator;
 
 import java.security.NoSuchAlgorithmException;
 
@@ -44,11 +44,11 @@ public class CNonce {
 
         final String dataStr = "" + System.currentTimeMillis();
 
-        IMd5Calculator md5Calculator = new DefaultMd5Calculator();
+        IAkaMd5Calculator md5Calculator = new AkaMd5CalculatorImpl();
 
-        final Md5Result md5Result = md5Calculator.calculate(dataStr);
+        final AkaMd5Result akaMd5Result = md5Calculator.calculate(dataStr);
 
-        final String hexVal = md5Result.getHexRepresentation();
+        final String hexVal = akaMd5Result.getHexRepresentation();
 
         final CNonce cNonce = new CNonce(hexVal);
         return cNonce;

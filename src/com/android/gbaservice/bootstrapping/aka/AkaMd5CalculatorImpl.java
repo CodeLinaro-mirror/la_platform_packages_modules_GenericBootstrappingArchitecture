@@ -19,43 +19,28 @@ package com.android.gbaservice.bootstrapping.aka;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 
-/**
- * It returns calculated MD5 byte array, if the GBA authentication uses MD5 algorithm
- */
-public class DefaultMd5Calculator implements IMd5Calculator {
+/** It returns calculated MD5 byte array, if the GBA authentication uses MD5 algorithm */
+public class AkaMd5CalculatorImpl implements IAkaMd5Calculator {
     private static final String ALGORITHM_MD5 = "MD5";
     private final MessageDigest mMessageDigest;
 
-    public DefaultMd5Calculator() throws NoSuchAlgorithmException {
+    public AkaMd5CalculatorImpl() throws NoSuchAlgorithmException {
         super();
         this.mMessageDigest = MessageDigest.getInstance(ALGORITHM_MD5);
     }
 
-    /**
-     * It calculates MD5
-     * @see
-     * gbaservice.bootstrapping.aka.Md5Calculator#calculate(java.lang.String)
-     */
-    public Md5Result calculate(final String dataStr) {
-
-        final byte[] data = dataStr.getBytes();
-
-        final Md5Result md5Result = calculate(data);
-        return md5Result;
+    @Override
+    public AkaMd5Result calculate(final String dataStr) {
+        return calculate(dataStr.getBytes());
     }
 
-    /**
-     * It calculates MD5
-     * @see
-     * gbaservice.bootstrapping.aka.Md5Calculator#calculate(byte[])
-     */
-    public Md5Result calculate(final byte[] data) {
+    @Override
+    public AkaMd5Result calculate(final byte[] data) {
 
         mMessageDigest.reset();
 
         final byte[] digestRes = mMessageDigest.digest(data);
 
-        final Md5Result md5Result = new Md5Result(digestRes);
-        return md5Result;
+        return new AkaMd5Result(digestRes);
     }
 }
