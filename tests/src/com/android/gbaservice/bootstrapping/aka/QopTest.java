@@ -48,7 +48,7 @@ public class QopTest {
     public void testParseServerQopUnknown() {
         Qop qop = Qop.parseServerQop("unknownQop");
         assertNotNull(qop);
-        assertEquals("", qop.getName());
+        assertEquals("auth", qop.getName());
     }
 
     @Test

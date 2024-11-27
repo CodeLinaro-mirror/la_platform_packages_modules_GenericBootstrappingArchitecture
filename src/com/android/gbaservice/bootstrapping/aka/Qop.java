@@ -16,6 +16,8 @@
 
 package com.android.gbaservice.bootstrapping.aka;
 
+import android.text.TextUtils;
+
 import java.util.StringTokenizer;
 
 /**
@@ -30,7 +32,7 @@ public class Qop {
         QOP_UNSPECIFIED(""),
         QOP_AUTH(QOP_AUTH_NAME),
         QOP_AUTH_INT(QOP_AUTH_INT_NAME),
-        QOP_UNKNOWN_NOT_EMPTY("");
+        QOP_UNKNOWN_NOT_EMPTY("UNSUPPORTED");
 
         private final String mName;
 
@@ -46,7 +48,6 @@ public class Qop {
     private final QopValues mValue;
 
     private Qop(QopValues value) {
-        super();
         this.mValue = value;
     }
 
@@ -54,32 +55,28 @@ public class Qop {
      * @return true if it is auth
      */
     public boolean isAuth() {
-        boolean res = mValue == QopValues.QOP_AUTH;
-        return res;
+        return mValue == QopValues.QOP_AUTH;
     }
 
     /**
      * @return true if it is auth-int
      */
     public boolean isAuthInt() {
-        boolean res = mValue == QopValues.QOP_AUTH_INT;
-        return res;
+        return mValue == QopValues.QOP_AUTH_INT;
     }
 
     /**
      * @return true if it wasn't specified
      */
     public boolean isUnspecified() {
-        boolean res = mValue == QopValues.QOP_UNSPECIFIED;
-        return res;
+        return mValue == QopValues.QOP_UNSPECIFIED;
     }
 
     /**
      * @return name
      */
     public String getName() {
-        String res = mValue.getName();
-        return res;
+        return mValue.getName();
     }
 
     /**
@@ -89,30 +86,26 @@ public class Qop {
      * @return object representation
      */
     public static Qop parseServerQop(final String qopFromResponse) {
-        Qop qopRes = null;
-        if (qopFromResponse == null || qopFromResponse.length() == 0) {
-            qopRes = new Qop(QopValues.QOP_UNSPECIFIED);
+        if (TextUtils.isEmpty(qopFromResponse)) {
+            return new Qop(QopValues.QOP_UNSPECIFIED);
+        }
 
-        } else if (qopFromResponse.equalsIgnoreCase(QopValues.QOP_AUTH.getName())) {
-            qopRes = new Qop(QopValues.QOP_AUTH);
+        if (qopFromResponse.equalsIgnoreCase(QopValues.QOP_AUTH_INT.getName())) {
+            return new Qop(QopValues.QOP_AUTH_INT);
+        }
 
-        } else if (qopFromResponse.equalsIgnoreCase(QopValues.QOP_AUTH_INT.getName())) {
-            qopRes = new Qop(QopValues.QOP_AUTH_INT);
-
-        } else if (qopFromResponse.contains(",")) {
+        if (qopFromResponse.contains(",")) {
             StringTokenizer tk = new StringTokenizer(qopFromResponse, ",");
             while (tk.hasMoreTokens()) {
                 final String token = tk.nextToken().trim();
                 if (token.equalsIgnoreCase(QOP_DEFAULT)) {
-                    qopRes = new Qop(QopValues.QOP_AUTH_INT);
-                    break;
+                    return new Qop(QopValues.QOP_AUTH_INT);
                 }
             }
 
-        } else {
-            qopRes = new Qop(QopValues.QOP_UNKNOWN_NOT_EMPTY);
         }
-        return qopRes;
+
+        return new Qop(QopValues.QOP_AUTH);
     }
 
     @Override

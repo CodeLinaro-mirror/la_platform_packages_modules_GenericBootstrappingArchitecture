@@ -73,7 +73,7 @@ public class AuthHeaderFormatter {
         final String uri = getNotNullString(mAuthHeader.getUri());
         final String qop = getNotNullString(mAuthHeader.getQop());
         final String nc = getNotNullString(mAuthHeader.getNc());
-        final String cnonce = getNotNullString(mAuthHeader.getCnonce());
+        final String cnonce = getNotNullString(mAuthHeader.getCNonce());
         final String response = getNotNullString(mAuthHeader.getResponse());
         final String opaque = getNotNullString(mAuthHeader.getOpaque());
         final String algorithm = getNotNullString(mAuthHeader.getAlgorithm());

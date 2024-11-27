@@ -36,11 +36,7 @@ public class AkaMd5CalculatorImpl implements IAkaMd5Calculator {
 
     @Override
     public AkaMd5Result calculate(final byte[] data) {
-
         mMessageDigest.reset();
-
-        final byte[] digestRes = mMessageDigest.digest(data);
-
-        return new AkaMd5Result(digestRes);
+        return new AkaMd5Result(mMessageDigest.digest(data));
     }
 }

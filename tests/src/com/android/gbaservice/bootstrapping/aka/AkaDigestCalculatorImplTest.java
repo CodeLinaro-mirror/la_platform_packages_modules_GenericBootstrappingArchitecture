@@ -71,9 +71,9 @@ public class AkaDigestCalculatorImplTest {
     }
 
     @Test
-    public void testRemQuotes() {
+    public void testTrimQuotes() {
         String testString = "\"bsf.test.3gpp.com\"";
-        String remQuotes = mAkaDigestCalculatorImpl.remQuotes(testString);
-        assertEquals("bsf.test.3gpp.com", remQuotes);
+        String trimQuotes = mAkaDigestCalculatorImpl.trimQuotes(testString);
+        assertEquals("bsf.test.3gpp.com", trimQuotes);
     }
 }

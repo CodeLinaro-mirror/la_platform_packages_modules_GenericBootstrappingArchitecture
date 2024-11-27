@@ -16,6 +16,8 @@
 
 package com.android.gbaservice.bootstrapping.aka;
 
+import android.text.TextUtils;
+
 /**
  * This class returns the Algorithm which is used and the version if required
  * This class also provides algorithm parsed from the server response
@@ -33,7 +35,7 @@ public class Algorithm {
         ALGORITHM_UNSPECIFIED(""),
         ALGORITHM_MD5(ALGORITHM_NAME_MD5),
         ALGORITHM_MD5_SESS(ALGORITHM_NAME_MD5_SESS),
-        ALGORITHM_UNKNOWN_NOT_EMPTY("");
+        ALGORITHM_UNKNOWN_NOT_EMPTY("UNSUPPORTED");
 
         private final String mName;
 
@@ -69,32 +71,28 @@ public class Algorithm {
      * @return true if it is MD5
      */
     public boolean isMd5() {
-        boolean res = mValue == AlgorithmValues.ALGORITHM_MD5;
-        return res;
+        return mValue == AlgorithmValues.ALGORITHM_MD5;
     }
 
     /**
      * @return true if it is MD5-Sess
      */
     public boolean isMd5Sess() {
-        boolean res = mValue == AlgorithmValues.ALGORITHM_MD5_SESS;
-        return res;
+        return mValue == AlgorithmValues.ALGORITHM_MD5_SESS;
     }
 
     /**
      * @return true if it wasn't specified
      */
     public boolean isUnspecified() {
-        boolean res = mValue == AlgorithmValues.ALGORITHM_UNSPECIFIED;
-        return res;
+        return mValue == AlgorithmValues.ALGORITHM_UNSPECIFIED;
     }
 
     /**
      * @return algorithm name
      */
     public String getName() {
-        String res = mValue.getName();
-        return res;
+        return mValue.getName();
     }
 
     /**
@@ -107,42 +105,34 @@ public class Algorithm {
     /**
      * It parses algorithm value
      *
-     * @param algorithmFromResponse original string
+     * @param algorithm Algorithms received from response
      * @return object representation
      */
-    public static Algorithm parseServerAlgorithm(final String algorithmFromResponse) {
-        String akaVer = null;
+    public static Algorithm parseServerAlgorithm(final String algorithm) {
+        String akaVersion = null;
         String algName = null;
-        if (algorithmFromResponse != null && algorithmFromResponse.startsWith(AKA_VERSION)) {
-            final int indexOfSplitter = algorithmFromResponse.indexOf(AKA_SPLITTER);
+
+        if (algorithm != null && algorithm.startsWith(AKA_VERSION)) {
+            final int indexOfSplitter = algorithm.indexOf(AKA_SPLITTER);
             if (indexOfSplitter > 0) {
-                akaVer = algorithmFromResponse.substring(0, indexOfSplitter);
-                algName = algorithmFromResponse.substring(indexOfSplitter + 1);
+                akaVersion = algorithm.substring(0, indexOfSplitter);
+                algName = algorithm.substring(indexOfSplitter + 1);
             }
         }
-        if (algName == null || algName.length() == 0) {
-            algName = algorithmFromResponse;
+
+        if (TextUtils.isEmpty(algName)) {
+            algName = algorithm;
         }
 
-        Algorithm algorithmRes = null;
-        if (algName == null || algName.length() == 0) {
-            algorithmRes = new Algorithm(akaVer, AlgorithmValues.ALGORITHM_UNSPECIFIED,
-                    algorithmFromResponse);
-
-        } else if (algName.equalsIgnoreCase(AlgorithmValues.ALGORITHM_MD5.getName())) {
-            algorithmRes = new Algorithm(akaVer, AlgorithmValues.ALGORITHM_MD5,
-                    algorithmFromResponse);
-
-        } else if (algName.equalsIgnoreCase(AlgorithmValues.ALGORITHM_MD5_SESS.getName())) {
-            algorithmRes = new Algorithm(akaVer, AlgorithmValues.ALGORITHM_MD5_SESS,
-                    algorithmFromResponse);
-
-        } else {
-            algorithmRes = new Algorithm(akaVer, AlgorithmValues.ALGORITHM_UNKNOWN_NOT_EMPTY,
-                    algorithmFromResponse);
+        if (TextUtils.isEmpty(algName)) {
+            return new Algorithm(akaVersion, AlgorithmValues.ALGORITHM_UNSPECIFIED, algorithm);
         }
 
-        return algorithmRes;
+        if (algName.equalsIgnoreCase(AlgorithmValues.ALGORITHM_MD5_SESS.getName())) {
+            return new Algorithm(akaVersion, AlgorithmValues.ALGORITHM_MD5_SESS, algorithm);
+        }
+
+        return new Algorithm(akaVersion, AlgorithmValues.ALGORITHM_MD5, algorithm);
     }
 
     @Override

@@ -47,66 +47,33 @@ public class AkaDigestCalculatorImpl implements IAkaDigestCalculator {
      * @throws NoSuchAlgorithmException thrown if algorithm isn't present
      */
     public String calculate(AkaDigestInfo akaDigestInfo) throws NoSuchAlgorithmException {
-        GbaLog.d(TAG, "context = " + akaDigestInfo);
+        GbaLog.d(TAG, "akaDigestInfo : " + akaDigestInfo);
 
         final Qop qop = akaDigestInfo.getQop();
+
         final Algorithm algorithm = akaDigestInfo.getAlgorithm();
         final Username username = akaDigestInfo.getUsername();
         final String realm = akaDigestInfo.getRealm();
-        final String passw = akaDigestInfo.getPassw();
+        final String password = akaDigestInfo.getPassword();
         final Nonce nonce = akaDigestInfo.getNonce();
-        final CNonce cnonce = akaDigestInfo.getCnonce();
+        final CNonce cnonce = akaDigestInfo.getCNonce();
         final HttpMethod method = akaDigestInfo.getMethod();
-        final String digestUriValue = akaDigestInfo.getDigestUriValue();
+        final String digestUri = akaDigestInfo.getDigestUri();
         final String entityBody = akaDigestInfo.getEntityBody();
         final Nc nc = akaDigestInfo.getNc();
 
-        GbaLog.d(TAG, "calculate()#----------------------------------------------");
-        GbaLog.d(TAG, "calculate()#   qop=" + qop.getName());
-        GbaLog.d(TAG, "calculate()#   algorithm=" + algorithm.getAlgorithmFromResponse());
-        GbaLog.d(TAG, "calculate()#   username=" + username.getValue());
-        GbaLog.d(TAG, "calculate()#   realm=" + realm);
-        GbaLog.d(TAG, "calculate()#   passw=" + passw);
-        GbaLog.d(TAG, "calculate()#   nonce=" + nonce.getValueStr());
-        GbaLog.d(TAG, "calculate()#   cnonce=" + cnonce.getValue());
-        GbaLog.d(TAG, "calculate()#   method=" + method.getName());
-        GbaLog.d(TAG, "calculate()#   digestUriValue=" + digestUriValue);
-        GbaLog.d(TAG, "calculate()#   entityBody=" + entityBody);
-        GbaLog.d(TAG, "calculate()#   nonceCount=" + nc.getValue());
-        GbaLog.d(TAG, "calculate()#------------------------------------------------");
+        final String ha1 = calculateHA1(algorithm, username, realm, password, nonce, cnonce);
 
-        String res = null;
+        final String data =
+                (qop.isAuth() || qop.isAuthInt())
+                        ? trimQuotes(nonce.getValueStr()) + SEPARATOR + nc.getValue() + SEPARATOR
+                                + trimQuotes(cnonce.getValue()) + SEPARATOR
+                                + trimQuotes(qop.getName()) + SEPARATOR
+                                + calculateHA2(qop, method, digestUri, entityBody)
+                        : trimQuotes(nonce.getValueStr()) + SEPARATOR
+                                + calculateHA2(qop, method, digestUri, entityBody);
 
-        if (qop.isAuth() || qop.isAuthInt()) {
-            final String secret = calculateHA1(algorithm, username, realm, passw, nonce, cnonce);
-
-            final String data = remQuotes(nonce.getValueStr()) + SEPARATOR + nc.getValue()
-                    + SEPARATOR + remQuotes(cnonce.getValue()) + SEPARATOR
-                    + remQuotes(qop.getName()) + SEPARATOR
-                    + calculateHA2(qop, method, digestUriValue, entityBody);
-
-            res = calculateKd(secret, data);
-
-            GbaLog.i(TAG, "request-digest = KD ( H(A1), remQuotes(nonce-value) \":\" nc-"
-                    + "value \":\" remQuotes(cnonce-value) \":\" remQuotes(qop-value)"
-                    + " \":\" H(A2) )");
-
-        } else if (qop.isUnspecified()) {
-
-            final String secret = calculateHA1(algorithm, username, realm, passw, nonce, cnonce);
-
-            final String data = remQuotes(nonce.getValueStr()) + SEPARATOR
-                    + calculateHA2(qop, method, digestUriValue, entityBody);
-
-            res = calculateKd(secret, data);
-
-            GbaLog.i(TAG, "request-digest = KD ( H(A1), remQuotes(nonce-value) \":\" H(A2) )");
-
-        } else {
-            GbaLog.e(TAG, "Unsupported qop value, qop=" + qop);
-        }
-
-        return res;
+        return calculateKd(ha1, data);
     }
 
     /**
@@ -116,41 +83,24 @@ public class AkaDigestCalculatorImpl implements IAkaDigestCalculator {
      * @throws NoSuchAlgorithmException thrown if algorithm isn't present
      */
     public String calculateHA1(Algorithm algorithm, Username username, String realm,
-            String passw, Nonce nonce, CNonce cnonce) throws NoSuchAlgorithmException {
+            String password, Nonce nonce, CNonce cnonce) throws NoSuchAlgorithmException {
         GbaLog.d(TAG, "calculateHA1()   algorithm = " + algorithm.getName() + " username = "
-                + username.getValue() + " realm = " + realm + " passw = " + passw + " nonce = "
+                + username.getValue() + " realm = " + realm + " password = " + password + " nonce = "
                 + nonce.getValueStr() + " cnonce = " + cnonce.getValue());
 
-        String a1Res = null;
-
-        if (algorithm.isUnspecified() || algorithm.isMd5()) {
-            final String firstPart =
-                    remQuotes(username.getValue()) + SEPARATOR + remQuotes(realm) + SEPARATOR;
-            final String firstPartHex = FastHex.toStrLo(firstPart.getBytes());
-            final String hexRes = firstPartHex + passw;
-
-            final byte[] bytes = FastHex.toBytes(hexRes);
-
-            a1Res = calculateH(bytes);
-
-            GbaLog.i(TAG, "A1 = unq(username-value) \":\" unq(realm-value) \":\" passwd");
-
-        } else if (algorithm.isMd5Sess()) {
-            a1Res = calculateH(remQuotes(username.getValue()) + SEPARATOR
-                    + remQuotes(realm) + SEPARATOR + passw)
-                    + SEPARATOR + remQuotes(nonce.getValueStr()) + SEPARATOR
-                    + remQuotes(cnonce.getValue());
-
-            a1Res = calculateH(a1Res);
-
-            GbaLog.i( TAG, "A1 = H( unq(username-value) \":\" unq(realm-value)"
-                    + " \":\" passwd ) \":\" unq(nonce-value) \":\" unq(cnonce-value)");
-
-        } else {
-            GbaLog.d(TAG, "Error unsupported algorithm value, algorithm=" + algorithm);
+        if (algorithm.isMd5Sess()) {
+            return calculateH(calculateH(trimQuotes(username.getValue()) + SEPARATOR
+                    + trimQuotes(realm) + SEPARATOR + password) + SEPARATOR
+                    + trimQuotes(nonce.getValueStr()) + SEPARATOR
+                    + trimQuotes(cnonce.getValue()));
         }
 
-        return a1Res;
+        final String firstPart =
+                trimQuotes(username.getValue()) + SEPARATOR + trimQuotes(realm) + SEPARATOR;
+        final String firstPartHex = FastHex.toStrLo(firstPart.getBytes());
+        final String hexRes = firstPartHex + password;
+
+        return calculateH(FastHex.toBytes(hexRes));
     }
 
     /**
@@ -159,12 +109,11 @@ public class AkaDigestCalculatorImpl implements IAkaDigestCalculator {
      * @param src original string
      * @return string without quotes
      */
-    String remQuotes(final String src) {
-        String unqRes = src;
+    String trimQuotes(final String src) {
         if (src.startsWith(QUOTE) && src.endsWith(QUOTE)) {
-            unqRes = src.substring(1, src.length() - 1);
+            return src.substring(1, src.length() - 1);
         }
-        return unqRes;
+        return src;
     }
 
     /**
@@ -186,8 +135,7 @@ public class AkaDigestCalculatorImpl implements IAkaDigestCalculator {
 
         final AkaMd5Result akaMd5Result = md5Calculator.calculate(dataStr);
 
-        final String hexRes = akaMd5Result.getHexRepresentation();
-        return hexRes;
+        return akaMd5Result.getHexRepresentation();
     }
 
     private IAkaMd5Calculator getMd5Calc() throws NoSuchAlgorithmException {
@@ -214,8 +162,7 @@ public class AkaDigestCalculatorImpl implements IAkaDigestCalculator {
 
         final AkaMd5Result akaMd5Result = md5Calculator.calculate(data);
 
-        final String hexRes = akaMd5Result.getHexRepresentation();
-        return hexRes;
+        return akaMd5Result.getHexRepresentation();
     }
 
     private String calculateKd(final String secret, final String data)
@@ -252,28 +199,13 @@ public class AkaDigestCalculatorImpl implements IAkaDigestCalculator {
      * @return HA2 response result
      * @throws NoSuchAlgorithmException thrown if algorithm isn't present
      */
-    public String calculateA2(final Qop qop, final HttpMethod method, final String digestUriValue,
-            final String entityBody) throws NoSuchAlgorithmException {
+    public String calculateA2(final Qop qop, final HttpMethod method, final String digestUri,
+                final String entityBody) throws NoSuchAlgorithmException {
         GbaLog.d(TAG, "calculateA2()   qop = " + qop.getName() + " method = " + method.getName()
-                + " digestUriValue = " + digestUriValue + " entityBody = " + entityBody);
+                + " digestUri = " + digestUri + " entityBody = " + entityBody);
 
-        String a2Res = null;
-
-        if (qop.isUnspecified() || qop.isAuth()) {
-            a2Res = method.getName() + SEPARATOR + digestUriValue;
-
-            GbaLog.d(TAG, "A2 = Method \":\" digest-uri-value");
-
-        } else if (qop.isAuthInt()) {
-            a2Res = method.getName() + SEPARATOR + digestUriValue + SEPARATOR
-                    + calculateH(entityBody);
-
-            GbaLog.d(TAG, "A2 = Method \":\" digest-uri-value \":\" H(entity-body)");
-
-        } else {
-            GbaLog.e(TAG, "Unsupported qop value, qop = " + qop);
-        }
-
-        return a2Res;
+        return qop.isAuthInt()
+                ? method.getName() + SEPARATOR + digestUri + SEPARATOR + calculateH(entityBody)
+                : method.getName() + SEPARATOR + digestUri;
     }
 }

@@ -45,7 +45,6 @@ public class AkaMd5Result {
      * @return hexadecimal representation of digest
      */
     public String getHexRepresentation() {
-        final String result = FastHex.toStrLo(mDigestBytes);
-        return result;
+        return FastHex.toStrLo(mDigestBytes);
     }
 }

@@ -40,7 +40,7 @@ public class AuthInfoParserTest {
         assertEquals("RSPATH", authInfoParser.getRspauth());
         assertEquals("NEXTNONCE", authInfoParser.getNonce());
         assertEquals("auth-int", authInfoParser.getQop());
-        assertEquals("CNONCE", authInfoParser.getCnonce());
+        assertEquals("CNONCE", authInfoParser.getCNonce());
         assertEquals("00000001", authInfoParser.getNonceCount());
     }
 
@@ -52,7 +52,7 @@ public class AuthInfoParserTest {
         assertEquals("RSPATH", authInfoParser.getRspauth());
         assertEquals("NONCE", authInfoParser.getNonce());
         assertEquals("auth", authInfoParser.getQop());
-        assertEquals("CNONCE", authInfoParser.getCnonce());
+        assertEquals("CNONCE", authInfoParser.getCNonce());
         assertEquals("00000001", authInfoParser.getNonceCount());
     }
 

@@ -58,7 +58,7 @@ public class AuthInfoHeader {
     /**
      * @return cnonce AKA parameter
      */
-    public String getCnonce() {
+    public String getCNonce() {
         return mCNonce;
     }
 

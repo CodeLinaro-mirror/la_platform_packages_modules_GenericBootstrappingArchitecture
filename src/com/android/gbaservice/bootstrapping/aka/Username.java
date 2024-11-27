@@ -27,7 +27,6 @@ public class Username {
      * @param impi IMPI
      */
     public Username(final String impi) {
-        super();
         reInitImpi(impi);
     }
 

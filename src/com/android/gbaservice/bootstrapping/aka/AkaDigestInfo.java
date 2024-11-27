@@ -22,15 +22,15 @@ import com.android.gbaservice.bootstrapping.wrappers.Nonce;
 
 /** It is used to get the AKA parameters required to perform the AKA Digest calculation. */
 public class AkaDigestInfo {
-    final Qop mQOP;
-    final Algorithm mALGORITHM;
-    final Username mUSERNAME;
-    final String mREALM;
-    final String mPASSWORD;
-    final Nonce mNONCE;
-    final CNonce mCNONCE;
-    final Nc mNC;
-    final HttpMethod mMETHOD;
+    final Qop mQop;
+    final Algorithm mAlgorithm;
+    final Username mUsername;
+    final String mRealm;
+    final String mPassword;
+    final Nonce mNonce;
+    final CNonce mCNonce;
+    final Nc mNc;
+    final HttpMethod mMethod;
     final String mDigestUri;
     final String mEntityBody;
 
@@ -48,19 +48,19 @@ public class AkaDigestInfo {
      * @param entityBody HTTP body
      */
     public AkaDigestInfo(Qop qop, Algorithm algorithm, Username username, String realm,
-            String passw, Nonce nonce, CNonce cnonce, Nc nc, HttpMethod method,
-            String digestUriValue, String entityBody) {
+            String password, Nonce nonce, CNonce cnonce, Nc nc, HttpMethod method,
+            String digestUri, String entityBody) {
         super();
-        this.mQOP = qop;
-        this.mALGORITHM = algorithm;
-        this.mUSERNAME = username;
-        this.mREALM = realm;
-        this.mPASSWORD = passw;
-        this.mNONCE = nonce;
-        this.mCNONCE = cnonce;
-        this.mNC = nc;
-        this.mMETHOD = method;
-        this.mDigestUri = digestUriValue;
+        this.mQop = qop;
+        this.mAlgorithm = algorithm;
+        this.mUsername = username;
+        this.mRealm = realm;
+        this.mPassword = password;
+        this.mNonce = nonce;
+        this.mCNonce = cnonce;
+        this.mNc = nc;
+        this.mMethod = method;
+        this.mDigestUri = digestUri;
         this.mEntityBody = entityBody;
     }
 
@@ -68,69 +68,69 @@ public class AkaDigestInfo {
      * @return qop AKA parameter
      */
     public Qop getQop() {
-        return mQOP;
+        return mQop;
     }
 
     /**
      * @return algorithm AKA parameter
      */
     public Algorithm getAlgorithm() {
-        return mALGORITHM;
+        return mAlgorithm;
     }
 
     /**
      * @return username AKA parameter
      */
     public Username getUsername() {
-        return mUSERNAME;
+        return mUsername;
     }
 
     /**
      * @return realm AKA parameter
      */
     public String getRealm() {
-        return mREALM;
+        return mRealm;
     }
 
     /**
      * @return passw AKA parameter
      */
-    public String getPassw() {
-        return mPASSWORD;
+    public String getPassword() {
+        return mPassword;
     }
 
     /**
      * @return nonce AKA parameter
      */
     public Nonce getNonce() {
-        return mNONCE;
+        return mNonce;
     }
 
     /**
      * @return cnonce AKA parameter
      */
-    public CNonce getCnonce() {
-        return mCNONCE;
+    public CNonce getCNonce() {
+        return mCNonce;
     }
 
     /**
      * @return nc AKA parameter
      */
     public Nc getNc() {
-        return mNC;
+        return mNc;
     }
 
     /**
      * @return HTTP method
      */
     public HttpMethod getMethod() {
-        return mMETHOD;
+        return mMethod;
     }
 
     /**
      * @return URI
      */
-    public String getDigestUriValue() {
+    public String getDigestUri() {
         return mDigestUri;
     }
 
@@ -145,14 +145,14 @@ public class AkaDigestInfo {
     public String toString() {
         StringBuilder sb = new StringBuilder();
         sb.append("AkaDigestInfo [");
-        sb.append("qop=").append(mQOP).append(", ");
-        sb.append("algorithm=").append(mALGORITHM).append(", ");
-        sb.append("realm=").append(mREALM).append(", ");
-        sb.append("nonce=").append(mNONCE).append(", ");
-        sb.append("cnonce=").append(mCNONCE).append(", ");
-        sb.append("nc=").append(mNC).append(", ");
-        sb.append("method=").append(mMETHOD).append(", ");
-        sb.append("digestUriValue=").append(mDigestUri).append(", ");
+        sb.append("qop=").append(mQop).append(", ");
+        sb.append("algorithm=").append(mAlgorithm).append(", ");
+        sb.append("realm=").append(mRealm).append(", ");
+        sb.append("nonce=").append(mNonce).append(", ");
+        sb.append("cnonce=").append(mCNonce).append(", ");
+        sb.append("nc=").append(mNc).append(", ");
+        sb.append("method=").append(mMethod).append(", ");
+        sb.append("digestUri=").append(mDigestUri).append(", ");
         sb.append("entityBody=").append(mEntityBody).append("]");
         return sb.toString();
     }

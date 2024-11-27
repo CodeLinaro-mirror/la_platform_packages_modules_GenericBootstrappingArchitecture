@@ -30,7 +30,7 @@ public class AuthHeader {
     // B-TID request additional fields
     private String mQop;
     private String mNc;
-    private String mCnonce;
+    private String mCNonce;
     private String mOpaque;
     private String mAlgorithm;
 
@@ -57,7 +57,7 @@ public class AuthHeader {
         this.mResponse = response;
         this.mQop = qop;
         this.mNc = nc;
-        this.mCnonce = cnonce;
+        this.mCNonce = cnonce;
         this.mOpaque = opaque;
         this.mAlgorithm = algorithm;
         this.mAuts = auts;
@@ -119,12 +119,12 @@ public class AuthHeader {
         this.mNc = nc;
     }
 
-    public String getCnonce() {
-        return mCnonce;
+    public String getCNonce() {
+        return mCNonce;
     }
 
     public void setCnonce(String cnonce) {
-        this.mCnonce = cnonce;
+        this.mCNonce = cnonce;
     }
 
     public String getOpaque() {
@@ -155,7 +155,7 @@ public class AuthHeader {
     public String toString() {
         return "AuthorizationHeader [username=" + mUserName + ", realm=" + mRealm + ", nonce="
                 + mNonce + ", uri=" + mUri + ", response=" + mResponse + ", qop=" + mQop
-                + ", nc=" + mNc + ", cnonce=" + mCnonce + ", opaque=" + mOpaque
+                + ", nc=" + mNc + ", cnonce=" + mCNonce + ", opaque=" + mOpaque
                 + ", algorithm=" + mAlgorithm + ", auts=" + mAuts + "]";
     }
 

@@ -59,8 +59,8 @@ public class BsfRespTest {
         assertEquals(authenticationInfoH.getRspauth(),
                 bsfResp.getAuthenticationInfoHeader().getRspauth());
         assertEquals(authenticationInfoH.getQop(), bsfResp.getAuthenticationInfoHeader().getQop());
-        assertEquals(authenticationInfoH.getCnonce(),
-                bsfResp.getAuthenticationInfoHeader().getCnonce());
+        assertEquals(authenticationInfoH.getCNonce(),
+                bsfResp.getAuthenticationInfoHeader().getCNonce());
         assertEquals(authenticationInfoH.getNonce(),
                 bsfResp.getAuthenticationInfoHeader().getNonce());
         assertEquals(authenticationInfoH.getOpaque(),
