@@ -20,7 +20,7 @@ import com.android.gbaservice.BsfId;
 import com.android.gbaservice.NafId;
 import com.android.gbaservice.NafKeyName;
 import com.android.gbaservice.NafSessKey;
-import com.android.gbaservice.bootstrapping.aka.CAkaDigestCalculator;
+import com.android.gbaservice.bootstrapping.aka.AkaDigestCalculatorImpl;
 import com.android.gbaservice.bootstrapping.wrappers.GbaType;
 import com.android.gbaservice.http.GbaHttp;
 import com.android.gbaservice.settings.IBsfParams;
@@ -60,7 +60,7 @@ public class BootstrappingGbaU extends BootstrappingImpl {
 
         updateSettingsProvBasedOnImpi();
 
-        mAkaDigestCalc = new CAkaDigestCalculator();
+        mAkaDigestCalc = new AkaDigestCalculatorImpl();
 
         mTelephonyManageGbaU = (TelephonyManagerGbaU) telephonyManagerGba;
 

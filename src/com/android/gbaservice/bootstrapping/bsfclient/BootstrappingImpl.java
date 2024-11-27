@@ -28,7 +28,7 @@ import com.android.gbaservice.bootstrapping.DefaultNonceCoder;
 import com.android.gbaservice.bootstrapping.INonceCoder;
 import com.android.gbaservice.bootstrapping.TmpiProvider;
 import com.android.gbaservice.bootstrapping.WwwAuthHeader;
-import com.android.gbaservice.bootstrapping.aka.AkaDigestCalculationContext;
+import com.android.gbaservice.bootstrapping.aka.AkaDigestInfo;
 import com.android.gbaservice.bootstrapping.aka.Algorithm;
 import com.android.gbaservice.bootstrapping.aka.HttpMethod;
 import com.android.gbaservice.bootstrapping.aka.IAkaDigestCalculator;
@@ -241,11 +241,11 @@ public abstract class BootstrappingImpl {
 
         final String opaque = lastWwwAuthenticateHeader.getOpaque();
 
-        final AkaDigestCalculationContext akaDigestCalculationContext =
-                new AkaDigestCalculationContext(qop, algorithm, mUserName, realm, passw, nonce,
-                cnonce, nc, method, digestUriValue, entityBody);
+        final AkaDigestInfo akaDigestInfo =
+                new AkaDigestInfo(qop, algorithm, mUserName, realm, passw, nonce,
+                        cnonce, nc, method, digestUriValue, entityBody);
 
-        final String response = mAkaDigestCalc.calculateRequestDigest(akaDigestCalculationContext);
+        final String response = mAkaDigestCalc.calculate(akaDigestInfo);
 
         Auts auts = null;
         final byte[] autsBin = provider.getAuts();

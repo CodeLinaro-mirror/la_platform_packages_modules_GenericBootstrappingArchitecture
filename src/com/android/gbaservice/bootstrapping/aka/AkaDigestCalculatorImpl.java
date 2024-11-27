@@ -28,55 +28,52 @@ import java.util.Arrays;
 
 /**
  * This class performs the AKA Digest calculation with the help of AKA parameters stored in
- * AkaDigestCalculationContext
- * Once calculation is done, the response is then used for final GBA authentication
+ * AkaDigestInfo Once calculation is done, the response is then used for final GBA authentication
  */
-public class CAkaDigestCalculator implements IAkaDigestCalculator {
-    private static final String TAG = LogTag.getTag(CAkaDigestCalculator.class);
+public class AkaDigestCalculatorImpl implements IAkaDigestCalculator {
+    private static final String TAG = LogTag.getTag(AkaDigestCalculatorImpl.class);
     protected static final String SEPARATOR = ":";
     protected static final String QUOTE = "\"";
 
-    public CAkaDigestCalculator() {
+    public AkaDigestCalculatorImpl() {
         super();
     }
 
     /**
      * Calculates requestDigest based on the response from HTTP request
-     * @param requestContext AkaDigestCalculationContext
+     *
+     * @param akaDigestInfo AKA digest information
      * @return response, calculates using HTTP response data and HA1 String
      * @throws NoSuchAlgorithmException thrown if algorithm isn't present
      */
-    public String calculateRequestDigest(AkaDigestCalculationContext requestContext)
-            throws NoSuchAlgorithmException {
-        GbaLog.d(TAG, "context = " + requestContext);
+    public String calculate(AkaDigestInfo akaDigestInfo) throws NoSuchAlgorithmException {
+        GbaLog.d(TAG, "context = " + akaDigestInfo);
 
-        final Qop qop = requestContext.getQop();
-        final Algorithm algorithm = requestContext.getAlgorithm();
-        final Username username = requestContext.getUsername();
-        final String realm = requestContext.getRealm();
-        final String passw = requestContext.getPassw();
-        final Nonce nonce = requestContext.getNonce();
-        final CNonce cnonce = requestContext.getCnonce();
-        final HttpMethod method = requestContext.getMethod();
-        final String digestUriValue = requestContext.getDigestUriValue();
-        final String entityBody = requestContext.getEntityBody();
-        final Nc nc = requestContext.getNc();
+        final Qop qop = akaDigestInfo.getQop();
+        final Algorithm algorithm = akaDigestInfo.getAlgorithm();
+        final Username username = akaDigestInfo.getUsername();
+        final String realm = akaDigestInfo.getRealm();
+        final String passw = akaDigestInfo.getPassw();
+        final Nonce nonce = akaDigestInfo.getNonce();
+        final CNonce cnonce = akaDigestInfo.getCnonce();
+        final HttpMethod method = akaDigestInfo.getMethod();
+        final String digestUriValue = akaDigestInfo.getDigestUriValue();
+        final String entityBody = akaDigestInfo.getEntityBody();
+        final Nc nc = akaDigestInfo.getNc();
 
-
-        GbaLog.d(TAG, "calculateRequestDigest()#----------------------------------------------");
-        GbaLog.d(TAG, "calculateRequestDigest()#   qop=" + qop.getName());
-        GbaLog.d(TAG, "calculateRequestDigest()#   algorithm="
-                + algorithm.getAlgorithmFromResponse());
-        GbaLog.d(TAG, "calculateRequestDigest()#   username=" + username.getValue());
-        GbaLog.d(TAG, "calculateRequestDigest()#   realm=" + realm);
-        GbaLog.d(TAG, "calculateRequestDigest()#   passw=" + passw);
-        GbaLog.d(TAG, "calculateRequestDigest()#   nonce=" + nonce.getValueStr());
-        GbaLog.d(TAG, "calculateRequestDigest()#   cnonce=" + cnonce.getValue());
-        GbaLog.d(TAG, "calculateRequestDigest()#   method=" + method.getName());
-        GbaLog.d(TAG, "calculateRequestDigest()#   digestUriValue=" + digestUriValue);
-        GbaLog.d(TAG, "calculateRequestDigest()#   entityBody=" + entityBody);
-        GbaLog.d(TAG, "calculateRequestDigest()#   nonceCount=" + nc.getValue());
-        GbaLog.d(TAG, "calculateRequestDigest()#------------------------------------------------");
+        GbaLog.d(TAG, "calculate()#----------------------------------------------");
+        GbaLog.d(TAG, "calculate()#   qop=" + qop.getName());
+        GbaLog.d(TAG, "calculate()#   algorithm=" + algorithm.getAlgorithmFromResponse());
+        GbaLog.d(TAG, "calculate()#   username=" + username.getValue());
+        GbaLog.d(TAG, "calculate()#   realm=" + realm);
+        GbaLog.d(TAG, "calculate()#   passw=" + passw);
+        GbaLog.d(TAG, "calculate()#   nonce=" + nonce.getValueStr());
+        GbaLog.d(TAG, "calculate()#   cnonce=" + cnonce.getValue());
+        GbaLog.d(TAG, "calculate()#   method=" + method.getName());
+        GbaLog.d(TAG, "calculate()#   digestUriValue=" + digestUriValue);
+        GbaLog.d(TAG, "calculate()#   entityBody=" + entityBody);
+        GbaLog.d(TAG, "calculate()#   nonceCount=" + nc.getValue());
+        GbaLog.d(TAG, "calculate()#------------------------------------------------");
 
         String res = null;
 
@@ -114,6 +111,7 @@ public class CAkaDigestCalculator implements IAkaDigestCalculator {
 
     /**
      * Calculates HA1 string, which is used to calculate RequestDigest
+     *
      * @return A1 response calculated with the help of parameters passed
      * @throws NoSuchAlgorithmException thrown if algorithm isn't present
      */
@@ -126,8 +124,8 @@ public class CAkaDigestCalculator implements IAkaDigestCalculator {
         String a1Res = null;
 
         if (algorithm.isUnspecified() || algorithm.isMd5()) {
-            final String firstPart = remQuotes(username.getValue())
-                    + SEPARATOR + remQuotes(realm) + SEPARATOR;
+            final String firstPart =
+                    remQuotes(username.getValue()) + SEPARATOR + remQuotes(realm) + SEPARATOR;
             final String firstPartHex = FastHex.toStrLo(firstPart.getBytes());
             final String hexRes = firstPartHex + passw;
 
@@ -145,7 +143,7 @@ public class CAkaDigestCalculator implements IAkaDigestCalculator {
 
             a1Res = calculateH(a1Res);
 
-            GbaLog.i(TAG, "A1 = H( unq(username-value) \":\" unq(realm-value)"
+            GbaLog.i( TAG, "A1 = H( unq(username-value) \":\" unq(realm-value)"
                     + " \":\" passwd ) \":\" unq(nonce-value) \":\" unq(cnonce-value)");
 
         } else {
@@ -170,7 +168,6 @@ public class CAkaDigestCalculator implements IAkaDigestCalculator {
     }
 
     /**
-     *
      * @param hInputString string as input
      * @return MD5 Result of the hInputString
      * @throws NoSuchAlgorithmException thrown if algorithm isn't present
@@ -198,7 +195,6 @@ public class CAkaDigestCalculator implements IAkaDigestCalculator {
     }
 
     /**
-     *
      * @param hInputData byte array as input
      * @return MD5 Result of the hInputString
      * @throws NoSuchAlgorithmException thrown if algorithm isn't present
@@ -236,6 +232,7 @@ public class CAkaDigestCalculator implements IAkaDigestCalculator {
 
     /**
      * Calculates HA2 based on the inputs provided
+     *
      * @return HA2 Result String
      * @throws NoSuchAlgorithmException thrown if algorithm isn't present
      */
@@ -251,6 +248,7 @@ public class CAkaDigestCalculator implements IAkaDigestCalculator {
 
     /**
      * Calculates A2 based on the inputs provided
+     *
      * @return HA2 response result
      * @throws NoSuchAlgorithmException thrown if algorithm isn't present
      */

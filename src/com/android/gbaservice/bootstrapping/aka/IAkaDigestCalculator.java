@@ -18,18 +18,14 @@ package com.android.gbaservice.bootstrapping.aka;
 
 import java.security.NoSuchAlgorithmException;
 
-/**
- * Interface to perform AKA calculation
- */
+/** Interface to perform AKA calculation */
 public interface IAkaDigestCalculator {
     /**
      * Calculates AKA digest request
      *
-     * @param requestContext - AKA context
+     * @param akaDigestInfo - AKA digest information
      * @return AKA digest request
      * @throws NoSuchAlgorithmException thrown if algorithm isn't present
      */
-    String calculateRequestDigest(AkaDigestCalculationContext requestContext)
-            throws NoSuchAlgorithmException;
-
+    String calculate(AkaDigestInfo akaDigestInfo) throws NoSuchAlgorithmException;
 }

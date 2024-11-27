@@ -20,10 +20,8 @@ import com.android.gbaservice.bootstrapping.wrappers.CNonce;
 import com.android.gbaservice.bootstrapping.wrappers.Nc;
 import com.android.gbaservice.bootstrapping.wrappers.Nonce;
 
-/**
- * It is used to get the AKA parameters required to perform the AKA Digest calculation.
- */
-public class AkaDigestCalculationContext {
+/** It is used to get the AKA parameters required to perform the AKA Digest calculation. */
+public class AkaDigestInfo {
     final Qop mQOP;
     final Algorithm mALGORITHM;
     final Username mUSERNAME;
@@ -49,8 +47,8 @@ public class AkaDigestCalculationContext {
      * @param digestUriValue URI
      * @param entityBody HTTP body
      */
-    public AkaDigestCalculationContext(Qop qop, Algorithm algorithm, Username username,
-            String realm, String passw, Nonce nonce, CNonce cnonce, Nc nc, HttpMethod method,
+    public AkaDigestInfo(Qop qop, Algorithm algorithm, Username username, String realm,
+            String passw, Nonce nonce, CNonce cnonce, Nc nc, HttpMethod method,
             String digestUriValue, String entityBody) {
         super();
         this.mQOP = qop;
@@ -145,10 +143,17 @@ public class AkaDigestCalculationContext {
 
     @Override
     public String toString() {
-        String result = "AkaDigestCalculationContext [qop=" + mQOP + ", algorithm=" + mALGORITHM
-                + ", realm=" + mREALM + ", nonce=" + mNONCE + ", cnonce=" + mCNONCE + ", nc=" + mNC
-                + ", method=" + mMETHOD + ", digestUriValue=" + mDigestUri + ", entityBody="
-                + mEntityBody + "]";
-        return result;
+        StringBuilder sb = new StringBuilder();
+        sb.append("AkaDigestInfo [");
+        sb.append("qop=").append(mQOP).append(", ");
+        sb.append("algorithm=").append(mALGORITHM).append(", ");
+        sb.append("realm=").append(mREALM).append(", ");
+        sb.append("nonce=").append(mNONCE).append(", ");
+        sb.append("cnonce=").append(mCNONCE).append(", ");
+        sb.append("nc=").append(mNC).append(", ");
+        sb.append("method=").append(mMETHOD).append(", ");
+        sb.append("digestUriValue=").append(mDigestUri).append(", ");
+        sb.append("entityBody=").append(mEntityBody).append("]");
+        return sb.toString();
     }
 }
