@@ -26,13 +26,16 @@ import com.android.gbaservice.GbaDbReaderContract.GbaColumnEntry;
 import com.android.gbaservice.util.GbaLog;
 import com.android.gbaservice.util.LogTag;
 
-import java.time.Instant;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeFormatterBuilder;
 import java.time.format.DateTimeParseException;
+import java.time.temporal.ChronoField;
 
 /**
  * It is used to store the KsNaf Key, BTid and KeyLifeTimer values along with other relevant
  * information after every successful GBA transaction.
- * Only one record is stored for one unique combination of Sbuscription_Id + NAF_ID.
+ * Only one record is stored for one unique combination of Subscription_Id + NAF_ID.
  * If the KeyLifeTimer expires for any certain transaction, then the corresponding data will be
  * deleted from the DB.
  * We can also delete all the GBA transactions related to a certain subscription_Id.
@@ -152,19 +155,34 @@ public class GbaDbHelper extends SQLiteOpenHelper {
         return deletedRows > 0;
     }
 
-    private boolean isGbaLifeTimeKeyValid(String keyLifeTimer) {
+    boolean isGbaLifeTimeKeyValid(String keyLifeTimer) {
         GbaLog.d(TAG, "Check whether the existing key is valid or not");
 
         long gbaKeyLifeTime = 0L;
+        DateTimeFormatter dateTimeFormatter = new DateTimeFormatterBuilder()
+                .appendPattern("yyyy-MM-dd'T'HH:mm")
+                .optionalStart()
+                .appendPattern(":ss")
+                .optionalStart()
+                .appendFraction(ChronoField.MICRO_OF_SECOND, 0, 9, true)
+                .optionalEnd()
+                .optionalStart()
+                .appendOffsetId()
+                .optionalEnd()
+                .toFormatter();
+
         try {
-            if (!keyLifeTimer.isEmpty()) {
-                gbaKeyLifeTime = Instant.parse(keyLifeTimer).toEpochMilli();
+            if (keyLifeTimer.indexOf('Z', 18) == -1
+                    && keyLifeTimer.indexOf('-', 18) == -1
+                    && keyLifeTimer.indexOf('+', 18) == -1) {
+                keyLifeTimer += "Z";
             }
+            gbaKeyLifeTime =
+                    ZonedDateTime.parse(keyLifeTimer, dateTimeFormatter).toInstant().toEpochMilli();
         } catch (DateTimeParseException e) {
-            GbaLog.e(TAG, "DateTimeParse Exception while parsing " + e.getMessage());
-        } catch (ArithmeticException e) {
-            GbaLog.e(TAG, "ArithmeticException while converting to long " + e.getMessage());
+            GbaLog.e(TAG, "Invalid time format: " + e.getMessage());
         }
+
         long diff = 0L;
         if (gbaKeyLifeTime != 0L) {
             diff = gbaKeyLifeTime - System.currentTimeMillis();
