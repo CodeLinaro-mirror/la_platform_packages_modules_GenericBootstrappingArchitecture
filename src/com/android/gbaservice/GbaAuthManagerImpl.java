@@ -121,7 +121,7 @@ public class GbaAuthManagerImpl {
                 appType, gbaMode);
 
         if (gbaParams != null && gbaParams.getResponseCode() == 200) {
-            gbaDbHelper.insertData(subscriptionId, gbaParams.getBTid(), gbaParams.getKsNaf(),
+            gbaDbHelper.insertOrUpdateData(subscriptionId, gbaParams.getBTid(), gbaParams.getKsNaf(),
                     gbaParams.getKeyLifeTime(), strNafId, gbaMode);
         }
         return gbaParams;

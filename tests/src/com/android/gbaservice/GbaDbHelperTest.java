@@ -60,7 +60,7 @@ public class GbaDbHelperTest {
     @Test
     public void testInsertDb() {
         boolean isDataInserted =
-                mGbaDbHelper.insertData(
+                mGbaDbHelper.insertOrUpdateData(
                         1,
                         DUMMY_B_TID,
                         PROTO_DEFAULT,
@@ -72,7 +72,7 @@ public class GbaDbHelperTest {
 
     @Test
     public void testDataExists() {
-        mGbaDbHelper.insertData(
+        mGbaDbHelper.insertOrUpdateData(
                 2, DUMMY_B_TID, PROTO_DEFAULT, DUMMY_KEYLIFETIMER, DUMMY_NAF_ID_2, GBA_TYPE_ME);
         IGbaParams gbaParams = mGbaDbHelper.getExistingData(2, DUMMY_NAF_ID_2, GBA_TYPE_ME);
         Assert.assertEquals(200, gbaParams.getResponseCode());
@@ -80,7 +80,7 @@ public class GbaDbHelperTest {
 
     @Test
     public void testDataExistsWithExpiredKeyLifeTimer() {
-        mGbaDbHelper.insertData(
+        mGbaDbHelper.insertOrUpdateData(
                 1,
                 DUMMY_B_TID,
                 PROTO_DEFAULT,
@@ -103,7 +103,7 @@ public class GbaDbHelperTest {
 
     @Test
     public void testDeleteDataSuccess() {
-        mGbaDbHelper.insertData(
+        mGbaDbHelper.insertOrUpdateData(
                 1, DUMMY_B_TID, PROTO_DEFAULT, DUMMY_KEYLIFETIMER, DUMMY_NAF_ID, GBA_TYPE_ME);
         boolean deleteData = mGbaDbHelper.deleteData(1, DUMMY_NAF_ID, GBA_TYPE_ME);
         Assert.assertTrue(deleteData);
@@ -111,7 +111,7 @@ public class GbaDbHelperTest {
 
     @Test
     public void testDeleteDataFailure() {
-        mGbaDbHelper.insertData(
+        mGbaDbHelper.insertOrUpdateData(
                 1, DUMMY_B_TID, PROTO_DEFAULT, DUMMY_KEYLIFETIMER, DUMMY_NAF_ID, GBA_TYPE_ME);
         boolean deleteData = mGbaDbHelper.deleteData(1, DUMMY_NAF_ID, GBA_TYPE_U);
         Assert.assertFalse(deleteData);
@@ -119,11 +119,11 @@ public class GbaDbHelperTest {
 
     @Test
     public void testDeleteAllRows() {
-        mGbaDbHelper.insertData(
+        mGbaDbHelper.insertOrUpdateData(
                 1, DUMMY_B_TID, PROTO_DEFAULT, DUMMY_KEYLIFETIMER, DUMMY_NAF_ID, GBA_TYPE_ME);
-        mGbaDbHelper.insertData(
+        mGbaDbHelper.insertOrUpdateData(
                 1, DUMMY_B_TID, PROTO_DEFAULT, DUMMY_KEYLIFETIMER, DUMMY_NAF_ID_2, GBA_TYPE_ME);
-        mGbaDbHelper.insertData(
+        mGbaDbHelper.insertOrUpdateData(
                 1, DUMMY_B_TID, PROTO_DEFAULT, DUMMY_KEYLIFETIMER, DUMMY_NAF_ID_3, GBA_TYPE_ME);
         boolean deleteAllRows = mGbaDbHelper.deleteAllRowsWithSubId(1);
         Assert.assertTrue(deleteAllRows);

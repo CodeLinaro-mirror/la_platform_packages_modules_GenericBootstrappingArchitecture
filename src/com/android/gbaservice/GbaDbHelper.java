@@ -47,15 +47,18 @@ public class GbaDbHelper extends SQLiteOpenHelper {
     private static final String DATABASE_NAME = "GBADatabase.db";
 
     private static final String SQL_CREATE_ENTRIES =
-            "CREATE TABLE " + GbaColumnEntry.TABLE_NAME + "("
-                    + GbaColumnEntry.ID + " INT PRIMARY KEY, "
+            "CREATE TABLE IF NOT EXISTS " + GbaColumnEntry.TABLE_NAME + "("
+                    + GbaColumnEntry.ID + " INT, "
                     + GbaColumnEntry.SUBSCRIPTION_ID + " INT, "
                     + GbaColumnEntry.B_TID + " TEXT, "
                     + GbaColumnEntry.KS_NAF + " Byte, "
                     + GbaColumnEntry.KEY_LIFE_TIMER + " TEXT, "
                     + GbaColumnEntry.NAF_ID + " TEXT, "
-                    + GbaColumnEntry.GBA_MODE + " TEXT"
-                    + ")";
+                    + GbaColumnEntry.GBA_MODE + " TEXT, "
+                    + "PRIMARY KEY (" + GbaColumnEntry.SUBSCRIPTION_ID + ", "
+                    + GbaColumnEntry.NAF_ID + ", "
+                    + GbaColumnEntry.GBA_MODE + ")"
+                    + ");";
 
     private static final String SQL_DELETE_ENTRIES =
             "DROP TABLE IF EXISTS " + GbaColumnEntry.TABLE_NAME;
@@ -66,7 +69,11 @@ public class GbaDbHelper extends SQLiteOpenHelper {
 
     @Override
     public void onCreate(SQLiteDatabase sqLiteDatabase) {
-        sqLiteDatabase.execSQL(SQL_CREATE_ENTRIES);
+        try {
+            sqLiteDatabase.execSQL(SQL_CREATE_ENTRIES);
+        } catch (android.database.SQLException e) {
+            GbaLog.e(TAG, "Error creating table: " + e.getMessage());
+        }
     }
 
     @Override
@@ -76,14 +83,14 @@ public class GbaDbHelper extends SQLiteOpenHelper {
     }
 
     /**
-     * Once the GBA Authentication is success, the Data will be added to DB to support next
-     * transaction
-     * @return True=if data is added, or False
+     * Once the GBA Authentication is success, the Data will be added or updated to DB to support
+     * next transaction.
+     * @return {@code true} if the data is added or updated.
      */
-    public boolean insertData(int subscriptionId, String bTid, byte[] ksNaf,
+    public boolean insertOrUpdateData(int subscriptionId, String bTid, byte[] ksNaf,
             String keyLifeTimer, String nafId, String gbaMode) {
         SQLiteDatabase db = getWritableDatabase();
-        GbaLog.d(TAG, "Insert data to DB");
+        GbaLog.d(TAG, "Insert or update data to DB");
         ContentValues values = new ContentValues();
         values.put(GbaColumnEntry.SUBSCRIPTION_ID, subscriptionId);
         values.put(GbaColumnEntry.B_TID, bTid);
@@ -91,7 +98,8 @@ public class GbaDbHelper extends SQLiteOpenHelper {
         values.put(GbaColumnEntry.KEY_LIFE_TIMER, keyLifeTimer);
         values.put(GbaColumnEntry.NAF_ID, nafId);
         values.put(GbaColumnEntry.GBA_MODE, gbaMode);
-        boolean isDataInserted = db.insert(GbaColumnEntry.TABLE_NAME, null, values) != -1;
+        boolean isDataInserted = db.insertWithOnConflict(GbaColumnEntry.TABLE_NAME, null, values,
+                SQLiteDatabase.CONFLICT_REPLACE) != -1;
         GbaLog.d(TAG, "Data added to DB: " + isDataInserted);
         db.close();
         return isDataInserted;
@@ -99,7 +107,7 @@ public class GbaDbHelper extends SQLiteOpenHelper {
 
     /**
      * Checks whether previously calculated keys are valid w.r.t the calling App.
-     * @return keys, BTid and keyLifeTimer if data exists in DB.
+     * @return {@code GbaParams} containing BTid, ksNaf and keyLifeTimer, if data exists in DB.
      */
     public IGbaParams getExistingData(int subscriptionId, String nafId, String gbaMode) {
         SQLiteDatabase db = getReadableDatabase();
@@ -130,7 +138,7 @@ public class GbaDbHelper extends SQLiteOpenHelper {
 
     /**
      * Deletes specific row from the data from the DB if the keyLifeTimer is expired.
-     * @return True=if data is deleted, or False
+     * @return {@code true} if the data is deleted.
      */
     public boolean deleteData(int subscriptionId, String nafId, String gbaMode) {
         SQLiteDatabase db = this.getWritableDatabase();
@@ -144,7 +152,7 @@ public class GbaDbHelper extends SQLiteOpenHelper {
 
     /**
      * Deletes all the rows associated with subscription_Id the data from the DB.
-     * @return True=if data is deleted, or False
+     * @return {@code true} if all the rows are deleted.
      */
     public boolean deleteAllRowsWithSubId(int subscriptionId) {
         SQLiteDatabase db = this.getWritableDatabase();
