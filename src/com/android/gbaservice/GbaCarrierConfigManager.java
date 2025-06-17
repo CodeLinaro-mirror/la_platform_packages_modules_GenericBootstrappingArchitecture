@@ -42,11 +42,14 @@ public class GbaCarrierConfigManager {
     private static final String KEY_XIMEI_HEADER = KEY_PREFIX + "ximei_header";
     private static final String KEY_INCLUDE_PORT_IN_HOST_HEADER =
             KEY_PREFIX + "include_port_in_host_header_bool";
+    private static final String KEY_INCLUDE_IMS_PREFIX_IN_URL =
+            KEY_PREFIX + "include_ims_prefix_in_url_bool";
 
     private final int mSubId;
     private final Context mContext;
     private String mXimeiHeader;
     private boolean mIncludePortInHostHeader;
+    private boolean mIncludeImsPrefix;
 
     /** The default value for every variable. */
     private static final PersistableBundle sDefaults;
@@ -55,6 +58,7 @@ public class GbaCarrierConfigManager {
         sDefaults = new PersistableBundle();
         sDefaults.putString(KEY_XIMEI_HEADER, "");
         sDefaults.putBoolean(KEY_INCLUDE_PORT_IN_HOST_HEADER, true);
+        sDefaults.putBoolean(KEY_INCLUDE_IMS_PREFIX_IN_URL, false);
     }
 
     GbaCarrierConfigManager(int subId, Context context) {
@@ -80,6 +84,7 @@ public class GbaCarrierConfigManager {
             mXimeiHeader = getStringConfig(assetConfigBundle, KEY_XIMEI_HEADER);
             mIncludePortInHostHeader = getBooleanConfig(assetConfigBundle,
                     KEY_INCLUDE_PORT_IN_HOST_HEADER);
+            mIncludeImsPrefix = getBooleanConfig(assetConfigBundle, KEY_INCLUDE_IMS_PREFIX_IN_URL);
         }
     }
 
@@ -116,6 +121,16 @@ public class GbaCarrierConfigManager {
      */
     public boolean isIncludePortInHostHeader() {
         return mIncludePortInHostHeader;
+    }
+
+    /**
+     * This method specifies whether to add the "ims" prefix in URL address or not.
+     *
+     * @return {@code true} if operator supports "ims" prefix in URL address,
+     *     {@code false} otherwise.
+     */
+    public boolean isIncludeImsPrefixInUrl() {
+        return mIncludeImsPrefix;
     }
 
     private synchronized PersistableBundle readFromAssets(int carrierId) {

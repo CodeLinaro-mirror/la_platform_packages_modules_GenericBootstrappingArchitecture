@@ -20,6 +20,7 @@ import android.content.Context;
 import android.telephony.TelephonyManager;
 import android.text.TextUtils;
 
+import com.android.gbaservice.GbaCarrierConfigManager;
 import com.android.gbaservice.util.GbaLog;
 import com.android.gbaservice.util.LogTag;
 
@@ -28,13 +29,16 @@ import java.util.Objects;
 
 class SettingsDefaultValueProvider {
     String mGbaType = null;
+    GbaCarrierConfigManager mGbaCarrierConfigManager = null;
     private static final String TAG = LogTag.getTag(SettingsDefaultValueProvider.class);
     public static final String DEFAULT_UA_GBA_ME = "Bootstrapping_Client;3gpp-gba";
     public static final String DEFAULT_UA_GBA_U = "GBA-service; 0.1; 3gpp-gba-uicc";
     public static final String DEFAULT_REQUEST_URI = "/";
 
-    SettingsDefaultValueProvider(String strGbaType) {
+    SettingsDefaultValueProvider(String strGbaType,
+            GbaCarrierConfigManager gbaCarrierConfigManager) {
         mGbaType = strGbaType;
+        mGbaCarrierConfigManager = gbaCarrierConfigManager;
     }
 
     public String getDefaultReqUri() {
@@ -57,10 +61,8 @@ class SettingsDefaultValueProvider {
         String urlAddress = null;
         String uriString = "bsf.";
 
-        TelephonyManager tm =
-                Objects.requireNonNull(
-                        context.getSystemService(TelephonyManager.class)).createForSubscriptionId(
-                        subId);
+        TelephonyManager tm = Objects.requireNonNull(
+                context.getSystemService(TelephonyManager.class)).createForSubscriptionId(subId);
         String impi = tm.getIsimImpi();
 
         // Set GBA ROOT URI based on 3GPP TS 23.003
@@ -87,6 +89,9 @@ class SettingsDefaultValueProvider {
                     mnc = Integer.parseInt(simOperator.substring(3));
                 }
                 if (mnc != -1 && mcc != -1) {
+                    if (mGbaCarrierConfigManager.isIncludeImsPrefixInUrl()) {
+                        uriString = uriString.concat("ims.");
+                    }
                     urlAddress = String.format(Locale.US, uriString
                             + "mnc%03d.mcc%03d.pub.3gppnetwork.org", mnc, mcc);
                 } else {

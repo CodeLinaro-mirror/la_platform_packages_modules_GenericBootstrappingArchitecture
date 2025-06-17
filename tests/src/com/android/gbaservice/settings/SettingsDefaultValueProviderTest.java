@@ -19,6 +19,7 @@ package com.android.gbaservice.settings;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
 
@@ -26,6 +27,8 @@ import android.content.Context;
 import android.telephony.TelephonyManager;
 
 import androidx.test.core.app.ApplicationProvider;
+
+import com.android.gbaservice.GbaCarrierConfigManager;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -43,6 +46,8 @@ public class SettingsDefaultValueProviderTest {
     private Context mContext;
     @Mock
     private TelephonyManager mTelephonyManager;
+    @Mock
+    private GbaCarrierConfigManager mGbaCarrierConfigManager;
 
     @Before
     public void setUp() {
@@ -50,7 +55,8 @@ public class SettingsDefaultValueProviderTest {
         mContext = spy(ApplicationProvider.getApplicationContext());
         when(mContext.getSystemService(TelephonyManager.class)).thenReturn(mTelephonyManager);
         when(mTelephonyManager.createForSubscriptionId(anyInt())).thenReturn(mTelephonyManager);
-        mSettingsDefaultValueProvider = new SettingsDefaultValueProvider("gba-me");
+        mSettingsDefaultValueProvider = new SettingsDefaultValueProvider("gba-me",
+                mGbaCarrierConfigManager);
     }
 
     @Test
@@ -60,13 +66,15 @@ public class SettingsDefaultValueProviderTest {
 
     @Test
     public void testGetDefaultUserAgentNameForMe() {
-        mSettingsDefaultValueProvider = new SettingsDefaultValueProvider("gba-me");
+        mSettingsDefaultValueProvider = new SettingsDefaultValueProvider("gba-me",
+                mGbaCarrierConfigManager);
         assertEquals(mDefaultUaMe, mSettingsDefaultValueProvider.getDefaultUserAgentName());
     }
 
     @Test
     public void testGetDefaultUserAgentNameForU() {
-        mSettingsDefaultValueProvider = new SettingsDefaultValueProvider("gba-u");
+        mSettingsDefaultValueProvider = new SettingsDefaultValueProvider("gba-u",
+                mGbaCarrierConfigManager);
         assertEquals(mDefaultUaU, mSettingsDefaultValueProvider.getDefaultUserAgentName());
     }
 
@@ -95,5 +103,15 @@ public class SettingsDefaultValueProviderTest {
                 mSettingsDefaultValueProvider.generateBsfFullDnsName(
                         mContext, TelephonyManager.APPTYPE_USIM, 1);
         assertNull(bsfFullDnsName);
+    }
+
+    @Test
+    public void testGenerateBsfFullDnsNameForUSIM_isIncludeImsPrefixInUrl() {
+        doReturn(true).when(mGbaCarrierConfigManager).isIncludeImsPrefixInUrl();
+        when(mTelephonyManager.getSimOperator()).thenReturn("00101");
+        String bsfFullDnsName =
+                mSettingsDefaultValueProvider.generateBsfFullDnsName(
+                        mContext, TelephonyManager.APPTYPE_USIM, 1);
+        assertEquals("bsf.ims.mnc001.mcc001.pub.3gppnetwork.org", bsfFullDnsName);
     }
 }

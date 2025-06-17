@@ -43,7 +43,8 @@ public class BsfInputSettingsParser {
      */
     public SettingsProviderImpl parseAndFillGbaParams(Context context, int subId, int appType,
             GbaCarrierConfigManager gbaCarrierConfigManager) {
-        SettingsDefaultValueProvider nullPsFiller = new SettingsDefaultValueProvider(this.mGbaType);
+        SettingsDefaultValueProvider nullPsFiller =
+                new SettingsDefaultValueProvider(this.mGbaType, gbaCarrierConfigManager);
 
         String bsfFullDnsName = CarrierConfigProvider.getBsfFqdn(context, subId);
         if (bsfFullDnsName == null || bsfFullDnsName.isEmpty()) {

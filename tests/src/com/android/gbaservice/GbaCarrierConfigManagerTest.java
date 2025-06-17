@@ -37,6 +37,8 @@ public class GbaCarrierConfigManagerTest {
     private static final int CARRIER_ID_1 = 1;
     // Carrier_Id for TELUS-Mobility
     private static final int CARRIER_ID_2 = 1404;
+    // Carrier_Id for Singtel
+    private static final int CARRIER_ID_3 = 31;
     @Mock
     private Context mContext;
 
@@ -86,5 +88,24 @@ public class GbaCarrierConfigManagerTest {
 
         isIncludePortInHostHeader = mConfigManager.isIncludePortInHostHeader();
         assertTrue(isIncludePortInHostHeader);
+    }
+
+    @Test
+    public void includeImsPrefixInUrl() {
+        boolean isIncludeImsPrefix;
+        mConfigManager.loadGbaConfigurations(CARRIER_ID_3);
+
+        // isIncludeImsPrefixInUrl value comes from assets/carrier_config_carrierid_31_Singtel.xml.
+        isIncludeImsPrefix = mConfigManager.isIncludeImsPrefixInUrl();
+        assertTrue(isIncludeImsPrefix);
+    }
+
+    @Test
+    public void includeImsPrefixInUrl_defaultValue() {
+        boolean isIncludeImsPrefix;
+        mConfigManager.loadGbaConfigurations(CARRIER_ID_1);
+
+        isIncludeImsPrefix = mConfigManager.isIncludeImsPrefixInUrl();
+        assertFalse(isIncludeImsPrefix);
     }
 }
