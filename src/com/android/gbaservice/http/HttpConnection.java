@@ -29,6 +29,11 @@ import java.net.HttpURLConnection;
 import java.net.MalformedURLException;
 import java.net.URL;
 
+import javax.net.ssl.HttpsURLConnection;
+import javax.net.ssl.SSLContext;
+import javax.net.ssl.TrustManager;
+import javax.net.ssl.X509TrustManager;
+
 class HttpConnection extends HttpConnInternal {
     private static final String TAG = "GBA";
     protected HttpURLConnection mConnection = null;
@@ -64,6 +69,7 @@ class HttpConnection extends HttpConnInternal {
 
     public DataStack2App createAndSendTransaction(DataApp2Stack appData) {
         mUri = appData.getUri();
+
         try {
             getHttpURLConnection();
 
@@ -73,6 +79,11 @@ class HttpConnection extends HttpConnInternal {
             mConnection.setReadTimeout(10000);
             mConnection.setRequestMethod("GET");
             mConnection.setRequestProperty("Connection", "Keep-Alive");
+            if (mConnection instanceof HttpsURLConnection) {
+                trustAllCerts();
+                ((HttpsURLConnection) mConnection).setHostnameVerifier((hostname, session) -> true);
+            }
+
             setExtraHeader(mConnection, appData);
             HttpLogData.displayOutgoingMessage(mConnection);
 
@@ -93,6 +104,33 @@ class HttpConnection extends HttpConnInternal {
             response.setStatusCode(TelephonyManager.GBA_FAILURE_REASON_NETWORK_FAILURE);
             GbaLog.e(TAG, "Exception thrown : " + e.getMessage());
             return response;
+        }
+    }
+
+    private void trustAllCerts() {
+        TrustManager[] trustAllCerts = new TrustManager[] {
+                new X509TrustManager() {
+                    public java.security.cert.X509Certificate[] getAcceptedIssuers() {
+                        return new java.security.cert.X509Certificate[] {};
+                    }
+
+                    public void checkClientTrusted(java.security.cert.X509Certificate[] chain,
+                            String authType) throws java.security.cert.CertificateException {
+                    }
+
+                    public void checkServerTrusted(java.security.cert.X509Certificate[] chain,
+                            String authType) throws java.security.cert.CertificateException {
+                    }
+                }
+        };
+
+        try {
+            SSLContext sc = SSLContext.getInstance("TLS");
+            sc.init(null, trustAllCerts, new java.security.SecureRandom());
+
+            HttpsURLConnection.setDefaultSSLSocketFactory(sc.getSocketFactory());
+        } catch (Exception e) {
+            GbaLog.e(TAG, e.toString(), e);
         }
     }
 }

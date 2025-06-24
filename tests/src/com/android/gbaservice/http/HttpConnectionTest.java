@@ -68,7 +68,7 @@ public class HttpConnectionTest {
         mHttpConnection.getHttpURLConnection();
         URL url = null;
         try {
-            url = new URL("http://bsf.ims.mnc861.mcc405.pub.3gppnetwork.org:7080/");
+            url = new URL("http://bsf.ims.mnc001.mcc001.pub.3gppnetwork.org:80/");
         } catch (Exception e) {
             throw new AssertionError("the test failed", e);
         }
@@ -77,6 +77,7 @@ public class HttpConnectionTest {
         when(mMockHttpConnection.getHeaderField("Server")).thenReturn("3gpp-gba-tmpi");
         DataApp2Stack request = new DataApp2Stack();
         request.setXimei("357439510069023");
+        request.setUri("http://bsf.ims.mnc001.mcc001.pub.3gppnetwork.org:80/");
         when(mMockHttpConnection.getURL()).thenReturn(url);
         when(mMockHttpConnection.getInputStream()).thenReturn(InputStream.nullInputStream());
         DataStack2App res = mHttpConnection.createAndSendTransaction(request);
@@ -92,7 +93,7 @@ public class HttpConnectionTest {
         mHttpConnection.getHttpURLConnection();
         URL url = null;
         try {
-            url = new URL("https://bsf.msg.pc.t-mobile.com:443/");
+            url = new URL("https://bsf.msg.pc.network.com:443/");
         } catch (Exception e) {
             throw new AssertionError("the test failed", e);
         }
@@ -100,6 +101,7 @@ public class HttpConnectionTest {
         when(mMockHttpConnection.getContentType()).thenReturn("application/vnd.3gpp.bsf+xml");
         when(mMockHttpConnection.getHeaderField("Server")).thenReturn("3gpp-gba-tmpi");
         DataApp2Stack request = new DataApp2Stack();
+        request.setUri("https://bsf.msg.pc.network.com:443/");
         when(mMockHttpConnection.getURL()).thenReturn(url);
         when(mMockHttpConnection.getInputStream()).thenReturn(InputStream.nullInputStream());
         DataStack2App res = mHttpConnection.createAndSendTransaction(request);
