@@ -17,6 +17,8 @@
 package com.android.gbaservice;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.spy;
 
 import android.content.Context;
@@ -31,8 +33,10 @@ import org.mockito.MockitoAnnotations;
 import java.io.IOException;
 
 public class GbaCarrierConfigManagerTest {
+    // Carrier_Id for T-Mobile-US
     private static final int CARRIER_ID_1 = 1;
-    private static final int CARRIER_ID_2 = 2;
+    // Carrier_Id for TELUS-Mobility
+    private static final int CARRIER_ID_2 = 1404;
     @Mock
     private Context mContext;
 
@@ -62,5 +66,25 @@ public class GbaCarrierConfigManagerTest {
 
         ximeiHeader = mConfigManager.getXimeiHeader();
         assertEquals(ximeiHeader, "");
+    }
+
+    @Test
+    public void includePortInHostHeader() {
+        boolean isIncludePortInHostHeader;
+        mConfigManager.loadGbaConfigurations(CARRIER_ID_2);
+
+        // isIncludePortInHostHeader value comes from
+        //     assets/carrier_config_carrierid_1404_TELUS-Mobility.xml.
+        isIncludePortInHostHeader = mConfigManager.isIncludePortInHostHeader();
+        assertFalse(isIncludePortInHostHeader);
+    }
+
+    @Test
+    public void includePortInHostHeaderDefaultValue() {
+        boolean isIncludePortInHostHeader;
+        mConfigManager.loadGbaConfigurations(CARRIER_ID_1);
+
+        isIncludePortInHostHeader = mConfigManager.isIncludePortInHostHeader();
+        assertTrue(isIncludePortInHostHeader);
     }
 }

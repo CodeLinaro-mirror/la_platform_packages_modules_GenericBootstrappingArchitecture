@@ -39,13 +39,11 @@ public class BsfInputSettingsParser {
      * @param subId the ICC card to be used for the bootstrapping authentication
      * @param appType icc application type
      * @param gbaCarrierConfigManager instance of GbaCarrierConfigManager
-     *
      * @return settingsProvider with parameters
      */
     public SettingsProviderImpl parseAndFillGbaParams(Context context, int subId, int appType,
             GbaCarrierConfigManager gbaCarrierConfigManager) {
-        SettingsDefaultValueProvider nullPsFiller =
-                new SettingsDefaultValueProvider(this.mGbaType);
+        SettingsDefaultValueProvider nullPsFiller = new SettingsDefaultValueProvider(this.mGbaType);
 
         String bsfFullDnsName = CarrierConfigProvider.getBsfFqdn(context, subId);
         if (bsfFullDnsName == null || bsfFullDnsName.isEmpty()) {
@@ -64,6 +62,8 @@ public class BsfInputSettingsParser {
 
         String ximeiHeader = gbaCarrierConfigManager.getXimeiHeader();
 
+        boolean isIncludePortInBsfHeader = gbaCarrierConfigManager.isIncludePortInHostHeader();
+
         /*
           Parameters are filled as per Carrier Configuration
           Default values are filled if not defined in carrier configuration
@@ -74,7 +74,8 @@ public class BsfInputSettingsParser {
          */
         // TODO: Need to refactor, how the parameters are handled.
         SettingsProviderImpl spi = getSettingsProviderImpl(bsfFullDnsName, requestUri, iPort,
-                strPdnType, 0, null, null, schema, userAgent, true, true, appType, ximeiHeader);
+                strPdnType, 0, null, null, schema, userAgent, true, isIncludePortInBsfHeader,
+                appType, ximeiHeader);
 
         return spi;
     }
@@ -82,7 +83,7 @@ public class BsfInputSettingsParser {
     private SettingsProviderImpl getSettingsProviderImpl(String bsfFullDnsName,
             String requestUri, int iPort, String pdnType, int ratPolicy,
             String host, String realm, String schema, String userAgent, boolean isIsimOn,
-            boolean portNumInHost, int appType, String ximeiHeader) {
+            boolean includePortInBsfHeader, int appType, String ximeiHeader) {
         IBsfParams bsfCoreDetails = new BsfParamsImpl();
         bsfCoreDetails.setBsfFullDnsName(bsfFullDnsName);
         bsfCoreDetails.setRequestUri(requestUri);
@@ -94,7 +95,7 @@ public class BsfInputSettingsParser {
         bsfCoreDetails.setPdnType(pdnType);
         bsfCoreDetails.setRatPolicy(ratPolicy);
         bsfCoreDetails.setIsimOn(isIsimOn);
-        bsfCoreDetails.setIsPortNumInHost(portNumInHost);
+        bsfCoreDetails.setIsPortNumInHost(includePortInBsfHeader);
         bsfCoreDetails.setAppType(appType);
         bsfCoreDetails.setXimeiHeader(ximeiHeader);
 

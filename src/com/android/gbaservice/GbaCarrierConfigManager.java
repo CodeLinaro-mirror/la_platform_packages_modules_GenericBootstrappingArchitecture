@@ -40,10 +40,13 @@ public class GbaCarrierConfigManager {
     private static final String CARRIER_ID_PREFIX = "carrier_config_carrierid_";
     private static final String KEY_PREFIX = "bsf.";
     private static final String KEY_XIMEI_HEADER = KEY_PREFIX + "ximei_header";
+    private static final String KEY_INCLUDE_PORT_IN_HOST_HEADER =
+            KEY_PREFIX + "include_port_in_host_header_bool";
 
     private final int mSubId;
     private final Context mContext;
     private String mXimeiHeader;
+    private boolean mIncludePortInHostHeader;
 
     /** The default value for every variable. */
     private static final PersistableBundle sDefaults;
@@ -51,6 +54,7 @@ public class GbaCarrierConfigManager {
     static {
         sDefaults = new PersistableBundle();
         sDefaults.putString(KEY_XIMEI_HEADER, "");
+        sDefaults.putBoolean(KEY_INCLUDE_PORT_IN_HOST_HEADER, true);
     }
 
     GbaCarrierConfigManager(int subId, Context context) {
@@ -74,6 +78,8 @@ public class GbaCarrierConfigManager {
 
         if (assetConfigBundle != null) {
             mXimeiHeader = getStringConfig(assetConfigBundle, KEY_XIMEI_HEADER);
+            mIncludePortInHostHeader = getBooleanConfig(assetConfigBundle,
+                    KEY_INCLUDE_PORT_IN_HOST_HEADER);
         }
     }
 
@@ -85,6 +91,14 @@ public class GbaCarrierConfigManager {
         }
     }
 
+    private synchronized boolean getBooleanConfig(PersistableBundle bundleAsset, String configKey) {
+        if (bundleAsset == null) {
+            return sDefaults.getBoolean(configKey);
+        } else {
+            return bundleAsset.getBoolean(configKey, sDefaults.getBoolean(configKey));
+        }
+    }
+
     /**
      * This method returns XIMEI header name to be added in HTTP requests.
      *
@@ -92,6 +106,16 @@ public class GbaCarrierConfigManager {
      */
     public String getXimeiHeader() {
         return mXimeiHeader;
+    }
+
+    /**
+     * This method specifies whether to add Port in Host Header or not.
+     *
+     * @return {@code true} if the carrier supports port number in Host header,
+     *     {@code false} otherwise.
+     */
+    public boolean isIncludePortInHostHeader() {
+        return mIncludePortInHostHeader;
     }
 
     private synchronized PersistableBundle readFromAssets(int carrierId) {

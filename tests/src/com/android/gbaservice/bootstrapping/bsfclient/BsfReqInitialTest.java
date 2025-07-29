@@ -79,6 +79,7 @@ public class BsfReqInitialTest {
     @Test
     public void testBuildCustomForGbaMe() {
         BsfInputSettingsParser parsBsfObj = new BsfInputSettingsParser("gba-me");
+        doReturn(true).when(mGbaCarrierConfigManager).isIncludePortInHostHeader();
         mSettingsProvider = parsBsfObj.parseAndFillGbaParams(mContext, mSubId, mAppType,
                 mGbaCarrierConfigManager);
         mSettingsProvider.setContext(mContext);

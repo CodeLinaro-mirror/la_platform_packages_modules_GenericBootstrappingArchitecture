@@ -85,6 +85,8 @@ public class BsfReqFinalTest {
         when(mTelephonyManager.getIsimImpi())
                 .thenReturn("405861091690343@ims.mnc861.mcc405.3gppnetwork.org");
         BsfInputSettingsParser parsBsfObj = new BsfInputSettingsParser("gba-me");
+        doReturn("").when(mGbaCarrierConfigManager).getXimeiHeader();
+        doReturn(true).when(mGbaCarrierConfigManager).isIncludePortInHostHeader();
         mSettingsProvider = parsBsfObj.parseAndFillGbaParams(mContext, 1, 5,
                 mGbaCarrierConfigManager);
         mSettingsProvider.setContext(mContext);
@@ -92,7 +94,6 @@ public class BsfReqFinalTest {
 
     @Test
     public void testBuildCustom() {
-        doReturn("").when(mGbaCarrierConfigManager).getXimeiHeader();
         BsfReqFinal bsfReqFinal = new BsfReqFinal(mSettingsProvider.getBsfSettings(), mUsername,
                 mSettingsProvider.getUserAgentSettings(), GbaType.GBA_ME,
                 "4a80fbafa5db7f60e6fa63557585b3d0", mNc, mCNonce, mQop, mAlgorithm, mRealm, mNonce,
