@@ -71,7 +71,7 @@ public class TelephonyManagerGbaTest {
 
     @Test
     public void testGetImpi() {
-        when(mTelephonyManager.getIsimImpi()).thenReturn(mDummyImpi);
+        when(mTelephonyManager.getImsPrivateUserIdentity()).thenReturn(mDummyImpi);
         String impi = mTelephonyManagerGba.getImpi(true);
         assertEquals(mDummyImpi, impi);
     }

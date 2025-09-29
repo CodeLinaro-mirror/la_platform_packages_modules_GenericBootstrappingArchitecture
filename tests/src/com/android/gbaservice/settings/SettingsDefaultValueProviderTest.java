@@ -80,7 +80,7 @@ public class SettingsDefaultValueProviderTest {
 
     @Test
     public void testGenerateBsfFullDnsNameForISIM() {
-        when(mTelephonyManager.getIsimImpi()).thenReturn(mDefaultImpi);
+        when(mTelephonyManager.getImsPrivateUserIdentity()).thenReturn(mDefaultImpi);
         String bsfFullDnsName =
                 mSettingsDefaultValueProvider.generateBsfFullDnsName(
                         mContext, TelephonyManager.APPTYPE_ISIM, 1);

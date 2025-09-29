@@ -82,7 +82,7 @@ public class BsfReqFinalTest {
         when(mContext.getSystemService(CarrierConfigManager.class)).thenReturn(mConfigManager);
         when(mConfigManager.getConfigForSubId(1)).thenReturn(null);
         mTelephonyManagerGbaMe = new TelephonyManagerGbaMe(mContext, 1);
-        when(mTelephonyManager.getIsimImpi())
+        when(mTelephonyManager.getImsPrivateUserIdentity())
                 .thenReturn("405861091690343@ims.mnc861.mcc405.3gppnetwork.org");
         BsfInputSettingsParser parsBsfObj = new BsfInputSettingsParser("gba-me");
         doReturn("").when(mGbaCarrierConfigManager).getXimeiHeader();

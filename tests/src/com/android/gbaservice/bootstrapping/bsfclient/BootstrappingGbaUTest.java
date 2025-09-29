@@ -83,7 +83,7 @@ public class BootstrappingGbaUTest {
         when(mTelephonyManager.createForSubscriptionId(anyInt())).thenReturn(mTelephonyManager);
         when(mContext.getSystemService(CarrierConfigManager.class)).thenReturn(mConfigManager);
         when(mConfigManager.getConfigForSubId(1)).thenReturn(null);
-        when(mTelephonyManager.getIsimImpi())
+        when(mTelephonyManager.getImsPrivateUserIdentity())
                 .thenReturn("405861091690343@ims.mnc861.mcc405.3gppnetwork.org");
         mTelephonyManagerGbaU = new TelephonyManagerGbaU(mContext, 1);
         BsfInputSettingsParser parsBsfObj = new BsfInputSettingsParser("gba-u");

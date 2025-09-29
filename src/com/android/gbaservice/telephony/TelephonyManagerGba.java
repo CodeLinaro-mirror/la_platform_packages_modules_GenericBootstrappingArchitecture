@@ -68,7 +68,7 @@ public class TelephonyManagerGba {
      * @return IMPI value
      */
     public String getImpi(boolean isIsimOn) {
-        String impi = mTelephonyManager.getIsimImpi();
+        String impi = mTelephonyManager.getImsPrivateUserIdentity();
 
         if (!TextUtils.isEmpty(impi) && isIsimOn) {
             return impi;

@@ -63,7 +63,7 @@ class SettingsDefaultValueProvider {
 
         TelephonyManager tm = Objects.requireNonNull(
                 context.getSystemService(TelephonyManager.class)).createForSubscriptionId(subId);
-        String impi = tm.getIsimImpi();
+        String impi = tm.getImsPrivateUserIdentity();
 
         // Set GBA ROOT URI based on 3GPP TS 23.003
         // For ISIM case
