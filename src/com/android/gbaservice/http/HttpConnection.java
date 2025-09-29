@@ -27,6 +27,7 @@ import com.android.gbaservice.util.data.DataStack2App;
 import java.io.IOException;
 import java.net.HttpURLConnection;
 import java.net.MalformedURLException;
+import java.net.SocketTimeoutException;
 import java.net.URL;
 
 import javax.net.ssl.HttpsURLConnection;
@@ -98,6 +99,11 @@ class HttpConnection extends HttpConnInternal {
                 return null;
             }
             HttpLogData.displayIncomingMessage(mConnection, response.getParseXmlEntity());
+            return response;
+        } catch (SocketTimeoutException e) {
+            DataStack2App response = new DataStack2App();
+            response.setStatusCode(TelephonyManager.GBA_FAILURE_REASON_NETWORK_FAILURE);
+            GbaLog.e(TAG, "Connection timed out after 25 seconds: " + e.getMessage());
             return response;
         } catch (Exception e) {
             DataStack2App response = new DataStack2App();
