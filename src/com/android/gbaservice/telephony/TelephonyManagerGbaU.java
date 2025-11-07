@@ -147,7 +147,7 @@ public class TelephonyManagerGbaU extends TelephonyManagerGba {
 
         byte[] gbaBootStrapResponse =
                 android.util.Base64.decode(tmpResponse, android.util.Base64.DEFAULT);
-        if (gbaBootStrapResponse == null) {
+        if (gbaBootStrapResponse.length <= 0) {
             GbaLog.e(TAG, "Base64 decode failed");
             return null;
         }
@@ -156,10 +156,36 @@ public class TelephonyManagerGbaU extends TelephonyManagerGba {
 
         if (gbaBootStrapResponse[0] == AKA_RESPONSE_SUCCESS) {
             int index = 1;
+            if (gbaBootStrapResponse.length <= index) {
+                return null;
+            }
+
             int resLen = gbaBootStrapResponse[index];
+            if (gbaBootStrapResponse.length < index + 1 + resLen) {
+                return null;
+            }
+
             byte[] res = subBytes(gbaBootStrapResponse, index + 1, resLen);
             response.putByteArray(KEY_GBA_RES, res);
 
+        } else if (gbaBootStrapResponse[0] == AKA_RESPONSE_SYNC_FAIL) {
+            // If SIM synchronization fails, the AUTS value is required for the
+            // re-synchronization procedure. Ref TS 33.102 6.3.5
+            int index = 1;
+
+            int autsLen = gbaBootStrapResponse[index];
+            if (autsLen != EXPECTED_AUTS_LENGTH) {
+                GbaLog.d(
+                        TAG,
+                        "Synchronization failure: AUTS length must be "
+                                + EXPECTED_AUTS_LENGTH
+                                + ", but received "
+                                + autsLen);
+                return null;
+            }
+
+            byte[] auts = subBytes(gbaBootStrapResponse, index + 1, autsLen);
+            response.putByteArray(KEY_GBA_AUTS, auts);
         } else {
             GbaLog.e(TAG, "calculateAkaResponse # failed");
         }

@@ -62,18 +62,59 @@ public class TelephonyManagerGbaMe extends TelephonyManagerGba {
         AkaResponse akaResponse = null;
         if (eapAkaRes[0] == AKA_RESPONSE_SUCCESS) {
             int index = 1;
+            if (eapAkaRes.length <= index) {
+                return null;
+            }
+
             int resLen = eapAkaRes[index];
+            if (eapAkaRes.length < index + 1 + resLen) {
+                return null;
+            }
+
             byte[] res = subBytes(eapAkaRes, index + 1, resLen);
-
             index += 1 + resLen;
-            int ckLen = eapAkaRes[index];
-            byte[] ck = subBytes(eapAkaRes, index + 1, ckLen);
 
+            if (eapAkaRes.length <= index) {
+                return null;
+            }
+            int ckLen = eapAkaRes[index];
+            if (eapAkaRes.length < index + 1 + ckLen) {
+                return null;
+            }
+
+            byte[] ck = subBytes(eapAkaRes, index + 1, ckLen);
             index += 1 + ckLen;
+
+            if (eapAkaRes.length <= index) {
+                return null;
+            }
             int ikLen = eapAkaRes[index];
+            if (eapAkaRes.length < index + 1 + ikLen) {
+                return null;
+            }
+
             byte[] ik = subBytes(eapAkaRes, index + 1, ikLen);
 
             akaResponse = new AkaResponse(ck, ik, null, res, false);
+        } else if (eapAkaRes[0] == AKA_RESPONSE_SYNC_FAIL) {
+            // If SIM synchronization fails, the AUTS value is required for the
+            // re-synchronization procedure. Ref TS 33.102 6.3.5
+            int index = 1;
+            int autsLen = eapAkaRes[index];
+
+            if (autsLen != EXPECTED_AUTS_LENGTH) {
+                GbaLog.d(
+                        TAG,
+                        "Synchronization failure: AUTS length must be "
+                                + EXPECTED_AUTS_LENGTH
+                                + ", but received "
+                                + autsLen);
+                return null;
+            }
+
+            byte[] auts = subBytes(eapAkaRes, index + 1, autsLen);
+
+            akaResponse = new AkaResponse(null, null, auts, null, true);
         } else {
             GbaLog.e(TAG, "calculateAkaResponse # failed");
         }

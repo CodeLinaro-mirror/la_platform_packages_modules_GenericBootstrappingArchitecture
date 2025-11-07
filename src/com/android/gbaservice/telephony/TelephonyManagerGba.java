@@ -37,6 +37,7 @@ public class TelephonyManagerGba {
     public static final int INVALID_SUB_ID = SubscriptionManager.INVALID_SUBSCRIPTION_ID;
     public static final byte AKA_RESPONSE_SUCCESS = (byte) 0xDB;
     public static final byte AKA_RESPONSE_SYNC_FAIL = (byte) 0xDC;
+    public static final int EXPECTED_AUTS_LENGTH = 14;
     private int mAppType = -1;
 
     public TelephonyManagerGba(final Context context, int subId) {

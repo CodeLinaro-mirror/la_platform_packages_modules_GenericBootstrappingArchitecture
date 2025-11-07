@@ -60,8 +60,10 @@ public class TelephonyManagerGbaUTest {
     public void testCalculateGbaBootstrappingResponseIccAuthSuccess() {
         when(mTelephonyManager.getIccAuthentication(anyInt(), anyInt(), anyString()))
                 .thenReturn("2wU4VvWCKgU5XMSbagSDQzRr");
+
         IAutsAndResProvider gbaBootstrappingResponse =
                 mTelephonyManagerGbaU.calculateGbaBootstrappingResponse(mRand, mAutn);
+
         assertNotNull(gbaBootstrappingResponse);
         assertEquals("3856f5822a", FastHex.toStrLo(gbaBootstrappingResponse.getRes()));
         assertNull(gbaBootstrappingResponse.getAuts());
@@ -71,15 +73,57 @@ public class TelephonyManagerGbaUTest {
     public void testCalculateNafExternalKeyIccAuthSuccess() {
         when(mTelephonyManager.getIccAuthentication(anyInt(), anyInt(), anyString()))
                 .thenReturn("2wo4VvWCKpAa0MN1");
+
         byte[] keyKsNaf = mTelephonyManagerGbaU.calculateNafExternalKey(mRand);
+
         assertEquals("3856f5822a901ad0c375", FastHex.toStrLo(keyKsNaf));
     }
 
     @Test
-    public void testCalculateNafExternalKeyIccAuthFail() {
+    public void testCalculateAkaResponseIccAuthSuccess_noResValue() {
         when(mTelephonyManager.getIccAuthentication(anyInt(), anyInt(), anyString()))
-                .thenReturn("3Ao4VvWCKpAa0MN1");
-        byte[] keyKsNaf = mTelephonyManagerGbaU.calculateNafExternalKey(mRand);
-        assertNull(keyKsNaf);
+                .thenReturn("2w==");
+
+        IAutsAndResProvider gbaBootstrappingResponse =
+                mTelephonyManagerGbaU.calculateGbaBootstrappingResponse(mRand, mAutn);
+
+        assertNull(gbaBootstrappingResponse);
+    }
+
+    @Test
+    public void testCalculateAkaResponseIccAuthSuccess_invalidRes() {
+        when(mTelephonyManager.getIccAuthentication(anyInt(), anyInt(), anyString()))
+                .thenReturn("2wojRWeJIw==");
+
+        IAutsAndResProvider gbaBootstrappingResponse =
+                mTelephonyManagerGbaU.calculateGbaBootstrappingResponse(mRand, mAutn);
+
+        assertNull(gbaBootstrappingResponse);
+    }
+
+    @Test
+    public void testCalculateGbaBootstrappingResponseIccAuthFailure() {
+        when(mTelephonyManager.getIccAuthentication(anyInt(), anyInt(), anyString()))
+                .thenReturn("3A44VvWCKpAa0MN1GtDDdQ==");
+
+        IAutsAndResProvider gbaBootstrappingResponse =
+                mTelephonyManagerGbaU.calculateGbaBootstrappingResponse(mRand, mAutn);
+
+        assertNotNull(gbaBootstrappingResponse);
+        assertEquals(
+                "3856f5822a901ad0c3751ad0c375",
+                FastHex.toStrLo(gbaBootstrappingResponse.getAuts()));
+        assertNull(gbaBootstrappingResponse.getRes());
+    }
+
+    @Test
+    public void testCalculateGbaBootstrappingResponse_invalidAuts() {
+        when(mTelephonyManager.getIccAuthentication(anyInt(), anyInt(), anyString()))
+                .thenReturn("3Ak4VvWCKpAa0MM=");
+
+        IAutsAndResProvider gbaBootstrappingResponse =
+                mTelephonyManagerGbaU.calculateGbaBootstrappingResponse(mRand, mAutn);
+
+        assertNull(gbaBootstrappingResponse);
     }
 }
