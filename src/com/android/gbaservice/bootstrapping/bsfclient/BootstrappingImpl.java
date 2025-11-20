@@ -116,8 +116,8 @@ public abstract class BootstrappingImpl {
                     if (lastBsfResponse.getStatusCode() == 401) {
                         GbaLog.i(TAG, "Initial Request was successful. Challenge was received.");
                         lastWwwAuthenticateHeader = lastBsfResponse.getWwwAuthenticateHeader();
-                    } else if (lastBsfResponse.getStatusCode() == 403) {
-                        GbaLog.i(TAG, "403 received. do not send GET request");
+                    } else if (isGbaAuthenticationFailure(lastBsfResponse.getStatusCode())) {
+                        GbaLog.i(TAG, "GBA authentication failure. do not send GET request");
                         break;
                     } else {
                         GbaLog.i(TAG, "Initial Request was unsuccessful. "
@@ -176,8 +176,8 @@ public abstract class BootstrappingImpl {
 
                     GbaLog.i(TAG, "Last Request was unsuccessful. "
                             + "New challenge was received. Retrying...");
-                } else if (lastBsfResponse.getStatusCode() == 403) {
-                    GbaLog.i(TAG, "403 received. do not send GET request");
+                } else if (isGbaAuthenticationFailure(lastBsfResponse.getStatusCode())) {
+                    GbaLog.i(TAG, "GBA authentication failure. do not send GET request");
                     break;
                 } else {
                     lastWwwAuthenticateHeader = null;
@@ -195,8 +195,18 @@ public abstract class BootstrappingImpl {
     }
 
     /**
+     * Checks if the given status code indicates a GBA authentication failure.
+     * Status codes 400 (Bad Request), 403 (Forbidden), and 404 (Not Found)
+     * indicate GBA authentication failure.
      *
+     * @param statusCode The HTTP status code from the BSF response.
+     *
+     * @return true if the status code indicates a GBA authentication failure, false otherwise.
      */
+    private boolean isGbaAuthenticationFailure(int statusCode) {
+        return statusCode == 400 || statusCode == 403 || statusCode == 404;
+    }
+
     protected BsfId calculateBsfId4Tmpi(final NafId nafId) {
         IBsfParams bsfSettings = mSettingsProvider.getBsfSettings();
         final String bsfFullDnsName = bsfSettings.getBsfFullDnsName();
