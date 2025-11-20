@@ -20,17 +20,12 @@ import static android.telephony.TelephonyManager.UNKNOWN_CARRIER_ID;
 
 import android.content.Context;
 import android.os.PersistableBundle;
-import android.telephony.Rlog;
 import android.telephony.SubscriptionManager;
 import android.telephony.TelephonyManager;
-import android.util.Xml;
 
 import com.android.gbaservice.util.GbaLog;
 import com.android.gbaservice.util.GbaUtils;
 import com.android.gbaservice.util.LogTag;
-
-import org.xmlpull.v1.XmlPullParser;
-import org.xmlpull.v1.XmlPullParserException;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -149,48 +144,31 @@ public class GbaCarrierConfigManager {
 
             for (String fileName : assetList) {
                 if (fileName.startsWith(assetPrefix)) {
-                    slog("matched file: " + fileName);
-                    XmlPullParser parser = Xml.newPullParser();
-                    parser.setFeature(XmlPullParser.FEATURE_PROCESS_NAMESPACES, false);
-
-                    InputStream input = mContext.getAssets().open(fileName);
-                    parser.setInput(input, "utf-8");
-                    bundleFromAssets = readConfigFromXml(parser);
-                    input.close();
-                    break;
+                    GbaLog.d(TAG, "matched file: " + fileName);
+                    InputStream input = null;
+                    try {
+                        input = mContext.getAssets().open(fileName);
+                        PersistableBundle configFragment = PersistableBundle.readFromStream(input);
+                        if (configFragment != null) {
+                            bundleFromAssets.putAll(configFragment);
+                        }
+                    } catch (IOException e) {
+                        GbaLog.e(TAG, "Error parsing XML from asset " + fileName + ": " + e);
+                    } finally {
+                        if (input != null) {
+                            try {
+                                input.close();
+                            } catch (IOException e) {
+                                GbaLog.e(TAG, "Error closing input stream: " + e);
+                            }
+                        }
+                    }
+                    break; // Stop after processing the first matching file
                 }
             }
-        } catch (Exception e) {
-            sloge("Error: " + e);
+        } catch (IOException e) { // Catch IOException from getAssets().list()
+            GbaLog.e(TAG, "Error listing assets: " + e);
         }
         return bundleFromAssets;
-    }
-
-    private static PersistableBundle readConfigFromXml(XmlPullParser parser)
-            throws IOException, XmlPullParserException {
-        PersistableBundle bundleFromXml = new PersistableBundle();
-
-        if (parser == null) {
-            slog("parser is null");
-            return bundleFromXml;
-        }
-
-        int event;
-        while (((event = parser.next()) != XmlPullParser.END_DOCUMENT)) {
-            if (event == XmlPullParser.START_TAG && "carrier_config".equals(parser.getName())) {
-                PersistableBundle configFragment = PersistableBundle.restoreFromXml(parser);
-                slog("bundle created : " + configFragment);
-                bundleFromXml.putAll(configFragment);
-            }
-        }
-        return bundleFromXml;
-    }
-
-    protected static void sloge(String log) {
-        Rlog.e(GbaUtils.class.getSimpleName(), log);
-    }
-
-    protected static void slog(String log) {
-        Rlog.d(GbaUtils.class.getSimpleName(), log);
     }
 }
