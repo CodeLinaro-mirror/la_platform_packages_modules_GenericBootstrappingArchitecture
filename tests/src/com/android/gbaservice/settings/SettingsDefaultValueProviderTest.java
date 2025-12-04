@@ -88,6 +88,26 @@ public class SettingsDefaultValueProviderTest {
     }
 
     @Test
+    public void testGenerateBsfFullDnsNameForISIMWhenPrivateUidFromSimIsEmpty() {
+        when(mTelephonyManager.getImsPrivateUserIdentity()).thenReturn("");
+        when(mTelephonyManager.getSimOperator()).thenReturn("00101");
+        String bsfFullDnsName =
+                mSettingsDefaultValueProvider.generateBsfFullDnsName(
+                        mContext, TelephonyManager.APPTYPE_ISIM, 1);
+        assertEquals("bsf.mnc001.mcc001.pub.3gppnetwork.org", bsfFullDnsName);
+    }
+
+    @Test
+    public void testGenerateBsfFullDnsNameForISIMWhenExceptionIsThrown() {
+        when(mTelephonyManager.getImsPrivateUserIdentity()).thenThrow(new RuntimeException());
+        when(mTelephonyManager.getSimOperator()).thenReturn("00101");
+        String bsfFullDnsName =
+                mSettingsDefaultValueProvider.generateBsfFullDnsName(
+                        mContext, TelephonyManager.APPTYPE_ISIM, 1);
+        assertEquals("bsf.mnc001.mcc001.pub.3gppnetwork.org", bsfFullDnsName);
+    }
+
+    @Test
     public void testGenerateBsfFullDnsNameForUSIM() {
         when(mTelephonyManager.getSimOperator()).thenReturn("00101");
         String bsfFullDnsName =

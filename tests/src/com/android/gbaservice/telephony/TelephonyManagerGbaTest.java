@@ -77,6 +77,35 @@ public class TelephonyManagerGbaTest {
     }
 
     @Test
+    public void testGetImpiWhenIsimReturnsEmptyPrivateUid() {
+        String dummyMccMnc = "405861";
+        when(mTelephonyManager.getSimOperator()).thenReturn(dummyMccMnc);
+        when(mTelephonyManager.getSubscriberId()).thenReturn(dummyMccMnc);
+        when(mTelephonyManager.getImsPrivateUserIdentity()).thenReturn("");
+        String impi = mTelephonyManagerGba.getImpi(true);
+        assertEquals(mDummyImpi, impi);
+    }
+
+    @Test
+    public void testGetImpiWhenIsimThrowsException() {
+        String dummyMccMnc = "405861";
+        when(mTelephonyManager.getImsPrivateUserIdentity()).thenThrow(new RuntimeException());
+        when(mTelephonyManager.getSimOperator()).thenReturn(dummyMccMnc);
+        when(mTelephonyManager.getSubscriberId()).thenReturn(dummyMccMnc);
+        String impi = mTelephonyManagerGba.getImpi(true);
+        assertEquals(mDummyImpi, impi);
+    }
+
+    @Test
+    public void testGetImpiWhenIsimIsFalse() {
+        String dummyMccMnc = "405861";
+        when(mTelephonyManager.getSimOperator()).thenReturn(dummyMccMnc);
+        when(mTelephonyManager.getSubscriberId()).thenReturn(dummyMccMnc);
+        String impi = mTelephonyManagerGba.getImpi(false);
+        assertEquals(mDummyImpi, impi);
+    }
+
+    @Test
     public void testGetImpiWithMccMnc() {
         String dummyMccMnc = "405861";
         when(mTelephonyManager.getSimOperator()).thenReturn(dummyMccMnc);

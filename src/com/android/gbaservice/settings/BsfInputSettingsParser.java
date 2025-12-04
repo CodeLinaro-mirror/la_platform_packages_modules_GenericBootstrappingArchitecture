@@ -17,6 +17,7 @@
 package com.android.gbaservice.settings;
 
 import android.content.Context;
+import android.telephony.TelephonyManager;
 
 import com.android.gbaservice.GbaCarrierConfigManager;
 
@@ -65,18 +66,20 @@ public class BsfInputSettingsParser {
 
         boolean isIncludePortInBsfHeader = gbaCarrierConfigManager.isIncludePortInHostHeader();
 
+        boolean isIsimOn = (appType == TelephonyManager.APPTYPE_ISIM) ? true : false;
+
         /*
-          Parameters are filled as per Carrier Configuration
-          Default values are filled if not defined in carrier configuration
-          RatPolicy is currently set to default value i.e., 0
-          RatPolicy will be removed as part of refactoring once QNS implements
-          Host, realm values are set as null. if null, calculated during Bootstrapping
-          isIsimOn and portNumInHost are hardcoded for now.
-         */
+         Parameters are filled as per Carrier Configuration
+         Default values are filled if not defined in carrier configuration
+         RatPolicy is currently set to default value i.e., 0
+         RatPolicy will be removed as part of refactoring once QNS implements
+         Host, realm values are set as null. if null, calculated during Bootstrapping
+         isIsimOn and portNumInHost are hardcoded for now.
+        */
         // TODO: Need to refactor, how the parameters are handled.
         SettingsProviderImpl spi = getSettingsProviderImpl(bsfFullDnsName, requestUri, iPort,
-                strPdnType, 0, null, null, schema, userAgent, true, isIncludePortInBsfHeader,
-                appType, ximeiHeader);
+                        strPdnType, 0, null, null, schema, userAgent, isIsimOn,
+                        isIncludePortInBsfHeader, appType, ximeiHeader);
 
         return spi;
     }

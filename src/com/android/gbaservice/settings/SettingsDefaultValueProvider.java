@@ -63,11 +63,18 @@ class SettingsDefaultValueProvider {
 
         TelephonyManager tm = Objects.requireNonNull(
                 context.getSystemService(TelephonyManager.class)).createForSubscriptionId(subId);
-        String impi = tm.getImsPrivateUserIdentity();
+        String impi = "";
+        if (appType == TelephonyManager.APPTYPE_ISIM) {
+            try {
+                impi = tm.getImsPrivateUserIdentity();
+            } catch (Exception e) {
+                GbaLog.e(TAG, "Exception in getImsPrivateUserIdentity: " + e.getMessage());
+            }
+        }
 
         // Set GBA ROOT URI based on 3GPP TS 23.003
         // For ISIM case
-        if (appType == TelephonyManager.APPTYPE_ISIM && !TextUtils.isEmpty(impi)) {
+        if (!TextUtils.isEmpty(impi)) {
             String substringImpi = impi.substring(impi.lastIndexOf("@") + 1);
             GbaLog.d(TAG, "substring of IMPI : " + substringImpi);
             if (substringImpi.contains("3gppnetwork.org")) {
