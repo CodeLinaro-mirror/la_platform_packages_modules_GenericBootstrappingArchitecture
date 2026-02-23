@@ -1,0 +1,73 @@
+/*
+ * Copyright (C) 2021 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.android.gbaservice;
+
+import com.android.gbaservice.util.FastHex;
+
+import java.util.Arrays;
+
+/**
+ * Description of ua security protocol identifier defined in 3GPP TS 33.220
+ */
+public class UaSecurityProtocolId {
+    public static final int LENGTH = 5;
+    private final byte[] mFiveOctets;
+    private final String mFiveOctetsHex;
+
+    /**
+     * @param fiveOctets all five octets
+     */
+    private UaSecurityProtocolId(byte[] fiveOctets) {
+        if (fiveOctets == null) {
+            throw new IllegalArgumentException("The input parameter must be not null.");
+        }
+        if (fiveOctets.length != LENGTH) {
+            throw new IllegalArgumentException("The length of input parameter must be 5. cerLen="
+                    + fiveOctets.length);
+        }
+        this.mFiveOctets = fiveOctets;
+        this.mFiveOctetsHex = FastHex.toStrLo(fiveOctets);
+    }
+
+    /**
+     * @return all five octets
+     */
+    public byte[] getFiveOctets() {
+        return mFiveOctets;
+    }
+
+    /**
+     * It extracts Ua security protocol id from NAF_ID or BSF_ID
+     *
+     * @param binNafOrBsfId NAF_ID or BSF_ID
+     * @return an instance of Ua security protocolId
+     */
+    public static UaSecurityProtocolId createFrom5LastOctets(final byte[] binNafOrBsfId) {
+        final byte[] fiveOctets = new byte[LENGTH];
+
+        System.arraycopy(binNafOrBsfId, binNafOrBsfId.length - LENGTH, fiveOctets, 0, LENGTH);
+
+        final UaSecurityProtocolId uaSecurityProtocolId = new UaSecurityProtocolId(fiveOctets);
+        return uaSecurityProtocolId;
+    }
+
+    @Override
+    public String toString() {
+        return "UaSecurityProtocolId [fiveOctets=" + Arrays.toString(mFiveOctets)
+                + ", fiveOctetsHex=" + mFiveOctetsHex + "]";
+    }
+}

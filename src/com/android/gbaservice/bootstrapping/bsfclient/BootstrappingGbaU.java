@@ -1,0 +1,146 @@
+/*
+ * Copyright (C) 2021 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.android.gbaservice.bootstrapping.bsfclient;
+
+import com.android.gbaservice.BsfId;
+import com.android.gbaservice.NafId;
+import com.android.gbaservice.NafKeyName;
+import com.android.gbaservice.NafSessKey;
+import com.android.gbaservice.bootstrapping.aka.AkaDigestCalculatorImpl;
+import com.android.gbaservice.bootstrapping.wrappers.GbaType;
+import com.android.gbaservice.http.GbaHttp;
+import com.android.gbaservice.settings.IBsfParams;
+import com.android.gbaservice.settings.ISettingsProvider;
+import com.android.gbaservice.settings.SettingsProviderImpl;
+import com.android.gbaservice.telephony.IAutsAndResProvider;
+import com.android.gbaservice.telephony.TelephonyManagerGba;
+import com.android.gbaservice.telephony.TelephonyManagerGbaU;
+import com.android.gbaservice.util.GbaLog;
+import com.android.gbaservice.util.LogTag;
+
+import java.util.Arrays;
+
+/**
+ * This class handles the bootstrapping procedure for GBA_U
+ * Calculating NafKey and calculation Auth&Res will the handled here
+ * It also handles the logic to store/access Rand, BTid and KeyLifeTimer parameters to/from
+ * the UICC
+ */
+public class BootstrappingGbaU extends BootstrappingImpl {
+    private static final String TAG = LogTag.getTag(BootstrappingGbaU.class);
+    private final TelephonyManagerGbaU mTelephonyManageGbaU;
+
+    public BootstrappingGbaU(TelephonyManagerGba telephonyManagerGba,
+            final ISettingsProvider settingsProvider) {
+        GbaLog.i(TAG, "BootstrappingGbaU() " + " settingsProvider = " + settingsProvider
+                + " telephonyManagerGba = " + telephonyManagerGba);
+
+        if (telephonyManagerGba == null) {
+            throw new IllegalArgumentException("telephonySupport must be not null.");
+        }
+        mSettingsProvider = (SettingsProviderImpl) settingsProvider;
+
+        telephonyManagerGba.setAppType(mSettingsProvider.getBsfSettings().getAppType());
+        mImei = telephonyManagerGba.getImei();
+        mImpi = telephonyManagerGba.getImpi(mSettingsProvider.getBsfSettings().isIsimOn());
+
+        updateSettingsProvBasedOnImpi();
+
+        mAkaDigestCalc = new AkaDigestCalculatorImpl();
+
+        mTelephonyManageGbaU = (TelephonyManagerGbaU) telephonyManagerGba;
+
+        IBsfParams bsfSettings = mSettingsProvider.getBsfSettings();
+        mGbaHttpProvider = new GbaHttp(bsfSettings.getPdnType(), bsfSettings.getRatPolicy(),
+                mSettingsProvider.getContext(), telephonyManagerGba.getSubId());
+        mGbaType = getGbaType();
+    }
+
+    @Override
+    protected TelephonyManagerGba getTelephonySupport() {
+        return mTelephonyManageGbaU;
+    }
+
+    @Override
+    protected IAutsAndResProvider calculateAuthAndRes(byte[] rand, byte[] autn) {
+        // IAutsAndResProvider represents GBA bootstrapping response
+        final IAutsAndResProvider gbaBootstrappingResponse = mTelephonyManageGbaU
+                .calculateGbaBootstrappingResponse(rand, autn);
+        GbaLog.d(TAG, "calculateAuthAndRes() gbaBootstrappingResponse="
+                + gbaBootstrappingResponse);
+        return gbaBootstrappingResponse;
+    }
+
+    @Override
+    protected void calculateNafKey(NafId nafId, byte[] rand, NafSessKey nafSessionKey) {
+        GbaLog.d(TAG, "calculateNafKey() nafId = " + nafId + " rand = "
+                + Arrays.toString(rand));
+
+        if (nafSessionKey == null) {
+            throw new IllegalArgumentException("nafSessionKey must be not null.");
+        }
+
+        final byte[] keyKsNaf = mTelephonyManageGbaU.calculateNafExternalKey(nafId.getNafIdBin());
+
+        if (keyKsNaf != null) {
+            nafSessionKey.setKey(keyKsNaf);
+            nafSessionKey.setNafKeyName(NafKeyName.KS_EXT_NAF);
+        }
+    }
+
+    @Override
+    protected void printUiccStatus() {
+        // TODO: Will be modified after verifying the GBA_U change.
+        /*final String uiccRand = mTelephonyManageGbaU.getRand();
+        if(uiccRand != null) {
+            GbaLog.d(TAG, "printUiccStatus()#   uiccRand=" + uiccRand);
+        }
+        final String uiccBtid = mTelephonyManageGbaU.getBtid();
+        if(uiccBtid != null) {
+            GbaLog.d(TAG, "printUiccStatus()#   uiccBtid=" + uiccBtid);
+        }
+        final String uiccKeyLifeTime = mTelephonyManageGbaU.getKeyLifeTime();
+        if(uiccKeyLifeTime != null) {
+            GbaLog.d(TAG, "printUiccStatus()#   uiccKeyLifeTime=" + uiccKeyLifeTime);
+        }*/
+    }
+
+    @Override
+    protected void storeNafKeyParameters(byte[] rand, String btid, String keyLifetime) {
+        // TODO: Will be modified after verifying the GBA_U change.
+        //mTelephonyManageGbaU.setGbaBootstrappingParameters(rand, btid, keyLifetime);
+    }
+
+    @Override
+    protected void recalculateTmpi(byte[] rand, BsfId bsfId) {
+        final byte[] bsfIdBin = bsfId.getBsfIdBin();
+        /*
+         * TMPI and Ks_ext_NAF have the same calculation algorithm. The only
+         * difference is one of parameters: NAF_ID for Ks_ext_NAF and BSF_ID for
+         * TMPI. So here we use function calculateNafExternalKey() with BSF_ID
+         * parameter for TMPI derivation.
+         */
+        final byte[] kdfTmpiOutput = mTelephonyManageGbaU.calculateNafExternalKey(bsfIdBin);
+
+        mTmpiProvider.calculateTmpi(kdfTmpiOutput);
+    }
+
+    @Override
+    public GbaType getGbaType() {
+        return GbaType.GBA_U;
+    }
+}
