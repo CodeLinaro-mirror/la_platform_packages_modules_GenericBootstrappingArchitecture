@@ -68,6 +68,8 @@ public class BsfInputSettingsParser {
 
         boolean isIsimOn = (appType == TelephonyManager.APPTYPE_ISIM) ? true : false;
 
+        int httpConnectionTimeoutMs = gbaCarrierConfigManager.getHttpConnectionTimeoutMs();
+
         /*
          Parameters are filled as per Carrier Configuration
          Default values are filled if not defined in carrier configuration
@@ -79,7 +81,7 @@ public class BsfInputSettingsParser {
         // TODO: Need to refactor, how the parameters are handled.
         SettingsProviderImpl spi = getSettingsProviderImpl(bsfFullDnsName, requestUri, iPort,
                         strPdnType, 0, null, null, schema, userAgent, isIsimOn,
-                        isIncludePortInBsfHeader, appType, ximeiHeader);
+                        isIncludePortInBsfHeader, appType, ximeiHeader, httpConnectionTimeoutMs);
 
         return spi;
     }
@@ -87,7 +89,8 @@ public class BsfInputSettingsParser {
     private SettingsProviderImpl getSettingsProviderImpl(String bsfFullDnsName,
             String requestUri, int iPort, String pdnType, int ratPolicy,
             String host, String realm, String schema, String userAgent, boolean isIsimOn,
-            boolean includePortInBsfHeader, int appType, String ximeiHeader) {
+            boolean includePortInBsfHeader, int appType, String ximeiHeader,
+            int httpConnectionTimeoutMs) {
         IBsfParams bsfCoreDetails = new BsfParamsImpl();
         bsfCoreDetails.setBsfFullDnsName(bsfFullDnsName);
         bsfCoreDetails.setRequestUri(requestUri);
@@ -102,6 +105,7 @@ public class BsfInputSettingsParser {
         bsfCoreDetails.setIsPortNumInHost(includePortInBsfHeader);
         bsfCoreDetails.setAppType(appType);
         bsfCoreDetails.setXimeiHeader(ximeiHeader);
+        bsfCoreDetails.setHttpConnectionTimeoutMs(httpConnectionTimeoutMs);
 
         IUaParams userAgentDetails = new UaParamsImpl(userAgent, "Release 1");
 

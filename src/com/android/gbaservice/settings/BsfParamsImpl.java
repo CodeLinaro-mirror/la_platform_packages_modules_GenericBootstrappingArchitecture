@@ -33,6 +33,7 @@ public class BsfParamsImpl implements IBsfParams {
     private boolean mIsIsim;
     private int mAppType;
     private String mXimeiHeader;
+    private int mHttpConnectionTimeoutMs;
 
     public BsfParamsImpl() {
     }
@@ -139,6 +140,14 @@ public class BsfParamsImpl implements IBsfParams {
 
     public void setXimeiHeader(String ximeiHeader) {
         mXimeiHeader = ximeiHeader;
+    }
+
+    public int getHttpConnectionTimeoutMs() {
+        return mHttpConnectionTimeoutMs;
+    }
+
+    public void setHttpConnectionTimeoutMs(int httpConnectionTimeoutMs) {
+        mHttpConnectionTimeoutMs = httpConnectionTimeoutMs;
     }
 
     @Override

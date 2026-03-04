@@ -87,6 +87,11 @@ public interface IBsfParams {
     String getXimeiHeader();
 
     /**
+     * @return HTTP Connection timeout
+     */
+    int getHttpConnectionTimeoutMs();
+
+    /**
      * Used to set Isim status
      *
      * @param isIsimOn true/false
@@ -156,4 +161,9 @@ public interface IBsfParams {
      * Used to set XimeiHeader
      */
     void setXimeiHeader(String ximeiHeader);
+
+    /**
+     * Used to set HttpConnectionTimeoutMs
+     */
+    void setHttpConnectionTimeoutMs(int httpConnectionTimeoutMs);
 }
