@@ -31,7 +31,7 @@ import java.util.Arrays;
 /**
  * This class initiates the GBA Authentication process. Currently, only GBA_ME & GBA_U
  * authentication types have been handled. Once the authentication is done, the result is then
- * forwarded to the PixelGbaService
+ * forwarded to the DefaultGbaService
  */
 public class GbaAuthManagerImpl {
     private static final String TAG = LogTag.getTag(GbaAuthManagerImpl.class);

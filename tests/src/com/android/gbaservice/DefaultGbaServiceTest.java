@@ -41,19 +41,19 @@ import org.junit.Test;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
-public class PixelGbaServiceTest {
+public class DefaultGbaServiceTest {
     @Mock Context mContext;
     @Mock GbaAuthManagerImpl mGbaAuthManagerImpl;
     @Mock IBootstrapAuthenticationCallback mGbaCallback;
     @Mock Intent mIntent;
     @Mock IGbaParams mGbaParams;
-    PixelGbaService mGbaService;
+    DefaultGbaService mGbaService;
 
     @Before
     public void setUp() {
         MockitoAnnotations.initMocks(this);
         mContext = spy(ApplicationProvider.getApplicationContext());
-        mGbaService = new FakePixelGbaService();
+        mGbaService = new FakeGbaService();
         when(mIntent.getAction()).thenReturn("android.telephony.gba.GbaService");
     }
 
@@ -210,8 +210,8 @@ public class PixelGbaServiceTest {
                 .onAuthenticationFailure(anyInt(), eq(TelephonyManager.GBA_FAILURE_REASON_UNKNOWN));
     }
 
-    private class FakePixelGbaService extends PixelGbaService {
-        private FakePixelGbaService() {
+    private class FakeGbaService extends DefaultGbaService {
+        private FakeGbaService() {
             super();
         }
 
