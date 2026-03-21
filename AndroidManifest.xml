@@ -32,7 +32,7 @@
         android:directBootAware="true"
         android:usesCleartextTraffic="true"
         android:defaultToDeviceProtectedStorage="true">
-        <service android:name=".PixelGbaService"
+        <service android:name=".DefaultGbaService"
             android:exported="true"
             android:permission="android.permission.BIND_GBA_SERVICE"
             android:enabled="true">
