@@ -42,14 +42,14 @@ import java.util.concurrent.Executors;
  * of application security" to authenticate the subscriber by defining a Generic Bootstrapping
  * Architecture (GBA) based on AKA protocol.
  */
-public class PixelGbaService extends android.telephony.gba.GbaService {
-    private static final String TAG = LogTag.getTag(PixelGbaService.class);
+public class DefaultGbaService extends android.telephony.gba.GbaService {
+    private static final String TAG = LogTag.getTag(DefaultGbaService.class);
     private Queue<GbaRequestData> mData = null;
     private final ExecutorService mGbaRequestExecutor;
 
     @VisibleForTesting GbaAuthManagerImpl mGbaAuthManagerImpl;
 
-    public PixelGbaService() {
+    public DefaultGbaService() {
         mGbaRequestExecutor = Executors.newSingleThreadExecutor();
         mData = new ConcurrentLinkedQueue<>();
         GbaLog.d(TAG, "GBA service created");
