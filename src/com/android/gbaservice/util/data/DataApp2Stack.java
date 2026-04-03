@@ -27,6 +27,7 @@ public class DataApp2Stack {
     private String mAccept;
     private String mXimei;
     private String mAuthorization;
+    private int mHttpConnectionTimeoutMs;
 
     public String getUri() {
         return mUri;
@@ -56,6 +57,10 @@ public class DataApp2Stack {
         return mAuthorization;
     }
 
+    public int getHttpConnectionTimeoutMs() {
+        return mHttpConnectionTimeoutMs;
+    }
+
     public void setUri(String mUri) {
         this.mUri = mUri;
     }
@@ -82,5 +87,9 @@ public class DataApp2Stack {
 
     public void setAuthorization(String mAuthorization) {
         this.mAuthorization = mAuthorization;
+    }
+
+    public void setHttpConnectionTimeoutMs(int httpConnectionTimeoutMs) {
+        this.mHttpConnectionTimeoutMs = httpConnectionTimeoutMs;
     }
 }

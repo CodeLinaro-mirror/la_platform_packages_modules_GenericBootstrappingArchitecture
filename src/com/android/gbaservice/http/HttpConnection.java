@@ -70,13 +70,14 @@ class HttpConnection extends HttpConnInternal {
 
     public DataStack2App createAndSendTransaction(DataApp2Stack appData) {
         mUri = appData.getUri();
+        int connectionTimeoutMs = appData.getHttpConnectionTimeoutMs();
 
         try {
             getHttpURLConnection();
 
             GbaLog.d(TAG, "mConnection status " + mConnection);
             // Sets timer values
-            mConnection.setConnectTimeout(25000);
+            mConnection.setConnectTimeout(connectionTimeoutMs);
             mConnection.setReadTimeout(10000);
             mConnection.setRequestMethod("GET");
             mConnection.setRequestProperty("Connection", "Keep-Alive");

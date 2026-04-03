@@ -70,6 +70,7 @@ abstract class BsfReq {
         } else {
             buildXimei(datasource);
         }
+        datasource.setHttpConnectionTimeoutMs(mBsfParams.getHttpConnectionTimeoutMs());
         buildCustom(datasource);
         return datasource;
     }

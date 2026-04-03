@@ -39,6 +39,8 @@ public class GbaCarrierConfigManagerTest {
     private static final int CARRIER_ID_2 = 1404;
     // Carrier_Id for Singtel
     private static final int CARRIER_ID_3 = 31;
+    // Carrier_Id for Tele2_LT
+    private static final int CARRIER_ID_4 = 894;
     @Mock
     private Context mContext;
 
@@ -82,7 +84,7 @@ public class GbaCarrierConfigManagerTest {
     }
 
     @Test
-    public void includePortInHostHeaderDefaultValue() {
+    public void includePortInHostHeader_defaultValue() {
         boolean isIncludePortInHostHeader;
         mConfigManager.loadGbaConfigurations(CARRIER_ID_1);
 
@@ -107,5 +109,23 @@ public class GbaCarrierConfigManagerTest {
 
         isIncludeImsPrefix = mConfigManager.isIncludeImsPrefixInUrl();
         assertFalse(isIncludeImsPrefix);
+    }
+
+    @Test
+    public void httpConnectionTimeout_defaultValue() {
+        int httpConnectionTimeoutMs;
+        mConfigManager.loadGbaConfigurations(CARRIER_ID_1);
+
+        httpConnectionTimeoutMs = mConfigManager.getHttpConnectionTimeoutMs();
+        assertEquals(25000, httpConnectionTimeoutMs);
+    }
+
+    @Test
+    public void httpConnectionTimeout() {
+        int httpConnectionTimeoutMs;
+        mConfigManager.loadGbaConfigurations(CARRIER_ID_4);
+
+        httpConnectionTimeoutMs = mConfigManager.getHttpConnectionTimeoutMs();
+        assertEquals(5000, httpConnectionTimeoutMs);
     }
 }

@@ -39,12 +39,15 @@ public class GbaCarrierConfigManager {
             KEY_PREFIX + "include_port_in_host_header_bool";
     private static final String KEY_INCLUDE_IMS_PREFIX_IN_URL =
             KEY_PREFIX + "include_ims_prefix_in_url_bool";
+    private static final String KEY_HTTP_CONNECTION_TIMEOUT_MS_INT =
+            KEY_PREFIX + "http_connection_timeout_ms_int";
 
     private final int mSubId;
     private final Context mContext;
     private String mXimeiHeader;
     private boolean mIncludePortInHostHeader;
     private boolean mIncludeImsPrefix;
+    private int mHttpConnectionTimeoutMs;
 
     /** The default value for every variable. */
     private static final PersistableBundle sDefaults;
@@ -54,6 +57,7 @@ public class GbaCarrierConfigManager {
         sDefaults.putString(KEY_XIMEI_HEADER, "");
         sDefaults.putBoolean(KEY_INCLUDE_PORT_IN_HOST_HEADER, true);
         sDefaults.putBoolean(KEY_INCLUDE_IMS_PREFIX_IN_URL, false);
+        sDefaults.putInt(KEY_HTTP_CONNECTION_TIMEOUT_MS_INT, 25000);
     }
 
     GbaCarrierConfigManager(int subId, Context context) {
@@ -80,6 +84,8 @@ public class GbaCarrierConfigManager {
             mIncludePortInHostHeader = getBooleanConfig(assetConfigBundle,
                     KEY_INCLUDE_PORT_IN_HOST_HEADER);
             mIncludeImsPrefix = getBooleanConfig(assetConfigBundle, KEY_INCLUDE_IMS_PREFIX_IN_URL);
+            mHttpConnectionTimeoutMs = getIntConfig(assetConfigBundle,
+                    KEY_HTTP_CONNECTION_TIMEOUT_MS_INT);
         }
     }
 
@@ -96,6 +102,14 @@ public class GbaCarrierConfigManager {
             return sDefaults.getBoolean(configKey);
         } else {
             return bundleAsset.getBoolean(configKey, sDefaults.getBoolean(configKey));
+        }
+    }
+
+    private synchronized int getIntConfig(PersistableBundle bundleAsset, String configKey) {
+        if (bundleAsset == null) {
+            return sDefaults.getInt(configKey);
+        } else {
+            return bundleAsset.getInt(configKey, sDefaults.getInt(configKey));
         }
     }
 
@@ -126,6 +140,15 @@ public class GbaCarrierConfigManager {
      */
     public boolean isIncludeImsPrefixInUrl() {
         return mIncludeImsPrefix;
+    }
+
+    /**
+     * This method specifies how much ms to wait for HTTP connection timeout.
+     *
+     * @return HTTP connection timeout, 25000 as default.
+     */
+    public int getHttpConnectionTimeoutMs() {
+        return mHttpConnectionTimeoutMs;
     }
 
     private synchronized PersistableBundle readFromAssets(int carrierId) {
