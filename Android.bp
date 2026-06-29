@@ -19,7 +19,7 @@ package {
 android_app {
     name: "GbaService",
     system_ext_specific: true,
-    platform_apis: true,
+    sdk_version: "module_current",
     manifest: "AndroidManifest.xml",
     srcs: [
         "src/**/*.java",
@@ -29,7 +29,6 @@ android_app {
     ],
 
     libs: [
-        "telephony-common",
         "framework-annotations-lib",
         "framework-connectivity.stubs.module_lib",
         "framework-wifi.stubs.module_lib",

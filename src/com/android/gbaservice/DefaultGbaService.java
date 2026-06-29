@@ -16,8 +16,8 @@
 
 package com.android.gbaservice;
 
-import static com.android.internal.telephony.PhoneConstants.APPTYPE_ISIM;
-import static com.android.internal.telephony.PhoneConstants.APPTYPE_USIM;
+import static android.telephony.TelephonyManager.APPTYPE_ISIM;
+import static android.telephony.TelephonyManager.APPTYPE_USIM;
 
 import android.content.Context;
 import android.content.Intent;
