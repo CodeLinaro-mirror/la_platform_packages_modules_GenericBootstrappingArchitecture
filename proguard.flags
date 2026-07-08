@@ -1,0 +1,10 @@
+# Suppress warnings about classes that are not available in the module SDK stubs
+# but are available at runtime on the device. These classes are referenced
+# transitively by the stub libraries (e.g. framework-connectivity.stubs.module_lib).
+
+# IpSecManager$UdpEncapsulationSocket is referenced by ConnectivityManager.createSocketKeepalive
+-dontwarn android.net.IpSecManager$UdpEncapsulationSocket
+
+# PhoneAccountHandle is referenced by TelephonyManager.createForPhoneAccountHandle
+# and other Telecom/Telephony APIs in the stub libraries.
+-dontwarn android.telecom.PhoneAccountHandle

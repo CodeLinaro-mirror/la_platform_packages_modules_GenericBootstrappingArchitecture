@@ -34,6 +34,10 @@ android_app {
         "framework-wifi.stubs.module_lib",
     ],
 
+    optimize: {
+        proguard_flags_files: ["proguard.flags"],
+    },
+
     owner: "google",
     privileged: true,
     certificate: "platform",
